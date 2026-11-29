@@ -1,57 +1,57 @@
 using UnityEngine;
 
 /// <summary>
-/// 스포트라이트(또는 점광원)에 붙이면, 실행할 때 그 빛 안에 "빛받는 먼지" 파티클을 자동으로 만든다.
-/// - 빛의 각도·범위를 읽어서 빛줄기 모양(원뿔) 안에서만 먼지가 생긴다.
-/// - 빛의 각도·범위·켜짐을 바꾸면 먼지도 따라 바뀐다. (빛이 꺼지면 먼지도 사라짐)
-/// - 먼지는 빛받는 먼지 셰이더(LitDust3D)를 써서, 실제로 빛이 닿는 곳만 반짝이고 그림자 속에서는 안 보인다.
-/// - 먼지 오브젝트는 실행 중에만 만들어지고 저장되지 않는다. (프리팹·씬 파일은 그대로)
+/// Attach to a spot light (or point light) and it automatically creates "lit dust" particles inside that light at runtime.
+/// - Reads the light's angle/range so dust only appears inside the light cone.
+/// - Changing the light's angle/range/on-state updates the dust too. (when the light is off, the dust disappears)
+/// - The dust uses the lit-dust shader (LitDust3D), so it only sparkles where light actually hits and is invisible in shadow.
+/// - The dust objects are created only while playing and are not saved. (prefab/scene files stay untouched)
 /// </summary>
 [RequireComponent(typeof(Light))]
 [DisallowMultipleComponent]
 public class SpotLightDust : MonoBehaviour
 {
-    [Header("양")]
-    [Tooltip("빛줄기 하나에 동시에 떠 있는 먼지 수")]
+    [Header("Amount")]
+    [Tooltip("Number of dust particles floating in one light beam at once")]
     [Min(1)] public int dustCount = 250;
-    [Tooltip("크고 흐린 빛망울도 같이 만들기")]
+    [Tooltip("Also create large, soft bokeh blobs")]
     public bool bokeh = false;
-    [Tooltip("빛망울 수")]
+    [Tooltip("Number of bokeh blobs")]
     [Min(0)] public int bokehCount = 8;
 
-    [Header("빛줄기 안 어디까지 채울지")]
-    [Tooltip("빛이 나오는 곳에서 이 거리부터 먼지를 채움 (빛 바로 앞은 너무 밝아서 비움)")]
+    [Header("How far into the light beam to fill")]
+    [Tooltip("Start filling dust from this distance from the light (right in front of the light is too bright, so it is left empty)")]
     [Min(0f)] public float startDistance = 3f;
-    [Tooltip("빛 범위(Range) 중 몇 %까지 채울지")]
+    [Tooltip("Fill up to what % of the light Range")]
     [Range(0.05f, 1f)] public float lengthRatio = 0.5f;
-    [Tooltip("채우는 길이의 최대값 (범위가 아주 큰 빛용)")]
+    [Tooltip("Maximum fill length (for lights with a very large range)")]
     [Min(1f)] public float maxLength = 120f;
-    [Tooltip("빛줄기 굵기 중 몇 %까지 채울지 (1보다 작으면 가장자리를 조금 비움)")]
+    [Tooltip("Fill up to what % of the beam width (below 1 leaves the edges slightly empty)")]
     [Range(0.1f, 1f)] public float widthRatio = 0.9f;
 
-    [Header("먼지 모양")]
+    [Header("Dust look")]
     public Vector2 dustSize = new Vector2(0.08f, 0.4f);
     public Vector2 bokehSize = new Vector2(0.7f, 2f);
     public Vector2 lifetime = new Vector2(7f, 12f);
-    [Tooltip("떠다니는 흔들림 세기")]
+    [Tooltip("Strength of the floating sway")]
     [Min(0f)] public float driftStrength = 0.3f;
-    [Tooltip("먼지마다 제각각 천천히 흘러가는 속도")]
+    [Tooltip("Speed at which each dust particle slowly drifts on its own")]
     [Min(0f)] public float floatSpeed = 0.15f;
-    [Tooltip("떠다니는 흔들림 무늬 크기 (작을수록 큰 흐름)")]
+    [Tooltip("Size of the floating sway pattern (smaller = larger flow)")]
     [Min(0.01f)] public float driftFrequency = 0.15f;
 
-    [Header("밝기")]
-    [Tooltip("켜면 빛 세기·거리에 맞춰 먼지 밝기를 자동으로 맞춤 (빛마다 세기가 크게 달라도 먼지가 비슷하게 보임)")]
+    [Header("Brightness")]
+    [Tooltip("When on, dust brightness is adjusted automatically to the light intensity/distance (dust looks similar even if lights differ a lot in intensity)")]
     public bool autoBrightness = true;
-    [Tooltip("자동 밝기일 때 빛줄기 가운데 먼지의 밝기 (0~1, 클수록 밝음)")]
+    [Tooltip("Brightness of dust in the middle of the beam when auto brightness is on (0~1, larger = brighter)")]
     [Range(0.1f, 0.98f)] public float targetBrightness = 0.75f;
 
-    [Header("그리기")]
-    [Tooltip("먼지를 그릴 레이어 이름 (3D 카메라가 찍는 레이어여야 함)")]
+    [Header("Drawing")]
+    [Tooltip("Name of the layer to draw the dust on (must be a layer the 3D camera renders)")]
     public string layerName = "Room3D";
-    [Tooltip("비우면 Resources/LitDust3D 를 씀")]
+    [Tooltip("If empty, uses Resources/LitDust3D")]
     public Material dustMaterial;
-    [Tooltip("비우면 Resources/LitDust3D_Bokeh 를 씀")]
+    [Tooltip("If empty, uses Resources/LitDust3D_Bokeh")]
     public Material bokehMaterial;
 
     Light lightComp;
@@ -67,9 +67,9 @@ public class SpotLightDust : MonoBehaviour
         if (dustMaterial == null) dustMaterial = Resources.Load<Material>("LitDust3D");
         if (bokehMaterial == null) bokehMaterial = Resources.Load<Material>("LitDust3D_Bokeh");
 
-        if (dustPS == null) dustPS = CreateSystem("빛줄기 먼지 (자동 생성)", dustMaterial);
-        if (bokeh && bokehPS == null) bokehPS = CreateSystem("빛줄기 빛망울 (자동 생성)", bokehMaterial);
-        lastAngle = -1f;    // 다음 프레임에 모양 다시 맞춤
+        if (dustPS == null) dustPS = CreateSystem("Beam Dust (auto-generated)", dustMaterial);
+        if (bokeh && bokehPS == null) bokehPS = CreateSystem("Beam Bokeh (auto-generated)", bokehMaterial);
+        lastAngle = -1f;    // Re-fit the shape next frame
         Sync(true);
     }
 
@@ -91,7 +91,7 @@ public class SpotLightDust : MonoBehaviour
         Sync(false);
     }
 
-    // 빛 상태(켜짐·각도·범위)가 바뀌면 먼지도 맞춰 줌
+    // When the light state (on/off, angle, range) changes, adjust the dust to match
     void Sync(bool force)
     {
         bool on = lightComp.enabled && lightComp.intensity > 0f && lightComp.gameObject.activeInHierarchy;
@@ -105,7 +105,7 @@ public class SpotLightDust : MonoBehaviour
 
         if (force || !Mathf.Approximately(lastAngle, lightComp.spotAngle) || !Mathf.Approximately(lastRange, lightComp.range) || lastType != lightComp.type)
         {
-            // 모양이 바뀜 → 먼지를 새로 채움
+            // Shape changed -> refill the dust
             lastAngle = lightComp.spotAngle; lastRange = lightComp.range; lastType = lightComp.type;
             if (dustPS != null) Configure(dustPS, dustCount, dustSize, driftStrength, new Color(0.4f, 0.37f, 0.33f, 1f), false);
             if (bokehPS != null) Configure(bokehPS, bokehCount, bokehSize, driftStrength * 0.4f, new Color(0.5f, 0.5f, 0.5f, 1f), true);
@@ -113,7 +113,7 @@ public class SpotLightDust : MonoBehaviour
         }
         if (!Mathf.Approximately(lastIntensity, lightComp.intensity))
         {
-            // 세기만 바뀜 → 밝기만 다시 맞춤 (먼지는 그대로)
+            // Only the intensity changed -> just readjust brightness (dust stays as is)
             lastIntensity = lightComp.intensity;
             ApplyBrightness(dustPS);
             ApplyBrightness(bokehPS);
@@ -126,7 +126,7 @@ public class SpotLightDust : MonoBehaviour
         go.hideFlags = HideFlags.DontSave;
         int layer = LayerMask.NameToLayer(layerName);
         go.layer = layer >= 0 ? layer : gameObject.layer;
-        go.transform.SetParent(transform, false);   // 빛과 같은 위치·방향 (원뿔이 빛 방향 +Z 로 뻗음)
+        go.transform.SetParent(transform, false);   // Same position/direction as the light (the cone extends along the light direction, +Z)
 
         ParticleSystem ps = go.AddComponent<ParticleSystem>();
         ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -137,7 +137,7 @@ public class SpotLightDust : MonoBehaviour
         main.playOnAwake = true;
         main.startSpeed = 0f;
         main.gravityModifier = 0f;
-        main.simulationSpace = ParticleSystemSimulationSpace.Local;   // 빛이 움직여도 먼지는 빛줄기 안에 머묾
+        main.simulationSpace = ParticleSystemSimulationSpace.Local;   // Dust stays inside the beam even when the light moves
         main.scalingMode = ParticleSystemScalingMode.Hierarchy;
 
         var shape = ps.shape;
@@ -154,7 +154,7 @@ public class SpotLightDust : MonoBehaviour
         vel.enabled = true;
         vel.space = ParticleSystemSimulationSpace.Local;
 
-        // 생길 때 서서히 나타나고, 사라질 때 서서히 흐려짐
+        // Fade in gradually when born and fade out gradually when dying
         var col = ps.colorOverLifetime;
         col.enabled = true;
         Gradient g = new Gradient();
@@ -204,7 +204,7 @@ public class SpotLightDust : MonoBehaviour
         }
         else
         {
-            // 점광원: 빛 둘레 구 안에 채움
+            // Point light: fill inside a sphere around the light
             shape.shapeType = ParticleSystemShapeType.Sphere;
             shape.position = Vector3.zero;
             shape.radius = Mathf.Max(0.1f, range * lengthRatio);
@@ -215,7 +215,7 @@ public class SpotLightDust : MonoBehaviour
         noise.frequency = isBokeh ? driftFrequency * 0.5f : driftFrequency;
         noise.scrollSpeed = isBokeh ? 0.05f : 0.1f;
 
-        // 먼지마다 다른 방향으로 천천히 흘러감 (흔들림만으로는 거의 제자리라서)
+        // Each dust particle drifts slowly in its own direction (sway alone leaves them almost in place)
         float fs = isBokeh ? floatSpeed * 0.4f : floatSpeed;
         var vel = ps.velocityOverLifetime;
         vel.x = new ParticleSystem.MinMaxCurve(-fs, fs);
@@ -225,7 +225,7 @@ public class SpotLightDust : MonoBehaviour
         ps.Play(true);
     }
 
-    // 밝기 자동 맞춤: 빛줄기 가운데 지점에 닿는 빛의 양을 계산해서, 거기 먼지가 targetBrightness 가 되게 셰이더 값을 정함
+    // Auto brightness: compute the amount of light reaching the middle of the beam and set the shader value so the dust reaches targetBrightness there
     void ApplyBrightness(ParticleSystem ps)
     {
         if (ps == null) return;
@@ -236,9 +236,9 @@ public class SpotLightDust : MonoBehaviour
             float length = Mathf.Min(lightComp.range * lengthRatio, maxLength);
             float start = Mathf.Min(startDistance, length * 0.5f);
             float mid = spot ? start + (length - start) * 0.5f : Mathf.Max(0.5f, lightComp.range * lengthRatio * 0.5f);
-            Color c = lightComp.color.linear * lightComp.intensity;   // URP 는 선형 색으로 계산
+            Color c = lightComp.color.linear * lightComp.intensity;   // URP computes in linear color
             float power = Mathf.Max(c.r, Mathf.Max(c.g, c.b));
-            float atMid = power / Mathf.Max(0.01f, mid * mid);          // 거리 제곱에 반비례해서 약해짐
+            float atMid = power / Mathf.Max(0.01f, mid * mid);          // Gets weaker in inverse proportion to the squared distance
             float gain = -Mathf.Log(1f - targetBrightness) / Mathf.Max(1e-4f, atMid);
             var block = new MaterialPropertyBlock();
             r.GetPropertyBlock(block);

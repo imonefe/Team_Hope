@@ -9864,6 +9864,9 @@ MonoBehaviour:
   useDoorChoice: 1
   augmentRoomIcon: {fileID: 0}
   statRoomIcon: {fileID: 0}
+  endingDelay: 1
+  endingShake: 0.35
+  endingFadeTime: 1.6
 --- !u!1 &847330190
 GameObject:
   m_ObjectHideFlags: 0

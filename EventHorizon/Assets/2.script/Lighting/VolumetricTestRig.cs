@@ -3,13 +3,13 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 /// <summary>
-/// 볼류메트릭 라이트 테스트 전용 장치.
-/// - 위치·조명 값은 전혀 건드리지 않습니다. (프리팹에 둔 그대로)
-/// - 실행 중에만 그림자 거리를 늘리고(배경이 카메라에서 70~150 거리라서), 끄면 원래 값으로 되돌립니다.
+/// Test-only rig for volumetric lights.
+/// - Does not touch positions or light values at all. (they stay exactly as set in the prefab)
+/// - Only while playing, extends the shadow distance (the background is 70~150 away from the camera) and restores the original value when turned off.
 /// </summary>
 public class VolumetricTestRig : MonoBehaviour
 {
-    [Header("그림자 거리 (실행 중에만 적용)")]
+    [Header("Shadow distance (applied only while playing)")]
     public bool overrideShadowDistance = true;
     public float shadowDistance = 200f;
 

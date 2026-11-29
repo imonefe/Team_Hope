@@ -564,3 +564,67 @@
    흐름: 1S 보스 → 2S 로비(깨어남 + 영복 대화) → 전투 3 → 2S 상점(엔딩 대사 → 흔들림 · 암전 → 엔딩). ShopRoom_2S gameClearAfter 다시 켬, StagePlan 순서 변경
  - [대사] 깨어남 임시 대사 2줄 삭제 (wakeUpLines 비움 — 깜빡이며 밝아지기만, 대사는 2S 로비 대화가 이어받음)
  - [밸런스] 등급 역전 조정 (코드 수치 + 모듈 설명 같이): 스텔스 우의(일반) 60/90/120→40/60/80 · 보급 단검용 검집(일반) 50/75/100→30/45/60 · 합금 경량 안면 보호대(희귀) 30/45/60→60/90/120 · 표적 보정랜즈(희귀) 200/300/400→150/225/300 · 발광 방패(희귀) 150/225/300→100/150/200 · 가열 블레이드(영웅) 50/75/100→100/150/200 · 구닥다리 투지(영웅) 70/105/140→100/150/200 · 통증 유발 망치(영웅) 기절 0.8/1.0/1.2→1.0/1.4/1.8초 · 복합 AI 저장기(영웅) 대기 10/7/5→6/4/3초 · 영웅의 쉼터(전설) 회복 1/1.5/2→3/4/5%
+ - [아이템] 조준 증폭기 → 집중력 증폭기 (아이템 이름 · 설명 "흐트러지는 집중을 붙잡아 공격의 범위를 증폭시키는 장치." / 능력 이름 "조준 고정"은 그대로)
+ - [아이템] 월계목 "치유 결계": 체력 50% 초과 시 초당 0.5% 회복 기능 삭제 → 체력 50% 이하일 때 주변 피해만 (AugmentRuntime.Advanced · 능력 설명 · 아이템 설명 같이 수정)
+ - [UI] 상호작용 안내 "[F] 대화 / 열기" 가 어두운 방 암전 · 안개에 같이 어두워지던 것 수정: 월드 캔버스 → 화면 오버레이로 그리고 오브젝트 위를 따라감 (InteractPrompt, 크기는 예전과 같게 환산). 대화창 자체(대화창_기본 등 4개)는 원래 화면 오버레이라 조명 영향 없음 확인
+   백업: 백업\20261129_item3
+ - [아이템] 월계목 능력 이름 "치유 결계" → "가시" (아이템 데이터 abilityName + AugmentRuntime.Advanced 의 L("가시") · Proc("가시") 같이 변경 — 이름으로 찾는 구조라 둘 다 바꿔야 작동)
+ - (정정) 위 "[F] 대화" 안내 오버레이 변경은 요청 대상이 아니었음 — 요청은 대화창. 안내 변경은 어두운 방에서 안내가 묻히던 문제 해결이라 유지
+ - [가져오기] EventHorizon_GradRoom_01-02-06_EN_20261129.unitypackage 를 원본 프로젝트에 넣음 (Unity 가져오기 대신 파일 단위로, 안전한 것만)
+   · 새로 넣음 82개: GradRoom_01 · 02 · 06 프리팹, 제단(Altar_Final · GoldRing) 모델, MT/Altar 재질 · 텍스처, Room1S 분위기 재질 · 셰이더(Room1SMood · MoltenGold), 스크립트 FloatBob · MoltenFlow · MoltenFlowGroup · Room1SGoldRingFx · SlowSpin · Room1SPaperFlutter, Room1S_02/06_Mood
+   · 안 넣음(덮어쓰기 막음): RoomLighting.cs(패키지 쪽이 예전 코드 — 씬 종료 처리 빠짐) · SpotLightDust.cs · VolumetricTestRig.cs · jiwon_ToonProp.shader · 책장 재질 21개(주석 · 이름만 영어로 바뀐 것) · VolumetricTest Profile(값 1개 다름: 550 → 450, 씬 전체에 영향이라 보류)
+   · GradRoom 이 쓰는 타일 test02 1_21 을 미사용 폴더에서 되살림. 콘솔 오류 0 확인
+   백업 · 압축 푼 원본: 백업\20261129_gradroom_pkg (넣은파일목록.txt)
+ - [가져오기 2차] 요청대로 패키지 내용을 "그대로" 맞춤: 보류했던 25개도 패키지 버전으로 덮어씀
+   RoomLighting.cs(씬 종료 처리 빠진 예전 코드) · SpotLightDust.cs · VolumetricTestRig.cs · jiwon_ToonProp.shader(영어 주석) · 책장 재질 21개(영어 이름) · VolumetricTest Profile(550 → 450)
+   덮어쓰기 전 원본: 백업\20261129_gradroom_pkg\덮어쓰기전_원본. 콘솔 오류 0 확인
+ - [1스테이지] 1S 전투방 3개를 GradRoom_01 · 02 · 06 으로 교체 (3. Data/MapData/1S/graduateMap.asset 의 방 목록. 예전 1S_new_1~3 은 파일은 그대로 두고 목록에서만 뺌)
+   전투 칸 3개(1s_01 · 1s_04 · 1s_07)가 이 목록에서 겹치지 않게 하나씩 고름 → 3방 모두 한 번씩 나옴 (순서는 무작위). 원래 목록: 백업\20261129_gradroom_pkg\graduateMap_before.asset
+ - [되돌림] 상호작용 안내 "[F]" 를 원래대로 (월드 캔버스 — 오브젝트에 붙어서 뜸). 아까 화면 오버레이로 바꾼 건 요청 대상(대화창)을 잘못 짚은 변경이라 취소. 오버레이 버전은 백업\20261129_item3\InteractPrompt_overlay버전.cs
+ - [코어방 배경] 중간보스(코어) 방 2개에 새로 받은 맵 배경 적용 — 방마다 다른 배경
+   · 2. 중간 보스(관통) mid_boss_s02 ← GradRoom_01 배경 (BG + 금빛 고리 효과 "GoldRing FX (Tuning)")
+   · 4. 중간 보스(참격) mid_boss_s01 ← GradRoom_02 배경 (BG + Mood + Cylinder083)
+   · 지형(타일) · 코어 위치 · 적 · 조명 설정은 코어방 것 그대로. 배경 묶음만 교체 (프리팹 파일 직접 편집, 끊긴 참조 0 확인)
+   백업: 백업\20261129_corebg (mid_boss_s01_before · s02_before)
+ - [보스방 배경] 7. 보스방(Room_BossTest) 배경을 GradRoom_06 배경으로 교체
+   · 뺀 것: 방 바로 아래에 흩어져 있던 옛 배경 24개(Top · Middle · Fence · LowHealthVolume 들) + 책장 2개(BookshelfFinal1 · BookshelfLow4)
+   · 넣은 것: GradRoom_06 의 BG · "Paper Flutter (Tuning)"(종이 날림) · Mood · Cylinder083 2개
+   · 보스 코어 · 컷신 · 지형 · 플레이어 시작 위치 · 헤네시 패배 위치 · 조명은 그대로. 끊긴 참조 0 확인
+   백업: 백업\20261129_corebg\Room_BossTest_before.prefab
+ - [배경 보완] 배경 옮길 때 빠졌던 3D 모델 추가 (방 바로 아래에 프리팹으로 놓여 있어 'BG' 묶음에 안 들어 있던 것)
+   · 중간보스(관통) mid_boss_s02 ← GradRoom_01 의 제단(Altar_Final) · 금빛 고리(GoldRing)
+   · 보스방 Room_BossTest ← GradRoom_06 의 책장 BookshelfFinal2 (1)
+   · 중간보스(참격) mid_boss_s01 은 빠진 것 없음. 끊긴 참조 0 확인
+ - [보스방 안개] 보스방만 안개 절반으로: 안개 판 2개(Dust Fog · Front Dust Fog)에 보스방 전용 재질 복사본을 끼움
+   R1S06_Fog_Dust_Boss · R1S06_Fog_FrontDust_Boss (4. Art/Materials/VFX/Room1S) — 진하기(알파) 0.17→0.085, 0.065→0.0325. 원본 재질 · GradRoom_06 은 그대로
+   백업: 백업\20261129_corebg\Room_BossTest_before_fog.prefab
+ - [보스방 배경 보이게] 보스방 볼류메트릭 안개(MoodVolume) 옅게: 보스방 전용 프로필 Room1S_06_Mood_Boss (3. Data/Room1SMood) — 안개 농도 0.42 → 0.15, 감쇠 거리 100 → 250. GradRoom_06 은 원본 그대로
+   백업: 백업\20261129_corebg\Room_BossTest_before_volfog.prefab
+ - [복구] 타일 팔레트에서 1스테이지 타일이 사라진 문제: 경량화 때 '게임에서 안 쓰는 것'으로 판단해 뺐던 타일 · 팔레트를 되돌림
+   4. Art/Environment 전체(1S 팔레트 1still.prefab · 1S.asset · Stage1/Tiles 타일 24개 · Common Tile_t01 palette.asset) + 텍스처 Common Tile_t01 palette.png (2S 팔레트도 이 그림을 씀)
+   원인: 팔레트 · 타일은 편집 도구라 게임 실행 파일에서는 참조가 안 잡힘 → 미사용으로 잘못 분류됨
+ - [복구] 같은 이유(편집용이라 게임 참조가 없음)로 잘못 빼 둔 맵 제작용 부품도 되돌림: 1.Prefab/BG (DistantPillar1 · 2 · LightBeam3D) · item/EtcOBJ (상자 4종 · 상자 스포너 · 무기 3종 · hillobj_1) · Enemy/Spawner/PlayerSpawner + 이것들이 쓰는 재질 · 텍스처 · 애니메이션 (총 37개)
+   + 스크립트 HealObject.cs · LightBeam3D.cs (위 프리팹이 씀). 미사용 폴더 원본은 그대로 남아 있음
+ - [최종보스 링] 보스방 금빛 고리를 더 빛나게: 보스방 전용 재질 GoldRing_Boss (MT/Altar/Materials) — 자체 발광(Emission) 켬, 금색 (0.9, 0.62, 0.14). 고리 아래 녹은 금 밝기(GoldRing FX moltenGlow) 1.4 → 2.2
+   GradRoom_01 · 중간보스(관통)의 고리는 원본 그대로. 백업: 백업\20261129_corebg\Room_BossTest_before_ringglow.prefab
+ - [최종보스 링 수정] 고리 재질은 원래 GoldRing 으로 되돌림 (GoldRing_Boss 재질 파일은 안 쓰는 채로 남음). 대신 고리에서 흘러내리는 녹은 금(Room1SGoldRingFx · MoltenGold 셰이더)만 더 빛나게: 빛 세기(moltenGlow) 3.5 (원래 1.4 — 1 넘으면 블룸으로 번짐), 검은 굳은 막(crustAmount) 0.3 → 0.15
+   보스방만 적용. 백업: 백업\20261129_corebg\Room_BossTest_before_ringrevert.prefab
+ - [최종보스 링 원복] 요청대로 녹은 금도 원래 값으로: moltenGlow 1.4 · crustAmount 0.3. 고리 재질도 원래 GoldRing — 보스방 링 관련 변경 전부 되돌림
+ - [영복 애니메이션] 배경 뺀 영복 idle 시트로 새 애니메이션 '영복idle02' 제작 (기존 NPC_Idle 은 그대로)
+   · 그림: 4. Art/Textures/Character/NPC/영복idle02.png (스프라이트 5장 영복idle02_A · AB · B · BC · C — 자르기 · 크기 400px/unit 은 NPC_Idle 과 동일)
+   · 애니메이션: 4. Art/Character/NPC/영복idle02.anim (NPC_Idle 과 같은 박자: 1.5초 왕복) + 영복idle02.controller
+ - [상점 NPC] 1S · 2S 상점에 영복 · 백이연 배치 (각자 부스 앞)
+   · 백이연 idle 애니메이션 새로 제작: 바탕화면 SkillNPC.png(4프레임) → 캐릭터 부분만 잘라 절반 크기로 4. Art/Textures/Character/NPC/백이연idle.png (415×724 ×4, 300px/unit, 발 기준 피벗) + 4. Art/Character/NPC/백이연idle.anim (1초 반복) · 백이연idle.controller
+   · NPC_영복: 스탯 강화 부스(shop_OBJ_1, 로봇팔·상자) 앞 (34.75, -4.13), 영복idle02 — 앞쪽 상자에 걸터앉은 모양
+   · NPC_백이연: 스킬 부스(shop_OBJ_2, 무기 거치대) 앞 (35.6, 0.85), 백이연idle, 키 약 2.3칸
+   · 정렬 순서 5 (부스 0 위). 상호작용 범위(ShopNpc_*) 는 그대로
+   백업: 백업\20261130_shopnpc (기존 백업 폴더 20261129_corebg 가 없어져서 새로 만듦)
+ - [영복idle02 그림 교체] 프로젝트에 들어간 영복idle02.png 가 무릎 복구 전 버전이었음 (다운로드 폴더로 덮어쓸 때 예전 파일이 전달됨) → 무릎 복구 버전으로 다시 덮어씀. 스프라이트 자르기 · 애니메이션 연결은 그대로 (같은 파일 · 같은 .meta)
+ - [상점 F 안내 위치] 부스 크기 조정에 맞춰 [F] 안내를 각 부스 그림 꼭대기 바로 위(0.25칸)로 통일 — ShopNpc_* 의 Prompt Offset(y)만 조정 (1S · 2S 동일)
+   아이템 -0.45 (원래: 트리거 중심+1 → 텐트보다 0.7 높았음) · 스킬 +0.75 (백이연 머리 위 → 무기 거치대 위) · 강화 +0.8 (영복 머리 위 → 로봇팔 부스 위)
+   백업: 백업\20261130_shopnpc\*_before_prompt.prefab
+ - [상점 NPC] 용병 추가 (아이템 상점 텐트 앞) — 1S · 2S 동일
+   · 바탕화면 itemNPC.png(4프레임) → 4. Art/Textures/Character/NPC/용병idle.png (415×724 ×4, 300px/unit, 백이연과 같은 방식) + 4. Art/Character/NPC/용병idle.anim (1초 반복) · 용병idle.controller
+   · NPC_용병: 백이연과 같은 구조로 ShopNpc_Item 아래에 넣음 (실제 크기 0.682 = 백이연과 같은 키, 발은 텐트 바닥 y 0.86, x 28.3)
+   · ShopNpc_Item 의 Prompt Offset y -0.45 → -0.15 (용병이 들어가며 안내 기준이 용병 머리로 바뀌어서, 안내는 그대로 텐트 바로 위)
+   백업: 백업\20261130_shopnpc\*_before_merc.prefab

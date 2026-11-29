@@ -22,7 +22,7 @@ public partial class AugmentRuntime
     float slowAdded;                             // 느린 정리 (퍼즈당 최대 1.5초)
     float queuedGauge;                           // 특이점 조항: 퍼즈 끝나고 넣을 게이지
     int restDeferred; float restStill; Vector3 restLastPos; FxCircle restRing;   // 잠깐의 휴식
-    float barrierTick; FxCircle barrierRing;     // 치유 결계
+    float barrierTick; FxCircle barrierRing;     // 가시 (월계목)
     float replayTimer;                           // 현상 재생
     float glintTimer, fireTimer;                 // 전투 시야 · 히어로 착지 연출
     int rhythmCount;                             // 강철 리듬
@@ -1115,26 +1115,19 @@ public partial class AugmentRuntime
                 }
         }
 
-        // 치유 결계: 체력 50% 이하 = 분홍 가시 결계(주변 피해), 초과 = 초록 잎 결계(회복)
-        int lvBarrier = L("치유 결계");
+        // 가시 (월계목, 예전 이름 치유 결계): 체력 50% 이하일 때만 주변 적에게 초당 피해 (분홍 불티)
+        // [2026-11-29] 체력 50% 초과 시 회복 기능 삭제 (요청)
+        int lvBarrier = L("가시");
         if (lvBarrier > 0)
         {
-            bool low = HpRatioP() <= 0.5f;
-            // [2026-11-21] 영역 테두리는 그리지 않음 (맞는 적의 분홍 불티 · 회복 연출만)
-            if (!paused)
+            // [2026-11-21] 영역 테두리는 그리지 않음 (맞는 적의 분홍 불티만)
+            if (!paused && HpRatioP() <= 0.5f)
             {
                 barrierTick -= Time.deltaTime;
                 if (barrierTick <= 0f)
                 {
-                    barrierTick = 1f; Proc("치유 결계");
-                    if (low)
-                    {
-                        foreach (var e in EnemiesIn(PPos, 3f)) { AbilityHit(e, ByLevel(lvBarrier, 0.15f, 0.22f, 0.30f), PPos, 0.5f, 0.2f); AugmentFx.Sparks(EC(e), COverload, 4, 3f, 0.25f, 0f, 0.12f); }
-                    }
-                    else if (pstats != null && pstats.currentHp < pstats.maxHp)
-                    {
-                        HealPlayer(Mathf.Max(1, Mathf.RoundToInt(pstats.maxHp * 0.005f)), HealGreen);   // [2026-11-25] 1% → 0.5%
-                    }
+                    barrierTick = 1f; Proc("가시");
+                    foreach (var e in EnemiesIn(PPos, 3f)) { AbilityHit(e, ByLevel(lvBarrier, 0.15f, 0.22f, 0.30f), PPos, 0.5f, 0.2f); AugmentFx.Sparks(EC(e), COverload, 4, 3f, 0.25f, 0f, 0.12f); }
                 }
             }
         }
