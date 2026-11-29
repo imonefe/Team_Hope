@@ -55,6 +55,7 @@ public abstract class ProximityInteractable : MonoBehaviour
         // 방금 같은 F로 대화를 끝낸 프레임이면 상호작용하지 않는다
         if (Time.timeScale == 0f) return;
         if (NPC.AnyTalking) return;
+        if (CutsceneSequencer.IsAnyPlaying) return;   // [2026-11-29] 컷신 중엔 상자 · 상점 · 포탈 등 상호작용 안 함
         if (Time.frameCount == NPC.LastEndFrame) return;
         if (!CanInteract()) return;
 

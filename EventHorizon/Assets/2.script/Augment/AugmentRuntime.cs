@@ -968,7 +968,9 @@ public partial class AugmentRuntime : MonoBehaviour
         // 탈취 데이터
         // [2026-11-21] 강탈 키워드가 있으면 처치마다 1개 (예전 20% 확률로는 거의 안 쌓였음), 기억 갈고리는 1개 더
         int got = 0;
-        if (Kw(AugmentKeyword.Plunder) >= AugmentRules.Stage1) got++;
+        // [2026-11-29] 강탈 1개부터 처치마다 +1 (예전: 3개 이상부터 → 강탈 모듈 1~2개면 데이터가 안 쌓여 방출 모듈이 전혀 발동하지 않았음)
+        if (Kw(AugmentKeyword.Plunder) > 0) got++;
+        if (Kw(AugmentKeyword.Plunder) >= AugmentRules.Stage1) got++;   // [2026-11-29] 3단계 보너스: 1개 더
         if (L("기억 갈고리") > 0) got++;
         if (got > 0) AddFragment(got, EC(h), 0);
 
@@ -1017,7 +1019,7 @@ public partial class AugmentRuntime : MonoBehaviour
     {
         float extra = Kw(AugmentKeyword.Afterimage) >= AugmentRules.Stage2 ? 1f : 0f;
         int lvCloak = L("잔상 발생기");
-        float ratio = lvCloak > 0 ? ByLevel(lvCloak, 0.6f, 0.9f, 1.2f) : 0.6f;
+        float ratio = lvCloak > 0 ? ByLevel(lvCloak, 0.4f, 0.6f, 0.8f) : 0.6f;
         if (lvCloak > 0) Proc("잔상 발생기");
         // [2026-11-21] 잔상 키워드가 있으면 대시 출발 자리에 기본 잔상 (1초 · 공격력 40%) — 잔상 증강이 스텔스 우의 없이도 돌아감
         //  스텔스 우의가 있으면 그 잔상이 강해짐 (1.5초 · 60~120%, 붉은색 + 나타날 때 붉은 폭발)
@@ -1155,7 +1157,7 @@ public partial class AugmentRuntime : MonoBehaviour
         int lvSheath = L("멈춘 칼자국");
         if (lvSheath > 0 && pauseMarks.Count > 0)
         {
-            float ratio = ByLevel(lvSheath, 0.5f, 0.75f, 1.0f);
+            float ratio = ByLevel(lvSheath, 0.3f, 0.45f, 0.6f);
             foreach (var p in pauseMarks)
             {
                 using (QuietIf("멈춘 칼자국")) AugmentFx.Burst(p, new Color(0.45f, 0.7f, 1f), 0.5f);

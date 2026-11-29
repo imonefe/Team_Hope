@@ -997,7 +997,33 @@ public class MapManager : PersistentSingleton<MapManager>
         StagePlan.Entry e = StageFlow.CurrentEntry;
         if (e == null || e.kind == StageKind.Tutorial) return;   // 튜토리얼은 마무리 대사가 끝난 뒤 판정
         if (e.kind == StageKind.Shop) return;   // [2026-11-28] 상점이 마지막 칸(2S 데모 엔딩)이면 들어오자마자가 아니라 상점 출구로 나갈 때 클리어 (OpenMapPlanned → 다음 칸 없음)
-        GameClear();
+        // [2026-11-29] 마지막 전투 클리어 → 보상 창 등이 끝난 뒤 화면 흔들림 + 어두워짐 → 엔딩 창
+        if (!endingPlaying) StartCoroutine(EndingThenClear());
+    }
+
+    [Header("엔딩 연출 (2026-11-29) — 마지막 전투 클리어 뒤")]
+    [Tooltip("엔딩 창 전에 기다리는 시간(초) — 마지막 적이 쓰러지는 걸 볼 여유")]
+    public float endingDelay = 1.0f;
+    [Tooltip("화면 흔들림 세기")]
+    public float endingShake = 0.35f;
+    [Tooltip("어두워지는 시간(초)")]
+    public float endingFadeTime = 1.6f;
+    bool endingPlaying;
+
+    System.Collections.IEnumerator EndingThenClear()
+    {
+        endingPlaying = true;
+        yield return null;
+        // 모듈 · 스탯 보상 창, 일시정지, 대화, 보스 슬로우가 다 끝난 뒤
+        while (AugmentOfferDirector.IsBusy || GamePause.IsPaused || NPC.AnyTalking || BossSlowMotion.IsPlaying || ItemSwapWindow.IsOpen)
+            yield return null;
+        for (float w = 0f; w < endingDelay; w += Time.unscaledDeltaTime) yield return null;
+        if (PlayerController.Instance != null) PlayerController.Instance.LockControl(this);
+        CameraFollow.Shake(endingShake, endingFadeTime + 0.3f);
+        CutsceneOverlay.Get().Fade(Color.black, 1f, endingFadeTime);
+        for (float w = 0f; w < endingFadeTime + 0.4f; w += Time.unscaledDeltaTime) yield return null;
+        endingPlaying = false;
+        GameClear();   // 엔딩 창은 화면 덮개보다 위라 검은 화면 위에 뜸
     }
 
     /// <summary>게임 클리어 — 게임오버 화면을 'Thank you for playing.' 제목으로 띄운다</summary>

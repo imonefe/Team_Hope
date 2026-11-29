@@ -266,7 +266,7 @@ public class ItemShopWindow : ShopWindow
         if (ItemSwapWindow.BlocksInput) return;   // [2026-11-26] 교체 창이 위에 떠 있음
         if (Input.GetKeyDown(KeyCode.LeftArrow)) MoveSelect(-1);
         if (Input.GetKeyDown(KeyCode.RightArrow)) MoveSelect(+1);
-        if ((Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) && selected >= 0) Buy(selected);
+        if (ConfirmDown() && selected >= 0) Buy(selected);   // [2026-11-29] Space · Enter · F
         if (Input.GetKeyDown(KeyCode.R)) { if (selling) NextPage(); else Refresh(); }
         if (Input.GetKeyDown(KeyCode.Tab) && allowSell) ToggleSell();
     }

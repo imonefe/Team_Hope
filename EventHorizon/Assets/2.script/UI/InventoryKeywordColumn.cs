@@ -107,11 +107,16 @@ public class InventoryKeywordColumn : MonoBehaviour
     }
 
     // 칸은 InventoryUI 가 목록이 바뀔 때마다 새로 만들므로 매 프레임 진하기를 맞춘다 (칸 수십 개라 가벼움)
+    float nextFind;
+
     void LateUpdate()
     {
         int k = useFilter ? (hoverK >= 0 ? hoverK : pinK) : -1;
         if (slotContent == null)
         {
+            // [2026-11-29] 인벤토리가 없는 화면(인트로 등)에서 매 프레임 장면 전체를 찾던 것 → 0.5초에 한 번
+            if (Time.unscaledTime < nextFind) return;
+            nextFind = Time.unscaledTime + 0.5f;
             var ui = FindObjectOfType<InventoryUI>();
             if (ui != null) slotContent = ui.generalContent;
             if (slotContent == null) return;

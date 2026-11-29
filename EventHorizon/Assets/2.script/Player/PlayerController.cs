@@ -197,6 +197,8 @@ public class PlayerController : MonoBehaviour
     public float hitStunTime = 0.15f;
     float hitStunTimer = 0f;
     float dashTimer;
+    [Tooltip("[2026-11-29] 대시가 끝난 뒤에도 이어지는 무적 시간(초) — 대시 무적을 그만큼 늘림")]
+    public float dashEndInvuln = 0.2f;
     float dashCooldownTimer;
     float dashDir;
     float originalGravity;
@@ -967,7 +969,9 @@ public class PlayerController : MonoBehaviour
         if (isDashing)
         {
             CombatEvents.RaiseDashEnd(transform.position);
-            if (CombatEvents.DashExtraInvuln > 0f) GetComponent<Health>()?.GrantInvincibility(CombatEvents.DashExtraInvuln);
+            // [2026-11-29] 대시 무적 0.2초 연장 (dashEndInvuln) + 증강 잔상 키워드의 추가 무적
+            float extra = dashEndInvuln + CombatEvents.DashExtraInvuln;
+            if (extra > 0f) GetComponent<Health>()?.GrantInvincibility(extra);
         }
         isDashing = false;
         dashTimer = 0f;

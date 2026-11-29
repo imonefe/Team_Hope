@@ -33896,6 +33896,7 @@ MonoBehaviour:
   DashCooldown: 1
   DeshCount: 0
   hitStunTime: 0.15
+  dashEndInvuln: 0.2
   jumpEffectPrefab: {fileID: 1358081626557186345, guid: fda00225d456b1a45ba2616ee0431196, type: 3}
   dashEffectPrefabRight: {fileID: 5901889268714835704, guid: 41c286945b1ce6443aac2cd0063f7fa3, type: 3}
   dashEffectPrefabLeft: {fileID: 1197121373863927005, guid: 08194b15e75b45c39b6250b381c51129, type: 3}

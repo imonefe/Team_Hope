@@ -329,7 +329,7 @@ public class ItemSwapWindow : MonoBehaviour
     void Fill()
     {
         // [21:58] 요청마다 Esc 안내 (증강 고르기에서 왔으면 돌아가기)
-        if (swapHint != null) swapHint.text = $"방향키 고르기     Space 결정     Esc {(cur.back ? "돌아가기" : "포기")}";
+        if (swapHint != null) swapHint.text = $"방향키 고르기     Space·F 결정     Esc {(cur.back ? "돌아가기" : "포기")}";
         // [2026-11-28] 키 칸 판(SwapKeyHints)의 Esc 설명도 같이
         var escLabel = swapHint != null ? swapHint.transform.parent.Find("SwapKeyHints/Label_포기")?.GetComponent<TMP_Text>() : null;
         if (escLabel != null) escLabel.text = cur.back ? "돌아가기" : "포기";
@@ -394,7 +394,7 @@ public class ItemSwapWindow : MonoBehaviour
             if (confirmOldKw != null) confirmOldKw.text = KeywordChange(pick, b, a);
             if (confirmNewKw != null) confirmNewKw.text = KeywordChange(cur.item, b, a);
         }
-        if (confirmHint != null) confirmHint.text = $"← → 선택     Space 결정     Esc 취소";
+        if (confirmHint != null) confirmHint.text = $"← → 선택     Space·F 결정     Esc 취소";
         SetFocus(0);
         if (confirmInfo != null) confirmInfo.text = confirmOldIcon != null
             ? $"+{ItemObtain.DiscardShards(pick)}"   // [v2] 옆에 파편 아이콘이 있음

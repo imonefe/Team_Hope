@@ -65,11 +65,15 @@ public class CurrencyUI : MonoBehaviour
     }
 
     // 숫자 칸 또는 옆 아이콘(CurrencyIcon / ShardIcon)에 마우스가 있으면 설명창
+    RectTransform hoverIcon;
+
     void Update()
     {
         if (!hoverInfo) return;
         var rt = transform as RectTransform;
-        var icon = transform.parent != null ? transform.parent.Find(kind == Kind.Shards ? "ShardIcon" : "CurrencyIcon") as RectTransform : null;
+        // [2026-11-29 최적화] 아이콘을 매 프레임 이름으로 찾던 것 → 한 번 찾아 기억
+        if (hoverIcon == null && transform.parent != null) hoverIcon = transform.parent.Find(kind == Kind.Shards ? "ShardIcon" : "CurrencyIcon") as RectTransform;
+        var icon = hoverIcon;
         bool over = UIUtil.MouseOver(rt) || (icon != null && UIUtil.MouseOver(icon));
         if (over == hovering) return;
         hovering = over;

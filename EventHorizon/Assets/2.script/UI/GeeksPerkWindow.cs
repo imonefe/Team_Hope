@@ -45,6 +45,8 @@ public class GeeksPerkWindow : MonoBehaviour
     public float cardInterval = 0.08f;
 
     bool showing;
+    static GeeksPerkWindow current;   // [2026-11-29] 지금 떠 있는 창 (인벤토리가 위에 열리지 않게)
+    public static bool IsShowing => current != null && current.showing;
     float shownAt;
     int hover = -1;
     List<ItemData> items;
@@ -67,6 +69,7 @@ public class GeeksPerkWindow : MonoBehaviour
         if (rm != null) rm.SetUpgradeLevel(RunRecord, 1);
 
         var inst = Instantiate(prefab);
+        current = inst;
         inst.Show(got);
         while (inst != null && inst.showing) yield return null;
     }
@@ -123,7 +126,9 @@ public class GeeksPerkWindow : MonoBehaviour
         if (!showing) return;
         UpdateHover();
         if (Time.unscaledTime - shownAt < closeDelay) return;
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetMouseButtonDown(0))
+        if (GamePause.Has(GamePause.Menu)) return;   // [2026-11-29] ESC 메뉴가 위에 떠 있으면 메뉴의 결정 키로 이 창이 같이 닫히지 않게
+        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetMouseButtonDown(0)
+            || KeyBindings.Down(KeyAction.Interact))   // [2026-11-29] F 도 결정
             Close();
     }
 

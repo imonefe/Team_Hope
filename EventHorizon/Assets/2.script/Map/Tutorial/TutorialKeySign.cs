@@ -28,6 +28,7 @@ public class TutorialKeySign : MonoBehaviour
     public Color pressColor = new Color(0.89f, 0.76f, 0.49f, 1f);
 
     CanvasGroup group;
+    bool shown;
     Vector3 basePos;
     float[] flash;
     Color[] backBase;
@@ -50,7 +51,9 @@ public class TutorialKeySign : MonoBehaviour
     void LateUpdate()
     {
         bool on = controller != null && controller.ActiveStep == step;
-        float target = on ? 1f : 0f;
+        // [2026-11-29] 플테 피드백: 구간이 끝나면 키 표시가 사라짐 → 한 번 나타난 표시는 계속 남김 (누르면 번쩍이는 건 그 구간 중에만)
+        if (on) shown = true;
+        float target = on || shown ? 1f : 0f;
         if (group.alpha != target) group.alpha = Mathf.MoveTowards(group.alpha, target, Time.unscaledDeltaTime / Mathf.Max(0.01f, fadeTime));
         if (group.alpha <= 0f) return;
 

@@ -302,7 +302,7 @@ public class CutsceneSequencer : MonoBehaviour
         if (playRoutine != null)
             StopCoroutine(playRoutine);
         ResolveReferences();
-        if (!counted) { counted = true; playingCount++; }
+        if (!counted) { counted = true; playingCount++; ProtectPlayer(); }
         playRoutine = StartCoroutine(PlayRoutine());
     }
 
@@ -365,7 +365,6 @@ public class CutsceneSequencer : MonoBehaviour
         {
             if (defeatSteps != null && defeatSteps.Count > 0) fightBoss.ScriptedDefeat = PlayDefeat;   // [2026-11-28]
             bossHome = fightBoss.transform.position; bossHomeSet = true;
-            Debug.Log($"[보스 패배 연출] {fightBoss.name} 전투 시작 — 패배 연출 {(fightBoss.ScriptedDefeat != null ? defeatSteps.Count + "단계 연결됨" : "없음 (그냥 사망)")}");
             fightBoss.Activate();   // [2026-11-18] 조작·카메라를 돌려준 뒤 전투 시작
         }
     }
@@ -379,7 +378,7 @@ public class CutsceneSequencer : MonoBehaviour
         var sks = tgt.GetComponentsInChildren<SkeletonRenderer>(true);
         float from = step.show ? 0f : 1f, to = step.show ? 1f : 0f;
         float d = Mathf.Max(0.01f, step.showHideDuration);
-        for (float t = 0f; t <= d; t += Time.unscaledDeltaTime)
+        for (float t = 0f; t <= d; t += GamePause.IsPaused ? 0f : Time.unscaledDeltaTime)   // [2026-11-29] ESC 메뉴 중엔 멈춤
         {
             SetAlpha(srs, sks, Mathf.Lerp(from, to, t / d));
             yield return null;
@@ -415,7 +414,6 @@ public class CutsceneSequencer : MonoBehaviour
         if (rb != null) { rb.velocity = Vector2.zero; rb.position = to; }   // 물리 몸까지 같이 옮겨야 다음 물리 계산에서 원래 자리로 돌아가지 않음
         player.position = to;
         Physics2D.SyncTransforms();
-        Debug.Log($"[보스 패배 연출] 헤네시 자리 {(Vector2)from} → {(Vector2)to} (기준: {step.moveTarget.name})");
         if (fightBoss != null)   // 보스 쪽을 보게 (크기는 그대로, 방향만)
         {
             float dir = Mathf.Sign(fightBoss.transform.position.x - player.position.x);
@@ -475,13 +473,11 @@ public class CutsceneSequencer : MonoBehaviour
         }
         if (bossFocusPoint != null) bossFocusPoint.position = new Vector3(c.x + bossFocusOffset.x, c.y + bossFocusOffset.y, bossFocusPoint.position.z);
         if (bossFaceFocusPoint != null) bossFaceFocusPoint.position = new Vector3(face.x + bossFaceFocusOffset.x, face.y + bossFaceFocusOffset.y, bossFaceFocusPoint.position.z);
-        Debug.Log($"[컷신 카메라] 보스 오브젝트 {(Vector2)bossFocusRenderer.transform.position} · 보스 그림 가운데 {(Vector2)b.center} 크기 {(Vector2)b.size} → 보스 비춤 기준점 {(bossFocusPoint != null ? ((Vector2)bossFocusPoint.position).ToString() : "-")}");
     }
 
     // ── [2026-11-28] 보스 체력 0 → 패배 연출 ──
     public void PlayDefeat()
     {
-        Debug.Log($"[보스 패배 연출] 시작 요청 ({name}, 켜짐={isActiveAndEnabled})");
         if (!isActiveAndEnabled) { Debug.LogWarning("[보스 패배 연출] 컷신 오브젝트가 꺼져 있어 재생할 수 없음", this); return; }
         if (playRoutine != null) StopCoroutine(playRoutine);
         ResolveReferences();
@@ -492,18 +488,14 @@ public class CutsceneSequencer : MonoBehaviour
     {
         // 보스 처치 슬로우 → 보스 모듈 보상 창이 다 끝난 뒤 시작
         yield return null;
-        float waitLog = 0f;
         while (BossSlowMotion.IsPlaying || AugmentOfferDirector.IsBusy || GamePause.IsPaused)
         {
-            waitLog += Time.unscaledDeltaTime;
-            if (waitLog > 3f) { waitLog = 0f; Debug.Log($"[보스 패배 연출] 대기 중 — 슬로모션 {BossSlowMotion.IsPlaying} · 보상 창 {AugmentOfferDirector.IsBusy} · 일시정지 {GamePause.IsPaused} · 컷신 {IsAnyPlaying} · 대화 {NPC.AnyTalking}"); }
             yield return null;
         }
-        if (!counted) { counted = true; playingCount++; }
+        if (!counted) { counted = true; playingCount++; ProtectPlayer(); }
         if (releaseRoomCamera && CameraFollow.Instance != null) { CameraFollow.Instance.ReleaseRoom(); roomCameraReleased = true; }
         if (proCam != null) savedHalfHeight = proCam.ScreenSizeInWorldCoordinates.y * 0.5f;
 
-        Debug.Log("[보스 패배 연출] 재생");
         foreach (var step in defeatSteps)
         {
             if (step.runInBackground) backgroundRoutines.Add(StartCoroutine(RunStep(step)));
@@ -512,19 +504,27 @@ public class CutsceneSequencer : MonoBehaviour
         playRoutine = null;
 
         var map = defeatGoesToNextStage ? MapManager.Instance : null;
-        Debug.Log($"[보스 패배 연출] 끝 → {(map != null && map.PlanActive ? "다음 칸으로" : "그 자리에서 종료")}");
         if (map != null && map.PlanActive)
         {
             keepOverlayOnCleanup = true;    // 어두운 화면 그대로 다음 방으로
             Cleanup(false);
             keepOverlayOnCleanup = false;
             map.GoNext();                   // 다음 칸 (2S 로비) — 이 방은 지워진다
-            CutsceneOverlay.HideAllIfExists(0.6f);
+            // [2026-11-29] 검은 화면에서 깨어나는 연출 (튜토리얼 시작과 비슷하게). 줄이 없으면 예전처럼 바로 밝아짐
+            if (wakeUpOnNextStage) StageWakeUp.Play(wakeUpSpeaker, wakeUpLines, dialogueFont, dialogueSpeakerFont);
+            else CutsceneOverlay.HideAllIfExists(0.6f);
         }
         else Cleanup(true);
     }
 
     bool keepOverlayOnCleanup;
+
+    [Header("깨어남 연출 (2026-11-29) — 패배 연출 뒤 다음 스테이지 로비에서")]
+    [Tooltip("켜면 검은 화면 위 통신 첫 줄 → 눈 깜빡이듯 밝아짐 → 남은 줄. 끄면 바로 밝아짐")]
+    public bool wakeUpOnNextStage = true;
+    public string wakeUpSpeaker = "영복";
+    [Tooltip("검은 화면 위 첫 줄 · 밝아진 뒤 줄. 비우면 대사 없이 깜빡이며 밝아지기만 함 (대사는 2S 로비 대화가 이어받음)")]
+    [TextArea] public string[] wakeUpLines = new string[0];   // [2026-11-29] 임시 대사 삭제
 
     // [2026-11-28] 카메라 경계(ProCamera2DNumericBoundaries) 잠시 끄기 / 되돌리기
     ProCamera2DNumericBoundaries freedBounds; bool freedBoundsWas;
@@ -543,6 +543,32 @@ public class CutsceneSequencer : MonoBehaviour
     }
 
     // 컷신이 끝나거나 중단될 때 잠금/카메라/화면 덮개를 원래대로
+    // [2026-11-29] 컷신 중 플레이어 보호: 재생하는 동안 무적 + 시작할 때 날아오던 적 탄 제거
+    //  (보스 패배 장면 도중 남은 탄 · 장판에 맞아 이야기 위로 게임오버가 뜨던 위험). 대본상 처치(KillPlayer)는 피해가 아니라 그대로 됨
+    Health protectedHp;
+    System.Func<bool> prevInvulnerable, myInvulnerable;
+
+    void ProtectPlayer()
+    {
+        var pc = PlayerController.Instance;
+        var hp = pc != null ? pc.GetComponent<Health>() : null;
+        if (hp != null && protectedHp == null)
+        {
+            protectedHp = hp;
+            prevInvulnerable = hp.invulnerable;
+            myInvulnerable = () => true;
+            hp.invulnerable = myInvulnerable;
+        }
+        foreach (var pr in FindObjectsOfType<ProjectileBase>())
+            if (pr != null && pr.ownerLayer != "Player") Destroy(pr.gameObject);
+    }
+
+    void ReleasePlayer()
+    {
+        if (protectedHp != null && protectedHp.invulnerable == myInvulnerable) protectedHp.invulnerable = prevInvulnerable;
+        protectedHp = null; prevInvulnerable = null; myInvulnerable = null;
+    }
+
     void Cleanup(bool finished)
     {
         RestoreCameraBounds();
@@ -591,6 +617,7 @@ public class CutsceneSequencer : MonoBehaviour
         }
 
         if (counted) { counted = false; playingCount = Mathf.Max(0, playingCount - 1); }
+        ReleasePlayer();
 
         // 뒤에서 돌던 슬로모션이 중간에 멈췄을 수 있으므로 시간 배율을 항상 원래대로
         RestoreTime();
@@ -624,7 +651,6 @@ public class CutsceneSequencer : MonoBehaviour
                     AlignBossFocus(half);
                     FocusStep(step);
                     yield return new WaitForSeconds(step.focusDuration);
-                    if (proCam != null) Debug.Log($"[컷신 카메라] 보스 비춤 후 실제 화면 절반 높이 {(cam2D != null ? cam2D.orthographicSize : -1f):0.00} · 카메라 위치 {(Vector2)proCam.transform.position}");
                     break;
                 }
                 FocusStep(step);
@@ -989,7 +1015,6 @@ public class CutsceneSequencer : MonoBehaviour
         SpriteFrameSequence seq = lastSpawnedEffect != null ? lastSpawnedEffect.GetComponentInChildren<SpriteFrameSequence>() : null;
         if (seq != null && seq.speed <= 0f) seq.speed = 1f;   // [2026-11-28] 멈춰 둔 검사를 여기서 다시 움직여, 베는 동작을 끝까지 본 뒤 벤다
         float slashStart = Time.realtimeSinceStartup;
-        Debug.Log($"[보스 패배 연출] 검사 베기 시작 — 지금 그림 {(seq != null ? seq.CurrentFrame : -1)}번");
         float waited = 0f;
         while (seq != null && seq.CurrentFrame < step.slashFrame && !seq.Finished && waited < step.slashTimeout)
         {
@@ -997,7 +1022,6 @@ public class CutsceneSequencer : MonoBehaviour
             yield return null;
         }
 
-        Debug.Log($"[보스 패배 연출] 검사가 벰 — {Time.realtimeSinceStartup - slashStart:0.00}초 뒤 (그림 {(seq != null ? seq.CurrentFrame : -1)}번)");
         Transform player = CurrentPlayerTransform();
         if (player == null) yield break;
         // [2026-10-22] 몸 중심: 본체 충돌체 → 본체 스프라이트 → 가장 큰 스프라이트 순 (붙어 있는 이펙트 그림에 끌려가지 않게)
@@ -1029,7 +1053,7 @@ public class CutsceneSequencer : MonoBehaviour
         }
         else Debug.LogWarning("[CutsceneSequencer] Screen Slash 칸이 비어 있어 화면 가르기를 건너뜁니다.", this);
 
-        for (float t = 0f; t < step.cutDelay; t += Time.unscaledDeltaTime) yield return null;
+        for (float t = 0f; t < step.cutDelay; t += GamePause.IsPaused ? 0f : Time.unscaledDeltaTime) yield return null;   // [2026-11-29] ESC 메뉴 중엔 멈춤
     }
 
     // ── [2026-10-22] 화면 가르기 선을 플레이어 몸에 고정 ──

@@ -76,6 +76,9 @@ public class UILoader : MonoBehaviour
         // [2026-11-26] 사이버웨어 교체 창은 Esc = 포기 (그 창이 먼저 처리)
         if (ItemSwapWindow.BlocksInput) return;
 
+        // [2026-11-29] 조작법 창은 아무 키(Esc 포함)로 닫힘 → 그 Esc 로 ESC 메뉴까지 열리지 않게
+        if (ControlsGuidePopup.BlocksEscape) return;
+
         // 인벤토리가 열려있는 상태에서 ESC를 누르면 설정 메뉴를 열지 않고 인벤토리부터 닫는다.
         if (Inventory.Instance != null && Inventory.Instance.IsOpen)
         {

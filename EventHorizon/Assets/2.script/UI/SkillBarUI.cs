@@ -91,7 +91,11 @@ public class SkillBarUI : MonoBehaviour
             {
                 cooldownTexts[i].gameObject.SetActive(onCooldown);
                 if (onCooldown)
-                    cooldownTexts[i].text = Mathf.CeilToInt(remain).ToString();
+                {
+                    // [2026-11-29 최적화] 숫자가 바뀔 때만 글자를 다시 씀 (예전: 매 프레임 글자 재생성 · 다시 그리기)
+                    string s = Mathf.CeilToInt(remain).ToString();
+                    if (cooldownTexts[i].text != s) cooldownTexts[i].text = s;
+                }
             }
         }
     }

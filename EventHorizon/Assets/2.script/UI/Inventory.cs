@@ -66,6 +66,10 @@ public class Inventory : MonoBehaviour
         if (NPC.AnyTalking) return false;
         if (ItemSwapWindow.IsOpen) return false;   // [2026-11-26] 교체 창이 떠 있으면 열지 않음
         if (ShopWindow.AnyOpen) return false;      // [2026-11-28] 플테 버그: 상점 화면에서 I 키로 인벤토리가 열림
+        // [2026-11-29] 컷신 · GEEKS 특전 창 · 조작법 창 위에서도 열지 않음 (컷신이 인벤토리 뒤에서 계속 흐르던 것, 특전 창 위에 겹침)
+        if (CutsceneSequencer.IsAnyPlaying) return false;
+        if (GeeksPerkWindow.IsShowing) return false;
+        if (ControlsGuidePopup.IsShowing) return false;
         return true;
     }
 

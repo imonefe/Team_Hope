@@ -29,6 +29,9 @@ public class LobbyIntroDialogue : MonoBehaviour
     public string stage2IntroKey = "";
     [Tooltip("[2026-11-28] 대화가 끝나면 게임 클리어 화면을 띄움 (2S 상점 = 데모 엔딩용)")]
     public bool gameClearAfter = false;
+    [Tooltip("[2026-11-29] 엔딩 전 화면 흔들림 세기 · 어두워지는 시간(초)")]
+    public float endingShake = 0.35f;
+    public float endingFadeTime = 1.6f;
 
     static bool InStage2 => StageFlow.Active && StageFlow.CurrentEntry != null && StageFlow.CurrentEntry.group == "2S";
 
@@ -48,6 +51,7 @@ public class LobbyIntroDialogue : MonoBehaviour
         PlayerController player = PlayerController.Instance;
         if (player == null) yield break;
         while (TransitionCanvas.GlitchBusy) yield return null;   // [2026-11-21] 노이즈·블러 전환이 끝난 뒤 대화
+        while (StageWakeUp.Playing) yield return null;           // [2026-11-29] 보스에게 쓰러진 뒤 깨어나는 연출이 끝난 뒤
 
         for (float w = 0f; w < startDelay; w += Time.unscaledDeltaTime) yield return null;
 
@@ -67,6 +71,11 @@ public class LobbyIntroDialogue : MonoBehaviour
         yield return null;   // 대화를 끝낸 키 입력이 지나가도록 한 프레임 쉼
         if (gameClearAfter)   // [2026-11-28] 2S 상점 데모 엔딩: 대화가 끝나면 바로 클리어 화면
         {
+            // [2026-11-29] 마지막 대사 뒤: 화면 흔들림 + 어둡게 → 엔딩 창 (엔딩 창이 화면 덮개보다 위라 검은 화면 위에 뜸)
+            if (PlayerController.Instance != null) PlayerController.Instance.LockControl(this);
+            CameraFollow.Shake(endingShake, endingFadeTime + 0.3f);
+            CutsceneOverlay.Get().Fade(Color.black, 1f, endingFadeTime);
+            for (float w = 0f; w < endingFadeTime + 0.4f; w += Time.unscaledDeltaTime) yield return null;
             var map = FindObjectOfType<MapManager>();
             if (map != null) map.GameClear();
             yield break;

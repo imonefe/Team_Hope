@@ -181,7 +181,7 @@ public class SkillShopWindow : ShopWindow
         if (!IsOpen) return;
         if (Input.GetKeyDown(KeyCode.LeftArrow)) MoveSelect(-1);
         if (Input.GetKeyDown(KeyCode.RightArrow)) MoveSelect(+1);
-        if ((Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) && selected >= 0) Buy(selected);
+        if (ConfirmDown() && selected >= 0) Buy(selected);   // [2026-11-29] Space · Enter · F
         if (Input.GetKeyDown(KeyCode.R) && !selling) Refresh();
         if (Input.GetKeyDown(KeyCode.Tab)) { selling = !selling; selected = 0; RefreshAll(); }
     }

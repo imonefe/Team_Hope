@@ -16,6 +16,9 @@ public class ControlsGuidePopup : MonoBehaviour
     public static ControlsGuidePopup Instance { get; private set; }
     /// <summary>[2026-11-11] 지금 창이 떠 있는지 (영복이 대사 등이 끼어들지 않게)</summary>
     public static bool IsShowing => Instance != null && Instance.showing;
+    // [2026-11-29] 떠 있거나 방금(이번 프레임) 닫혔으면 true — 이 창을 닫은 Esc 로 ESC 메뉴까지 열리지 않게 (UILoader 가 확인)
+    static int closedFrame = -1;
+    public static bool BlocksEscape => IsShowing || Time.frameCount == closedFrame;
 
     [Tooltip("창이 뜬 뒤 이 시간(초)이 지나야 키 입력으로 닫힘")]
     public float closeDelay = 0.5f;
@@ -77,6 +80,7 @@ public class ControlsGuidePopup : MonoBehaviour
     {
         if (!showing) return;
         showing = false;
+        closedFrame = Time.frameCount;
         if (group != null) group.alpha = 0f;
         CombatUIGate.Unblock();
         if (lockedPlayer != null) lockedPlayer.ResumeControl(this);

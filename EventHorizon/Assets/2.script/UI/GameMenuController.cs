@@ -86,7 +86,7 @@ public class GameMenuController : MonoBehaviour
         KeyboardMenuNav.Attach(gameObject,
             () => (creditsPanel != null && creditsPanel.activeInHierarchy) ? creditsPanel.transform
                   : pausePanel != null ? pausePanel.transform : null,
-            () => closing || SettingsWindow.IsOpen,
+            () => closing || SettingsWindow.IsOpen || StageSettingsWindow.BlocksEscape,   // [2026-11-29] 스테이지 설정 창이 위에 떠 있으면 뒤 메뉴 버튼이 같이 눌리지 않게
             () => firstSelected);
     }
 

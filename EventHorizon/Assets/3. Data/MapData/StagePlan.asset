@@ -34,13 +34,6 @@ MonoBehaviour:
     room: {fileID: 0}
     roomData: {fileID: 11400000, guid: 43cc5f3968294b9499694168dcfb22e2, type: 2}
     defaultOn: 1
-  - id: 1s_02
-    group: 1S
-    label: "(\uAEBC\uB460) \uC804\uD22C"
-    kind: 2
-    room: {fileID: 0}
-    roomData: {fileID: 11400000, guid: 43cc5f3968294b9499694168dcfb22e2, type: 2}
-    defaultOn: 0
   - id: 1s_03
     group: 1S
     label: "2. \uC911\uAC04 \uBCF4\uC2A4 (\uAD00\uD1B5)"
@@ -55,20 +48,6 @@ MonoBehaviour:
     room: {fileID: 0}
     roomData: {fileID: 11400000, guid: 43cc5f3968294b9499694168dcfb22e2, type: 2}
     defaultOn: 1
-  - id: 1s_05
-    group: 1S
-    label: "(\uAEBC\uB460) \uC804\uD22C"
-    kind: 2
-    room: {fileID: 0}
-    roomData: {fileID: 11400000, guid: 43cc5f3968294b9499694168dcfb22e2, type: 2}
-    defaultOn: 0
-  - id: 1s_shop_early
-    group: 1S
-    label: "(\uAEBC\uB460) \uC0C1\uC810"
-    kind: 4
-    room: {fileID: 0}
-    roomData: {fileID: 11400000, guid: fb8957abaadaf7e44a90fb802d04cee9, type: 2}
-    defaultOn: 0
   - id: 1s_06
     group: 1S
     label: "4. \uC911\uAC04 \uBCF4\uC2A4 (\uCC38\uACA9)"
@@ -83,20 +62,6 @@ MonoBehaviour:
     room: {fileID: 0}
     roomData: {fileID: 11400000, guid: 43cc5f3968294b9499694168dcfb22e2, type: 2}
     defaultOn: 1
-  - id: 1s_08
-    group: 1S
-    label: "(\uAEBC\uB460) \uC804\uD22C"
-    kind: 2
-    room: {fileID: 0}
-    roomData: {fileID: 11400000, guid: 43cc5f3968294b9499694168dcfb22e2, type: 2}
-    defaultOn: 0
-  - id: 1s_10
-    group: 1S
-    label: "(\uAEBC\uB460) \uC804\uD22C"
-    kind: 2
-    room: {fileID: 0}
-    roomData: {fileID: 11400000, guid: 43cc5f3968294b9499694168dcfb22e2, type: 2}
-    defaultOn: 0
   - id: 1s_11
     group: 1S
     label: "6. \uC0C1\uC810"
@@ -113,50 +78,36 @@ MonoBehaviour:
     defaultOn: 1
   - id: 2s_lobby
     group: 2S
-    label: "\uB85C\uBE44"
+    label: "1. \uB85C\uBE44 (\uBCF4\uC2A4 \uB4A4 \uAE68\uC5B4\uB0A8)"
     kind: 1
-    room: {fileID: 8548028022454420013, guid: 085831358d7842c585da074824a8821b, type: 3}
+    room: {fileID: 3673251831834426535, guid: f91be4d67e804bc581db5cc8ee161727, type: 3}
     roomData: {fileID: 0}
     defaultOn: 1
   - id: 2s_01
-    group: 2S
-    label: "1. \uC804\uD22C"
-    kind: 2
-    room: {fileID: 0}
-    roomData: {fileID: 11400000, guid: dc4f7257bb39bbb4ca7d5f28e35ec294, type: 2}
-    defaultOn: 1
-  - id: 2s_02
     group: 2S
     label: "2. \uC804\uD22C"
     kind: 2
     room: {fileID: 0}
     roomData: {fileID: 11400000, guid: dc4f7257bb39bbb4ca7d5f28e35ec294, type: 2}
     defaultOn: 1
-  - id: 2s_03
+  - id: 2s_02
     group: 2S
     label: "3. \uC804\uD22C"
     kind: 2
     room: {fileID: 0}
     roomData: {fileID: 11400000, guid: dc4f7257bb39bbb4ca7d5f28e35ec294, type: 2}
     defaultOn: 1
+  - id: 2s_03
+    group: 2S
+    label: "4. \uC804\uD22C"
+    kind: 2
+    room: {fileID: 0}
+    roomData: {fileID: 11400000, guid: dc4f7257bb39bbb4ca7d5f28e35ec294, type: 2}
+    defaultOn: 1
   - id: 2s_04
     group: 2S
-    label: "4. \uC0C1\uC810 (\uC5D4\uB529)"
+    label: "5. \uC0C1\uC810 (\uC5D4\uB529 \uB300\uC0AC \u2192 \uC5D4\uB529)"
     kind: 4
     room: {fileID: 0}
     roomData: {fileID: 11400000, guid: 9959c89b451539c4d98bf1e4fae80dc0, type: 2}
     defaultOn: 1
-  - id: 2s_05
-    group: 2S
-    label: "(\uAEBC\uB460) \uBCF4\uC2A4\uBC29"
-    kind: 5
-    room: {fileID: 0}
-    roomData: {fileID: 11400000, guid: 0e3b8aae43da30d47910bc590969469a, type: 2}
-    defaultOn: 0
-  - id: 2s_end
-    group: 2S
-    label: "(\uAEBC\uB460) \uC5D4\uB529"
-    kind: 3
-    room: {fileID: 0}
-    roomData: {fileID: 11400000, guid: 5f27167883a4422491777bb19a40314a, type: 2}
-    defaultOn: 0

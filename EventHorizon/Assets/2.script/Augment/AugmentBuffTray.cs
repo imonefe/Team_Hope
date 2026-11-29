@@ -71,7 +71,12 @@ public class AugmentBuffTray : MonoBehaviour
             if (e.rt == null) { dead.Add(kv.Key); continue; }
             float left = e.until - Time.time;
             if (left <= 0f) { Destroy(e.rt.gameObject); dead.Add(kv.Key); continue; }
-            if (e.time != null) e.time.text = left >= 1f ? Mathf.CeilToInt(left).ToString() : left.ToString("0.0");
+            if (e.time != null)
+            {
+                // [2026-11-29 최적화] 숫자가 바뀔 때만 글자를 다시 씀
+                string s = left >= 1f ? Mathf.CeilToInt(left).ToString() : left.ToString("0.0");
+                if (e.time.text != s) e.time.text = s;
+            }
         }
         foreach (var k in dead) entries.Remove(k);
     }

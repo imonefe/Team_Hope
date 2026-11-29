@@ -138,7 +138,7 @@ public class AugmentUpgradeWindow : ShopWindow
         if (wheel < 0f) selected = Mathf.Min(owned.Count - 1, selected + RowsPerPage);
         else if (wheel > 0f) selected = Mathf.Max(0, selected - RowsPerPage);
         if (selected != before) RefreshAll();
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        if (ConfirmDown())   // [2026-11-29] Space · Enter · F
             Upgrade(selected);
     }
 

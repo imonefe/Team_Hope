@@ -4103,7 +4103,7 @@ MonoBehaviour:
     teleportOutFx: {fileID: 0}
     teleportInFx: {fileID: 0}
     teleportHideTime: 0.35
-    flyHeightOffset: 0.3
+    flyHeightOffset: -0.2
     spawns:
     - time: 0.6
       effectPrefab: {fileID: 0}
@@ -4126,7 +4126,7 @@ MonoBehaviour:
     teleportOutFx: {fileID: 0}
     teleportInFx: {fileID: 0}
     teleportHideTime: 0.35
-    flyHeightOffset: 0.3
+    flyHeightOffset: -0.2
     spawns:
     - time: 0.4
       effectPrefab: {fileID: 0}
@@ -4156,7 +4156,7 @@ MonoBehaviour:
     teleportOutFx: {fileID: 0}
     teleportInFx: {fileID: 0}
     teleportHideTime: 0.35
-    flyHeightOffset: 0.3
+    flyHeightOffset: -0.2
     spawns:
     - time: 0.5
       effectPrefab: {fileID: 0}
@@ -4174,7 +4174,7 @@ MonoBehaviour:
       effectLifetime: 0
     recoveryTime: 1.2
   isFloating: 1
-  hoverHeight: 0.6
+  hoverHeight: 0.1
   hoverReference: 0
   hoverSpeed: 3
   bobAmount: 0.15

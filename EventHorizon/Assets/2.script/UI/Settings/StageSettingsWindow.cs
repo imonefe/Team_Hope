@@ -212,7 +212,8 @@ public class StageSettingsWindow : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.UpArrow)) focus = (focus - 1 + rows.Count) % rows.Count;
         if (Input.GetKeyDown(KeyCode.DownArrow)) focus = (focus + 1) % rows.Count;
         if (focus != before) { UIClickSound.PlayClick(); ShowFocus(); }
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)
+            || KeyBindings.Down(KeyAction.Interact))   // [2026-11-29] F 도 결정
         {
             var r = rows[focus];
             UIClickSound.PlayClick();

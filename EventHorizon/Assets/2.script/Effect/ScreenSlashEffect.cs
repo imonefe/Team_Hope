@@ -213,9 +213,11 @@ public class ScreenSlashEffect : MonoBehaviour
         _routine = null;
     }
 
+    // [2026-11-29] 멈춤 도중 ESC 메뉴 등이 열리면(GamePause) 시간은 그쪽 몫 — 예전엔 끝날 때 저장해 둔 1 을 되돌려 써서
+    //  메뉴 뒤에서 게임이 다시 흘렀음. 창이 떠 있으면 시작도 하지 않고, 끝날 땐 아직 내 값일 때만 되돌린다
     void BeginHitStop()
     {
-        if (_inHitStop) return;
+        if (_inHitStop || GamePause.IsPaused) return;
         _savedTimeScale = Time.timeScale;
         Time.timeScale = hitStopTimeScale;
         _inHitStop = true;
@@ -224,8 +226,9 @@ public class ScreenSlashEffect : MonoBehaviour
     void EndHitStop()
     {
         if (!_inHitStop) return;
-        Time.timeScale = _savedTimeScale;
         _inHitStop = false;
+        if (GamePause.IsPaused) return;
+        if (Mathf.Approximately(Time.timeScale, hitStopTimeScale)) Time.timeScale = _savedTimeScale;
     }
 
     void Apply(float n)

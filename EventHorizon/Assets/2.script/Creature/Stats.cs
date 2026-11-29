@@ -36,10 +36,15 @@ public class Stats : MonoBehaviour
     /// <summary>현재 적용 중인 모든 이동속도 배율 중 가장 강한(가장 작은) 값. 아무것도 없으면 1(정상 속도).</summary>
     public float GetSpeedMultiplier()
     {
-        float m = 1f;
+        // [2026-11-29] 느려짐(1 미만)은 가장 센 것 하나, 빨라짐(1 초과)도 가장 센 것 하나를 곱함
+        //  (예전: 가장 작은 값만 써서 1 넘는 배율 — '다음 표적' 이동속도 + 20% 등 — 이 전혀 적용되지 않았음)
+        float slow = 1f, fast = 1f;
         foreach (float v in speedModifiers.Values)
-            if (v < m) m = v;
-        return m;
+        {
+            if (v < slow) slow = v;
+            if (v > fast) fast = v;
+        }
+        return slow * fast;
     }
 
     /// <summary>Collider2D로부터 Stats를 찾는다 — 콜라이더가 자식 오브젝트에 있는 경우까지 대비해 부모도 확인.</summary>
@@ -190,7 +195,8 @@ public class Stats : MonoBehaviour
     /// </summary>
     public float GetEffectiveSpd()
     {
-        return (spd - itemSpdBonus * (1f - itemSpeedBonusRatio)) * GetSpeedMultiplier();
+        // [2026-11-29] 장비 · 스탯 카드 속도는 표기대로 100% 적용 (itemSpeedBonusRatio 는 더 이상 쓰지 않음 — 예전: 씬 값 0.3 이라 표기의 30%만 들어갔음)
+        return spd * GetSpeedMultiplier();
     }
 
     /// <summary>

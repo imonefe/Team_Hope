@@ -52,6 +52,13 @@ public abstract class ShopWindow : MonoBehaviour
 
     public bool IsOpen { get; private set; }
 
+    // [2026-11-29] 결정 키 통일: Space · Enter · 상호작용(F). 창이 열린 그 프레임의 키는 무시
+    //  (상점 NPC 에게 F 를 눌러 연 그 F 가 바로 '사기'로 이어지지 않게)
+    int openedFrame = -1;
+    protected bool ConfirmDown() => Time.frameCount > openedFrame
+        && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)
+            || KeyBindings.Down(KeyAction.Interact));
+
     protected TMP_Text currencyText;   // [2026-11-21] 증강 강화 창이 파편 수로 바꿔 쓰도록 protected
     TMP_Text dialogueText, npcNameText;
     bool built;
@@ -63,6 +70,7 @@ public abstract class ShopWindow : MonoBehaviour
         gameObject.SetActive(true);
         EnsureBuilt();
         IsOpen = true;
+        openedFrame = Time.frameCount;
         openCount++;
         GamePause.Push(this);
         CombatUIGate.Block();
@@ -85,6 +93,7 @@ public abstract class ShopWindow : MonoBehaviour
         IsOpen = false;
         openCount = Mathf.Max(0, openCount - 1);
         closedFrame = Time.frameCount;
+        OnClosed();   // [2026-11-29]
         if (RunManager.Instance != null) RunManager.Instance.OnCurrencyChanged -= OnCurrency;
         GamePause.Pop(this);
         CombatUIGate.Unblock();
@@ -105,7 +114,7 @@ public abstract class ShopWindow : MonoBehaviour
         if (ItemSwapWindow.BlocksInput) return;   // [2026-11-26] 교체 창이 위에 떠 있으면 Esc 등은 그 창이 먼저
         // [2026-11-25] 상점 키보드 조작(고르기 · 사기 · 새로고침 · 탭 · 닫기)에도 버튼 클릭 소리
         if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.DownArrow)
-            || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)
+            || ConfirmDown()
             || Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.Escape))
             UIClickSound.PlayClick();
         if (Input.GetKeyDown(KeyCode.Escape)) Close();
@@ -182,6 +191,8 @@ public abstract class ShopWindow : MonoBehaviour
     protected abstract void Build();
     /// <summary>열 때마다: 목록 채우기, 화면 갱신</summary>
     protected abstract void OnOpened();
+    /// <summary>[2026-11-29] 창이 닫힐 때 (모듈 창의 인벤토리 미리보기 정리용)</summary>
+    protected virtual void OnClosed() { }
     /// <summary>재화가 바뀔 때 (살 수 있는지 버튼 상태 갱신 등)</summary>
     protected virtual void OnCurrencyChanged(int amount) { }
     /// <summary>[2026-11-21] 위쪽 숫자에 재화를 보여 줄지 (증강 강화 창은 false → 증강 파편을 직접 표시)</summary>

@@ -25,10 +25,10 @@ MonoBehaviour:
   abilityName: "\uC2A4\uD0DD \uBC31\uC5C5"
   abilityText: "[\uc5f0\uaca9]\uc774 \ub04a\uae38 \uacbd\uc6b0, \uac1c\uc218\ub97c \uc800\uc7a5\ud588\ub2e4\uac00 \ub2e4\uc74c \uacf5\uaca9\uc5d0 \ub2e4\uc2dc \ud68c\ubcf5\ud55c\ub2e4."
   levelValues:
-  - "\uB300\uAE30 10\uCD08"
-  - "7\uCD08"
-  - "5\uCD08"
+  - "\uB300\uAE30 6\uCD08"
+  - "4\uCD08"
+  - "3\uCD08"
   triggerText: "\uc5f0\uaca9"
-  limitText: "{10/7/5}\ucd08\uc5d0 \ud55c \ubc88"
+  limitText: "{6/4/3}\ucd08\uc5d0 \ud55c \ubc88"
   roles:
   - "?\uc5f0\uaca9"

@@ -511,3 +511,56 @@
  - 1S 보스방 문이 지워도 다시 생기던 문제: Editor/BossRoomExitSetup.cs(11-24)가 Unity 를 켤 때마다 portal 이 비어 있으면 문을 자동으로 달고 있었음 → 대상에서 Room_BossTest 를 빼고(2S 보스방만 남김) 문 제거·저장 (portal 빈 칸, Room.cs 는 빈 칸 처리 있음)
  - 상단 메뉴 EventHorizon 정리: 메뉴에 달려 있던 일회용 에디터 도구 36개(생성기 · 배치 · 캡처 · 시험 장면 · 11-28 씬 수정/아이콘 연결 등)를 프로젝트 밖으로 옮김 → Claude outputs/에디터도구_보관_20261128/ (.cs.txt 로 보관, 결과물은 이미 파일에 반영돼 있음). 컴파일 오류 없음 확인. Tools/ · Build/ 메뉴(팀 도구)는 그대로
  - 문 고르기 전투방 카드 아이콘 통일: 모듈 방 카드도 스탯 방처럼 노드 지도의 전투 노드 그림 (MapManager, 예전엔 모듈 조각 그림)
+ - 모듈 포기 확인 창 배경 더 어둡게: 검정 62% → 85% (AugmentOfferCanvas/GiveUpConfirm)
+ - 모듈 포기 확인 창 "예" 키: Space → Enter (화면 글자 + 실제 입력). Space 는 모듈 고르기 창의 "결정" 키라 연타하다 실수로 포기되는 걸 막음. 예 = Enter·Y / 아니요 = Esc·N (AugmentOfferCanvas, AugmentOfferWindow.cs)
+ - 2스테이지 로비 허수아비가 비쳐 보이던 것: 허수아비 그림 그리기 순서 0 → 100 (로비 NPC 와 같은 앞쪽 순서) — 반투명 배경·안개 층에 덮이지 않게 (TrainingDummy.prefab)
+
+[2026-11-29]
+ - 결정 키 통일: 모듈 고르기 · 아이템/스킬 상점 · 모듈 강화 · GEEKS 특전 · 스테이지 설정 · ESC 메뉴(메인 메뉴 포함)에서 Space · Enter · F(상호작용) 모두 결정. 노드 지도 · 아이템 교체 창은 원래 F 가능. 예외: 모듈 포기 확인 창 "예" = Enter · Y (실수 방지)
+   └ F 로 창을 연 그 프레임의 F 는 무시 (상점 NPC 에게 F → 바로 첫 칸 구매되는 것 방지) — ShopWindow.ConfirmDown(), KeyboardMenuNav
+ - 키 안내: 모듈 고르기 창 아래 안내 판에 [F] 칸 추가 ([Space][F] 결정, F 글자는 키 설정을 따라감), 아이템 교체 창 안내 글 "Space·F 결정"
+ - 창 겹침 점검 수정:
+   · ESC 메뉴 위에 스테이지 설정 창이 떠 있을 때 Space 가 뒤 메뉴 버튼까지 누르던 것 막음 (GameMenuController)
+   · GEEKS 특전 창 위에 ESC 메뉴를 열고 결정 키를 누르면 특전 창이 뒤에서 같이 닫히던 것 막음
+   · 인벤토리(I): 컷신 · GEEKS 특전 창 · 조작법 창이 떠 있으면 열지 않음
+   · 상호작용(F): 컷신 중엔 상자 · 상점 · 포탈 등 반응 안 함
+   · 컷신 페이드 · 참격 대기 시간이 ESC 메뉴 중에도 흐르던 것 → 멈춤
+ - 화면 가르기 연출의 짧은 멈춤(히트스톱)이 끝날 때 저장해 둔 시간 배속(1)을 되돌려 써서, 그 사이 ESC 메뉴·인벤토리를 열면 창 뒤에서 게임이 다시 흐르던 것 수정 — 창이 떠 있으면 멈춤 시작 안 함 · 끝날 땐 아직 멈춤 값일 때만 되돌림 (ScreenSlashEffect)
+ - 컷신 재생 중 플레이어 보호: 재생 동안 무적 + 시작할 때 날아오던 적 탄 제거 (보스 패배 장면 중 남은 탄에 맞아 게임오버 뜨던 위험). 대본상 처치(KillPlayer)는 그대로 (CutsceneSequencer)
+ - 속도 스탯 카드 수치 절반: 경량화 5%→2.5% · 반사 신경 8%→4% · 얇은 장갑 9%→4.5% (실제 적용은 여기서 다시 절반 — 장비 속도 감쇠 유지). 비대 근육(속도 -6% 대가)은 그대로
+ - 보스 패배 연출 테스트 기록(로그) 정리 (화면 가르기 점검 기록은 원래 옵션이라 유지)
+ - 인벤토리 키워드 칸: 인벤토리가 없는 화면에서 매 프레임 장면 전체 찾던 것 → 0.5초에 한 번 (InventoryKeywordColumn)
+ - 조작법 창을 Esc 로 닫으면 ESC 메뉴까지 같이 열리던 것 수정 (ControlsGuidePopup.BlocksEscape, UILoader)
+ - 최적화 (동작 그대로): 함정 칸이 매 프레임 새 목록을 만들던 것 재사용 · 닿은 대상 없으면 바로 끝 (TrapTile) / 스킬 쿨타임 숫자 · 모듈 버프 남은 시간 숫자는 바뀔 때만 글자 다시 씀 (SkillBarUI, AugmentBuffTray) / 재화 표시가 아이콘을 매 프레임 이름으로 찾던 것 → 한 번만 (CurrencyUI)
+ - 안 쓰는 스크립트 3개 프로젝트 밖으로 이동 (Team_Hope\Claude outputs\미사용_스크립트_20261129): LightHpColorizer · RestHealRunner · RepeatingStatEffect — 프리팹·씬·데이터·코드 어디에도 연결 없음. 되돌리려면 .meta 와 함께 원래 폴더(Creature / Item/Effect)로 옮기면 됨
+ - 폴더 정리: _Test 안에 있지만 실제 게임에서 쓰는 것을 제자리로 이동 (.meta 같이 옮겨 연결 유지)
+   · 1스테이지 보스방 Room_BossTest.prefab → 1.Prefab/Room/1S
+   · 맵 데이터 BossTestMap.asset → 3. Data/MapData
+   · 졸업방(GradRoom) 조명 스크립트 VolumetricTestRig.cs → 2.script/Lighting
+   · 졸업방 볼륨 설정 VolumetricTest Profile.asset → 0.Scenes/SampleScene (다른 볼륨 설정과 같은 곳)
+   · 순수 테스트(테스트 씬 · 테스트 프리팹 · 테스트 스크립트)는 _Test 에 그대로
+ - [되돌림] 위 미사용 스크립트 3개 원래 자리로 복구 — Assets/unused 안의 옛 스크립트(FogHpColorizer · SkyboxHpColorizer · FadeEffect · TimedEffect)가 아직 컴파일되면서 이 셋에 기대고 있어 컴파일 오류로 플레이가 안 됐음. 검사할 때 unused 폴더를 빼먹은 실수
+ - [튜토리얼] 배경 키 표시: 구간이 끝나도 사라지지 않고 계속 남음 (누르면 번쩍이는 건 그 구간 중에만) (TutorialKeySign)
+ - [튜토리얼] 전투 구간 키 표시에 [A] 무기 스킬 칸 추가 (X 공격 · A 무기 스킬 · S 스킬 · Shift · D · I), 스킬 안내 대사·키 안내 글에도 {Skill1} 추가 (TutorialRoom)
+ - [모듈 창] 숫자 1 2 3 바로 결정 제거 (키 + 아래 안내 칸) / Tab 을 누르고 있는 동안 인벤토리 미리보기 (모듈 고르기 창에서만 · 문 고르기 · 스탯 카드 제외 · 보는 동안 카드 조작 멈춤) + 안내 판에 [Tab] 인벤토리 칸 (AugmentOfferWindow, AugmentOfferCanvas, ShopWindow.OnClosed)
+ - [보스] 1스테이지 보스(서고의 주인) 떠 있는 높이 0.5 낮춤: 바닥 기준 0.6→0.1, 플레이어 기준 0.3→-0.2 — 윗부분 잘린 곳이 덜 보이게 (Boss1_IntroCutscene)
+ - [UI] GEEKS 특전 창 아래 안내 "카드에 마우스를 올리면 설명 · Space · 클릭 확인" → "Space · F · 클릭 확인"
+ - [연출] 보스에게 쓰러진 뒤 2S 로비: 검은 화면 위 영복 통신 → 눈 깜빡이듯 밝아짐 → 남은 줄 → 로비 대화 (StageWakeUp 새 스크립트, 대사는 Boss1_IntroCutscene 의 '깨어남 연출' 칸)
+ - [연출] 2S 마지막 대사 뒤: 화면 흔들림 + 어두워짐 → 엔딩 창 (LobbyIntroDialogue endingShake · endingFadeTime)
+ - 튜토리얼의 모듈 고르기 창에서 Esc 포기 막음 + [Esc] 포기 안내 숨김 (AugmentOfferWindow.noGiveUp)
+ - 대시 무적 0.2초 연장: 대시가 끝난 뒤 0.2초 더 무적 (PlayerController.dashEndInvuln, 증강 잔상 추가 무적은 그 위에 더함)
+ - [강탈] 강탈 모듈이 1~2개면 탈취 데이터가 안 쌓여 방출 모듈(데이터 주입기 · 진솔한 대화수단 · 통신장비 · 백자 사원증 방출 효과 · 기억 추출 헤일로 방출 효과 · 확장 소켓 등)이 전혀 발동하지 않던 것: 강탈 1개부터 처치마다 데이터 +1, 3단계(3개) 보너스는 처치마다 +1 더 / 키워드 설명 "강탈을 모두 얻었을 경우" → "탈취 데이터가 가득 차면" (AugmentRuntime, AugmentRules)
+ - [2스테이지 흐름 변경] 1S 보스 → 2S 상점(깨어남 연출 + 상점 대화) → 전투 3개 → 마지막 전투 클리어 시 엔딩
+   · 스테이지 구성: 2S 로비 칸 끔(아이디 2s_lobby_off 로 바꿔 예전 저장값 무시), 2S 상점 칸을 2S 맨 앞으로 이동, 이름 정리 (StagePlan)
+   · 2S 상점 방: 대화 뒤 바로 엔딩 끔 (ShopRoom_2S gameClearAfter 0)
+   · 마지막 전투 클리어 → 보상 창 등이 끝난 뒤 1초 → 화면 흔들림 + 1.6초 어두워짐 → 엔딩 창 (MapManager endingDelay · endingShake · endingFadeTime)
+ - 스테이지 설정에서 "(꺼둠)" 칸 8개 삭제: 1S 전투 4개(1s_02 · 05 · 08 · 10) · 1S 이른 상점 · 2S 로비 · 2S 보스방 · 2S 엔딩 칸 (StagePlan, 삭제 전 파일은 백업\20261129_2sshop\StagePlan_before_off_delete.asset)
+ - [경량화] 게임 어디에도 연결되지 않은 에셋 614개(271.7MB)를 프로젝트 밖으로 이동 (Claude outputs\미사용_에셋_20261129, 목록 README.txt). 원본 음원(mp3·wav — 게임은 _Loop.ogg 사용) · 안 쓰는 텍스처 · 메테리얼 · 옛 방(GradRoom_01~07) · 옛 효과 데이터 등. 2스테이지 관련 · 스프라이트 아틀라스는 남김. Assets 907MB → 645MB
+ - 보스에게 쓰러진 뒤 2S 깨어날 때 체력 가득 (예전: 보스전 끝 체력 그대로 시작) (StageWakeUp)
+ - 이동속도 배율 버그: 1 넘는 배율(빨라짐)이 전혀 적용되지 않던 것 수정 — 시력교정 안약 "다음 표적"의 이동속도 + 20% 가 실제로 들어감 (Stats.GetSpeedMultiplier)
+ - [속도] 장비 · 스탯 카드 속도를 표기대로 100% 적용 (예전: 씬 설정 0.3 → 표기의 30%만). Stats.GetEffectiveSpd
+ - [정리] 안 쓰는 스크립트 정리: Assets/unused 폴더 통째 + LightHpColorizer · RepeatingStatEffect · RestHealRunner · HealObject · WeaponStand 를 프로젝트 밖으로 (Claude outputs\미사용_스크립트_20261129). 남은 에셋 · 코드에서 참조 없음 확인
+ - [2스테이지] 2S 상점을 복사해 2S 로비 제작 (1.Prefab/Room/Lobby/LobbyRoom_2S.prefab): 같은 맵 · 대사 캔버스는 프롤로그_대화(intro2S, 영복 대화) · 상점 NPC 상호작용 꺼 둠
+   흐름: 1S 보스 → 2S 로비(깨어남 + 영복 대화) → 전투 3 → 2S 상점(엔딩 대사 → 흔들림 · 암전 → 엔딩). ShopRoom_2S gameClearAfter 다시 켬, StagePlan 순서 변경
+ - [대사] 깨어남 임시 대사 2줄 삭제 (wakeUpLines 비움 — 깜빡이며 밝아지기만, 대사는 2S 로비 대화가 이어받음)
+ - [밸런스] 등급 역전 조정 (코드 수치 + 모듈 설명 같이): 스텔스 우의(일반) 60/90/120→40/60/80 · 보급 단검용 검집(일반) 50/75/100→30/45/60 · 합금 경량 안면 보호대(희귀) 30/45/60→60/90/120 · 표적 보정랜즈(희귀) 200/300/400→150/225/300 · 발광 방패(희귀) 150/225/300→100/150/200 · 가열 블레이드(영웅) 50/75/100→100/150/200 · 구닥다리 투지(영웅) 70/105/140→100/150/200 · 통증 유발 망치(영웅) 기절 0.8/1.0/1.2→1.0/1.4/1.8초 · 복합 AI 저장기(영웅) 대기 10/7/5→6/4/3초 · 영웅의 쉼터(전설) 회복 1/1.5/2→3/4/5%

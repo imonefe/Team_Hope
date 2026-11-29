@@ -15,7 +15,7 @@ using UnityEngine.UI;
 ///  - 확률: 전투방 입장 = 일반 60 · 희귀 30 · 영웅 9 · 전설 1 / 중간보스·보스 = 희귀 40 · 영웅 45 · 전설 15
 ///  - 고르면 바닥 아이템을 줍는 것과 같은 처리 (효과 적용 + 인벤토리 + 획득 기록 + 획득 연출)
 ///  - 반드시 하나를 고른다 (Esc로 닫히지 않음)
-///  - 조작: ← → 고르기 · Space/Enter 결정 · 1 2 3 바로 결정 · 마우스 (카드에 올리면 선택, 누르면 결정)
+///  - 조작: ← → 고르기 · Space/Enter/F 결정 · 마우스 (카드에 올리면 선택, 누르면 결정)
 /// </summary>
 public class AugmentOfferWindow : ShopWindow
 {
@@ -294,7 +294,9 @@ public class AugmentOfferWindow : ShopWindow
     protected override void OnOpened()
     {
         KillTweens();
-        ShowEscHint(!Custom);   // [2026-11-28] 문 고르기 · 스탯 카드는 Esc 로 포기할 수 없으므로 [Esc] 포기 안내를 숨김
+        // [2026-11-29] 튜토리얼(연습용 모듈 고르기)에서도 Esc 포기 막음 — 고르지 않고 넘어가면 다음 안내가 진행되지 않음
+        noGiveUp = Custom || AugmentSandbox.Active || FindObjectOfType<TutorialController>() != null;
+        ShowEscHint(!noGiveUp);   // [2026-11-28] 문 고르기 · 스탯 카드는 Esc 로 포기할 수 없으므로 [Esc] 포기 안내를 숨김
         LayoutCards(customCards);   // [2026-11-26] 장 수에 맞춰 자리 (처음 열 때 Build 가 끝난 뒤라 여기서)
         for (int i = 0; i < CardCount; i++)
         {
@@ -384,14 +386,19 @@ public class AugmentOfferWindow : ShopWindow
         // [2026-11-28] Esc = 바로 건너뛰지 않고 포기 확인 창 (예 → 재화를 받고 닫힘 / 아니요 · Esc → 다시 고르기)
         if (giveUpOpen)
         {
+            if (peeking) SetPeek(false);
             if (Time.frameCount <= giveUpFrame) return;
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.N)) { UIClickSound.PlayClick(); HideGiveUp(); }
-            else if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)
-                     || Input.GetKeyDown(KeyCode.Y) || KeyBindings.Down(KeyAction.Interact))
+            // [2026-11-28] 예 = Enter · Y 만. Space 는 이 창 밖에서 '결정' 키라 연타하다 실수로 포기되는 걸 막으려고 뺌
+            else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Y))
             { UIClickSound.PlayClick(); GiveUp(); }
             return;
         }
-        if (!Custom && Input.GetKeyDown(KeyCode.Escape)) { UIClickSound.PlayClick(); AskGiveUp(); return; }
+        // [2026-11-29] Tab 을 누르고 있는 동안 인벤토리 미리보기 (모듈 고르기 창에서만 · 문 고르기 · 스탯 카드는 제외). 보는 동안 카드 조작은 멈춤
+        bool peekHeld = !Custom && Input.GetKey(KeyCode.Tab);
+        if (peekHeld != peeking) SetPeek(peekHeld);
+        if (peeking) return;
+        if (!noGiveUp && Input.GetKeyDown(KeyCode.Escape)) { UIClickSound.PlayClick(); AskGiveUp(); return; }
         UpdateHoverArm();
         UpdateShardHover();
         // [2026-11-24 변경] 카드가 나오는 중에도 ← → 로 고르기는 바로 됨.
@@ -400,9 +407,8 @@ public class AugmentOfferWindow : ShopWindow
         if (Input.GetKeyDown(KeyCode.LeftArrow)) selected = Step(-1);
         if (Input.GetKeyDown(KeyCode.RightArrow)) selected = Step(+1);
         if (selected != before) { RefreshAll(); UIClickSound.PlayClick(); }   // [2026-11-25] 키보드로 고르기 소리
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) { Choose(selected); return; }
-        for (int i = 0; i < CardCount; i++)
-            if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i)) { Choose(i); return; }
+        if (ConfirmDown()) { Choose(selected); return; }   // [2026-11-29] Space · Enter · F
+        // [2026-11-29] 숫자 1 2 3 바로 결정 제거 (플테 피드백) — 고르기는 ← → · 결정은 Space · Enter · F · 클릭
     }
 
     int Step(int dir)
@@ -428,6 +434,46 @@ public class AugmentOfferWindow : ShopWindow
         OnFinished?.Invoke();
     }
 
+    // ── [2026-11-29] Tab 인벤토리 미리보기 ──
+    bool peeking;
+    bool noGiveUp;   // [2026-11-29] Esc 포기를 막는 창 (문 고르기 · 스탯 카드 · 튜토리얼)
+    Canvas peekCanvas; int peekSavedOrder; bool peekOpenedByMe;
+
+    void SetPeek(bool on)
+    {
+        var inv = Inventory.Instance;
+        if (on)
+        {
+            if (inv == null || inv.panelRoot == null) return;
+            peeking = true;
+            // 인벤토리 화면이 이 창(정렬 320)보다 뒤라서, 보는 동안만 이 창 위로 올림
+            var c = inv.panelRoot.GetComponentInParent<Canvas>(true);
+            peekCanvas = c != null ? c.rootCanvas : null;
+            var mine = GetComponentInParent<Canvas>();
+            if (peekCanvas != null)
+            {
+                peekSavedOrder = peekCanvas.sortingOrder;
+                int top = mine != null ? mine.rootCanvas.sortingOrder + 10 : 330;
+                if (peekCanvas.sortingOrder < top) peekCanvas.sortingOrder = top;
+            }
+            peekOpenedByMe = !inv.IsOpen;
+            if (peekOpenedByMe) inv.Open();
+        }
+        else
+        {
+            peeking = false;
+            if (inv != null && peekOpenedByMe && inv.IsOpen) inv.Close();
+            peekOpenedByMe = false;
+            if (peekCanvas != null) peekCanvas.sortingOrder = peekSavedOrder;
+            peekCanvas = null;
+        }
+    }
+
+    protected override void OnClosed()
+    {
+        if (peeking) SetPeek(false);
+    }
+
     // [2026-11-28] 아래 조작 안내 판(KeyHints)의 [Esc] 포기 칸을 켜고 끔 (판 폭도 맞춤)
     RectTransform hintPanel; float hintFullWidth = -1f;
     void ShowEscHint(bool on)
@@ -441,7 +487,13 @@ public class AugmentOfferWindow : ShopWindow
         if (key == null || label == null) return;
         if (hintFullWidth < 0f) hintFullWidth = hintPanel.sizeDelta.x;
         key.gameObject.SetActive(on); label.gameObject.SetActive(on);
-        float w = on ? hintFullWidth : key.anchoredPosition.x - 26f + 16f;   // 앞 묶음 끝 + 여백 (빌더의 GroupGap 26 · PadX 16)
+        // [2026-11-29] [Tab] 인벤토리 칸도 같이 (Tab 미리보기는 모듈 고르기 창에서만 됨). 판 폭은 꺼지는 첫 칸 앞에서 자름
+        var tabKey = hintPanel.Find("Key_Tab") as RectTransform;
+        var tabLabel = hintPanel.Find("Label_인벤토리") as RectTransform;
+        if (tabKey != null) tabKey.gameObject.SetActive(on);
+        if (tabLabel != null) tabLabel.gameObject.SetActive(on);
+        RectTransform first = tabKey != null ? tabKey : key;
+        float w = on ? hintFullWidth : first.anchoredPosition.x - 26f + 16f;   // 앞 묶음 끝 + 여백 (빌더의 GroupGap 26 · PadX 16)
         hintPanel.sizeDelta = new Vector2(w, hintPanel.sizeDelta.y);
     }
 

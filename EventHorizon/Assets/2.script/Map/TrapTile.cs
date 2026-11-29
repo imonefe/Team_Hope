@@ -19,10 +19,15 @@ public class TrapTile : MonoBehaviour
     // 현재 함정에 닿아있는 대상 + 다음 데미지까지 남은 시간
     Dictionary<Health, float> touching = new Dictionary<Health, float>();
 
+    // [2026-11-29 최적화] 매 프레임 새 목록을 만들던 것 → 하나를 재사용 (함정 칸이 많아 쓰레기 메모리가 쌓였음). 닿은 대상이 없으면 바로 끝
+    readonly List<Health> keyBuffer = new List<Health>();
+
     void Update()
     {
-        var keys = new List<Health>(touching.Keys);
-        foreach (var h in keys)
+        if (touching.Count == 0) return;
+        keyBuffer.Clear();
+        keyBuffer.AddRange(touching.Keys);
+        foreach (var h in keyBuffer)
         {
             if (h == null) { touching.Remove(h); continue; }
 

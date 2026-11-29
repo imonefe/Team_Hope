@@ -554,7 +554,7 @@ public partial class AugmentRuntime
         {
             extra += Mathf.Max(0, savedCombo - combo);
             savedCombo = 0;
-            float cd = ByLevel(L("스택 백업"), 10f, 7f, 5f);
+            float cd = ByLevel(L("스택 백업"), 6f, 4f, 3f);
             backupReadyAt = Time.time + cd;
             BuffIcon("스택 백업", cd, true);
             if (pc != null) AugmentFx.Ring(PFeet, CCombo, 1.2f, 0.35f, 0.08f, 1, 0.35f);
@@ -594,14 +594,14 @@ public partial class AugmentRuntime
             st.ClearFracture(); Proc("쐐기 각인");
             AugmentFx.Shatter(EC(h), CFracture, 0.7f);
             AugmentFx.Sparks(EC(h), CFracture, 14, 5f, 0.4f);
-            AbilityHit(h, ByLevel(lvWedge, 2f, 3f, 4f), PPos, 3f, 1.5f);
+            AbilityHit(h, ByLevel(lvWedge, 1.5f, 2.25f, 3f), PPos, 3f, 1.5f);
         }
 
         // 과충전 망치: 체력 50% 이하면 차지 강타에 맞은 적 기절
         int lvHammer = L("과충전 망치");
         if (lvHammer > 0 && hi.swing != null && hi.swing.weapon == Weapontype.Hammer && hi.swing.charged && HpRatioP() <= 0.5f)
         {
-            Proc("과충전 망치"); StunEnemy(h, ByLevel(lvHammer, 0.8f, 1.0f, 1.2f), COverload);
+            Proc("과충전 망치"); StunEnemy(h, ByLevel(lvHammer, 1.0f, 1.4f, 1.8f), COverload);
             AugmentFx.Sparks(EC(h), COverload, 10, 6f, 0.2f, 0f, 0.1f);   // 분홍 전기
         }
 
@@ -615,7 +615,7 @@ public partial class AugmentRuntime
                 AugmentFx.Burst(PCenter, CCombo, 0.9f);
                 AugmentFx.Ripple(PCenter, CCombo, 2.6f, 0.4f, 0.08f, 2);
                 CameraFollow.Shake(0.2f, 0.15f);
-                foreach (var e in EnemiesIn(PCenter, 2.6f)) AbilityHit(e, ByLevel(lvRhythm, 0.7f, 1.05f, 1.4f), PPos, 4f, 1.5f);
+                foreach (var e in EnemiesIn(PCenter, 2.6f)) AbilityHit(e, ByLevel(lvRhythm, 1.0f, 1.5f, 2.0f), PPos, 4f, 1.5f);
             }
         }
 
@@ -844,7 +844,7 @@ public partial class AugmentRuntime
         stasisOrbs.Clear();
 
         // 역류 탄도: 친 투사체가 쏜 적에게 2배 속도로 돌아감
-        float ratioShot = ByLevel(L("역류 탄도"), 1.5f, 2.25f, 3f);
+        float ratioShot = ByLevel(L("역류 탄도"), 1.0f, 1.5f, 2.0f);
         if (captured.Count > 0) Proc("역류 탄도");
         foreach (var c in captured) StartCoroutine(ReturnShot(c, ratioShot));
         captured.Clear();
@@ -1110,7 +1110,7 @@ public partial class AugmentRuntime
                 if (reflected.Add(e))
                 {
                     StatusOf(e).AddFracture(1);
-                    Proc("파편 반사"); AbilityHit(e, ByLevel(lvRef, 0.30f, 0.45f, 0.60f), PPos, 1f, 0.5f);
+                    Proc("파편 반사"); AbilityHit(e, ByLevel(lvRef, 0.6f, 0.9f, 1.2f), PPos, 1f, 0.5f);
                     AugmentFx.Sparks(EC(e), CFracture, 8, 5f, 0.3f);
                 }
         }
@@ -1169,7 +1169,7 @@ public partial class AugmentRuntime
             {
                 Proc("잠깐의 휴식");
                 restStill = 0f;
-                HealPlayer(Mathf.Max(1, Mathf.RoundToInt(pstats.maxHp * ByLevel(lvRest, 0.01f, 0.015f, 0.02f))), HealGreen);
+                HealPlayer(Mathf.Max(1, Mathf.RoundToInt(pstats.maxHp * ByLevel(lvRest, 0.03f, 0.04f, 0.05f))), HealGreen);
                 AugmentFx.Ring(PFeet, HealGreen, 1.3f, 0.3f, 0.08f, 1, 0.35f);
             }
         }

@@ -36,11 +36,14 @@ public class KeyboardMenuNav : MonoBehaviour
         return nav;
     }
 
+    bool wasActive; int activatedFrame = -1;   // [2026-11-29] 메뉴가 켜진 프레임
+
     void Update()
     {
         if (rootProvider == null) return;
         Transform root = rootProvider();
-        if (root == null || !root.gameObject.activeInHierarchy) return;
+        if (root == null || !root.gameObject.activeInHierarchy) { wasActive = false; return; }
+        if (!wasActive) { wasActive = true; activatedFrame = Time.frameCount; }
         if (isBlocked != null && isBlocked()) return;
         EventSystem es = EventSystem.current;
         if (es == null) return;
@@ -49,7 +52,9 @@ public class KeyboardMenuNav : MonoBehaviour
 
         bool up = Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W);
         bool down = Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S);
-        bool confirm = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.KeypadEnter);
+        // [2026-11-29] 결정 키 통일: F(상호작용) 도 결정. 메뉴가 켜진 그 프레임의 F 는 무시 (F 로 연 창이 바로 눌리지 않게)
+        bool confirm = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.KeypadEnter)
+                    || (Time.frameCount > activatedFrame && KeyBindings.Down(KeyAction.Interact));
         if (!up && !down && !confirm) return;
 
         CollectItems(root);
