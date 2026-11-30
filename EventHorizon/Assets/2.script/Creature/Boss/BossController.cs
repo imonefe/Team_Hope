@@ -337,9 +337,24 @@ public abstract class BossController : MonoBehaviour
     }
 
     // ── 공통 유틸: 방향 전환 ──────────────────────────────
-    protected void FlipTo(int dir)
+    // [2026-11-29] 돌기 제한 — 기본값(0 · false)이면 예전과 똑같음. 검사 중간보스가 씀
+    protected float turnCooldown = 0f;   // 방향을 바꾼 뒤 이 시간(초) 동안은 다시 안 돎
+    protected bool turnLocked = false;   // 켜져 있으면 돌지 않음 (패턴 중 정해진 순간에만 돌게 할 때)
+    float lastTurnTime = -999f;
+
+    protected void FlipTo(int dir) => FlipTo(dir, false);   // [2026-11-29]
+
+    // [2026-11-29] force = true 면 위 제한을 무시하고 돎
+    protected void FlipTo(int dir, bool force)
     {
         Vector3 scale = transform.localScale;
+        int cur = scale.x < 0f ? -1 : 1;
+        if (dir != cur && !force)
+        {
+            if (turnLocked) return;
+            if (turnCooldown > 0f && Time.time - lastTurnTime < turnCooldown) return;
+        }
+        if (dir != cur) lastTurnTime = Time.time;
         scale.x = Mathf.Abs(scale.x) * dir;
         transform.localScale = scale;
         lockedDir = dir;

@@ -831,6 +831,8 @@ MonoBehaviour:
   maxCritChance: 0.6
   advantage: 2
   healEffectPrefab: {fileID: 0}
+  healSfx: {fileID: 0}
+  healSfxVolume: 0.6
 --- !u!114 &6716968054950397296
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -849,6 +851,11 @@ MonoBehaviour:
   enemyDeathEffectPrefab: {fileID: 0}
   minCurrencyDrop: 8
   maxCurrencyDrop: 16
+  shardDropChance: 0.08
+  elite: 0
+  eliteShardDropChance: 0.3
+  minShardDrop: 1
+  maxShardDrop: 1
   invincibleTime: 0
 --- !u!114 &6716968054950397297
 MonoBehaviour:
@@ -878,6 +885,8 @@ MonoBehaviour:
   countAsBossKill: 0
   minCurrencyDrop: 60
   maxCurrencyDrop: 80
+  bossShardDrop: 6
+  midBossShardDrop: 3
   activateRange: 0
   idleTime: 1.6
   idleRandomExtra: 0.6
@@ -941,10 +950,40 @@ MonoBehaviour:
   scopeMarkRingRadius: 0.765
   scopeMarkBaseLength: 0.35
   scopeMarkSpinSpeed: 10
+  scopeMarkPlayOnHit: 1
+  scopeMarkHideWhileChase:
+  - sparks
+  - flecks
+  - core
+  - lens
+  scopeMarkHoldParts:
+  - ray_h
+  - ray_v
+  - ring_inner
+  - ring_outer
+  scopeMarkHoldTimes:
+  - 0.24
+  - 0.24
+  - 0.16
+  - 0.19
+  scopeArrowOn: 0
+  scopeDrawHold: 1
+  scopeUpShotCount: 3
+  scopeUpShotSpeed: 70
+  scopeUpShotSpread: 10
+  scopeBlastFx: {fileID: 4890899520653992144, guid: 6875051d2a2e45489dc2441d800f908e, type: 3}
+  scopeBlastBaseRadius: 1
+  scopeBlastLife: 1.2
   warningPrefab: {fileID: 6980294778477586927, guid: a652e550122fbc946a09b2828237b226, type: 3}
+  lineWarningPrefab: {fileID: 6980294778477586927, guid: 24f01caa12ea4e3ea78c4cf250041d07, type: 3}
   streakPrefab: {fileID: 1300000000000000010, guid: b5dd3a77c1ed4ad5bc9b146bef7f864b, type: 3}
+  streakWaveFx: {fileID: 8642964165767729939, guid: 3027754bdd614573bd871af9338083db, type: 3}
+  streakWaveScale: 1
+  streakWaveOffset: {x: 0, y: 0}
+  streakWaveDistortSpeed: 0.2
   lineTrackTime: 2
   lineTrackSpeed: 5
+  trackSmoothTime: 0.45
   lineLockTime: 0.3
   lineThickness: 1.6
   streakSpeed: 60
@@ -960,7 +999,31 @@ MonoBehaviour:
   rainArrowSpeed: 150
   rainDamage: 1.3
   rainHoverRatio: 0.35
+  rainWarningPrefab: {fileID: 6980294778477586927, guid: f3149802123f4c009df97d38fe84df00, type: 3}
+  debugAlwaysRain: 0
+  rainDrawHold: 0.6
+  lineShotFxPrefab: {fileID: 7753224053532609282, guid: 6d1483dc7bb74e83878da51a8d7435d1, type: 3}
+  lineShotFxFireTime: 2.55
+  lineShotFxOffset: {x: 0, y: 0}
+  lineShotFxScale: 1
+  lineShotFxLength: 6
+  lineDrawHold: 0.6
+  scopeShotFlipX: 1
+  rainShotFxPrefab: {fileID: 7753224053532609282, guid: 6d1483dc7bb74e83878da51a8d7435d1, type: 3}
+  rainShotFxScale: 0.6
+  rainShotFxAngle: 90
+  rainShotFxOffset: {x: 0, y: 0}
   rainForceHpRatio: 0.5
+  rainSmokePrefab: {fileID: 2008345657196368639, guid: fe17e5bbd4cb22c428adbdfa2ccdf783, type: 3}
+  rainSmokeChance: 0.6
+  rainSmokeOffset: {x: 0, y: 0}
+  rainSmokeLife: 3
+  rainArrowSortingOrder: 1000
+  rainBeamFx: {fileID: 2494541913488030328, guid: 86069a6f7f8945a59dca1b0a8d77b60f, type: 3}
+  rainBeamChance: 1
+  rainBeamWidth: 0.35
+  rainBeamLife: 1.2
+  rainBeamSmokeChance: 1
   ricochetSpeed: 17
   returnSpeed: 19
   batSpeed: 22
@@ -968,7 +1031,7 @@ MonoBehaviour:
   ricoTrackTime: 1.5
   ricoLockTime: 0.2
   ricoPortalCount: 3
-  ricoPairCount: 4
+  ricoPairCount: 3
   ricoPairTilt: 0.8
   ricoPairRise: {x: 4, y: 6}
   ricoPortalInterval: 0.12
@@ -979,9 +1042,11 @@ MonoBehaviour:
   ricoEdgeWidths: 2
   ricoEdgeInset: 0.4
   ricoWallPortalGap: 1.2
-  ricoRelaySpeed: 200
+  ricoRelaySpeed: 140
   ricoWarnDrawTime: 0.5
   ricoWarnHold: 0.2
+  ricoDrawHold: 1.2
+  ricoWarnDrawRatio: 0.8
   ricoWarnWidth: 0.2
   ricoArrowHitWidth: 0.08
   ricoWarnColor: {r: 1, g: 0.15, b: 0.12, a: 0.85}
@@ -990,6 +1055,11 @@ MonoBehaviour:
   ricoWarnTextScroll: 1.5
   ricoWarnTextAspect: 8
   ricoWarnTextFlipV: 0
+  ricoWarnAsRedLine: 1
+  ricoWarnRayMaterial: {fileID: 2100000, guid: 55688fbfe96b468aa590c50f6014033b, type: 2}
+  ricoWarnRayColor: {r: 1, g: 0.08, b: 0.05, a: 0.17}
+  ricoWarnRayWidth: 0.1
+  ricoWarnRayQuadScale: 1
   ricoPortalPrefab: {fileID: 2099065386350794571, guid: d841269919eb47548d2a9ddd67480432, type: 3}
   ricoShotFxPrefab: {fileID: 7753224053532609282, guid: 94a8748099a67ad40b8a8faa0c55318a, type: 3}
   ricoShotFxFireTime: 2.55
@@ -1001,6 +1071,7 @@ MonoBehaviour:
   ricoImpactFx: {fileID: 6604183357208890112, guid: acbe7c2b946c49c3a316e026064631fd, type: 3}
   ricoPortalScale: 0.6
   ricoPortalAnimSpeed: 3
+  ricoDebrisExtraAir: 0.4
   ricoPortalHoldAt: 2.4
   ricoPortalAnimLength: 3.5
   ricochetHitRadius: 0.35

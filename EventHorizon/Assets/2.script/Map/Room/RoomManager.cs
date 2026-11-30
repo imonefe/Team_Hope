@@ -131,6 +131,11 @@ public class RoomManager : MonoBehaviour
     // 맵 전환 시 호출 — 이전 맵에서 스폰된 것들 중 게임 시작부터 있던 영구 오브젝트가 아닌 건 전부 삭제.
     // (스킬 프리팹, Hitbox, 각종 이펙트/파티클, MonsterSpawner가 만든 몬스터, 드랍된 Box/아이템,
     //  투사체 등 — Room 프리팹의 자식이 아니라 씬 루트에 독립적으로 생성되는 모든 런타임 소환물)
+    // [2026-11-30] 컷신 화면 덮개(CutsceneOverlay)는 게임 도중 처음 쓸 때 만들어지는 루트 오브젝트라 영구 목록에 없어서
+    //  방을 옮길 때마다 지워졌다. 보스 패배 → 2S 로비의 '깨어남' 연출은 이 덮개 위에서 도는데, 방 이동 직후 덮개가 지워지며
+    //  연출이 조작 잠금 · 전투 UI 숨김만 걸어 둔 채 끊김 → 2S 로비에서 대사 없이 조작 불가로 멈췄다. 덮개는 방이 바뀌어도 남긴다
+    bool KeepAcrossRooms(GameObject root) => persistentRoots.Contains(root) || root.GetComponent<CutsceneOverlay>() != null;
+
     void CleanupLeftoverRuntimeObjects()
     {
         GameObject[] roots = SceneManager.GetActiveScene().GetRootGameObjects();
@@ -138,7 +143,7 @@ public class RoomManager : MonoBehaviour
         {
             if (root == null) continue;
             if (root == currentRoomObj) continue;      // 방 자체는 바로 아래에서 따로 Destroy됨
-            if (persistentRoots.Contains(root)) continue; // 플레이어/매니저 등 영구 오브젝트는 보호
+            if (KeepAcrossRooms(root)) continue; // 플레이어/매니저 등 영구 오브젝트는 보호
             if (root == savedRoomObj || suspendedRoots.Contains(root)) continue;   // [2026-11-19] 중간 보스 방에 간 동안 맡겨 둔 원래 방의 것
             Destroy(root);
         }
@@ -201,7 +206,7 @@ public class RoomManager : MonoBehaviour
         suspendedRoots.Clear();
         foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
         {
-            if (root == null || root == currentRoomObj || persistentRoots.Contains(root)) continue;
+            if (root == null || root == currentRoomObj || KeepAcrossRooms(root)) continue;
             if (!root.activeSelf) continue;
             suspendedRoots.Add(root);
             root.SetActive(false);

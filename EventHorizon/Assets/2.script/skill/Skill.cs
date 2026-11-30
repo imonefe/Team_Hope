@@ -177,6 +177,24 @@ public class Skill : MonoBehaviour
 
     Transform casterRef; // 시전자 저장 (소환물에 attackerStats 전달용 — 치명타/속성상성 계산에 필요)
 
+    /// <summary>[2026-12-01] 시전된 스킬인지 (씬에 놓아 둔 것은 false)</summary>
+    public bool Launched => casterRef != null;
+    /// <summary>[2026-12-01] 지금 바라보는 방향 (1 / -1)</summary>
+    public int Facing => facing;
+
+    /// <summary>[2026-12-01] 시전 뒤에 방향 바꾸기 — 터렛이 적을 따라 돌 때(SkillFaceEnemy). 다음 소환부터 이 방향으로 나감</summary>
+    public void FaceTo(int dir)
+    {
+        if (dir == 0) return;
+        dir = dir > 0 ? 1 : -1;
+        if (dir == facing) return;
+        facing = dir;
+        if (!flipByFacing) return;
+        Vector3 s = transform.localScale;
+        s.x = Mathf.Abs(s.x) * facing;
+        transform.localScale = s;
+    }
+
     /// <summary>
     /// CharacterSkills 가 프리팹 생성 직후 호출.
     /// caster: 시전 캐릭터, castFacing: 바라보는 방향(1/-1)

@@ -90,14 +90,49 @@ public class ArcherMidBoss : MidBossController
     public float scopeMarkBaseLength = 0.35f;
     [Tooltip("[2026-11-20 추가] 조준선 회전 속도(도/초). 시작 각도는 랜덤, 방향(시계/반시계)도 매번 랜덤. 0 이면 회전 안 함")]
     public float scopeMarkSpinSpeed = 90f;
+    [Tooltip("[2026-11-28] 켜면 조준선이 쫓는 동안(고정 대기 포함) 고리 · 십자선만 멈춘 모습으로 보이고, 화살이 꽂혀 피해를 주는 순간 나머지 애니메이션을 재생하며 숨겨 둔 입자도 터짐")]
+    public bool scopeMarkPlayOnHit = true;                          // [2026-11-28]
+    [Tooltip("[2026-11-28] 쫓는 동안 숨길 조준선 부품 이름 (자잘한 입자 · 가운데 빛). 피해 순간에 처음부터 다시 터짐")]
+    public string[] scopeMarkHideWhileChase = { "sparks", "flecks", "core", "lens" };   // [2026-11-28]
+    [Tooltip("[2026-11-28] (꽂힐 때 재생하는 방식에서) 부품마다 이 재생 시간(초)의 모습으로 멈춰 플레이어를 쫓음. 이름과 시간은 같은 순서. 목록에 없는 부품은 scopeMarkHoldRatio 위치")]
+    public string[] scopeMarkHoldParts = { "ray_h", "ray_v", "ring_inner", "ring_outer" };   // [2026-11-28]
+    public float[] scopeMarkHoldTimes = { 0.24f, 0.24f, 0.16f, 0.19f };                       // [2026-11-28] 십자선 0.24 · 고리 0.16 · 큰 고리 0.19
+    [Tooltip("[2026-11-30] 켜면 예전처럼 포탈에서 화살이 내리꽂힌 뒤 피해. 끄면 화살 · 포탈 없이 록온 대기가 끝나는 순간 조준선 자리가 터지며 원형 피해")]
+    public bool scopeArrowOn = false;                               // [2026-11-30]
+    [Tooltip("[2026-12-01] 스코프 사격: 시위를 당긴 그림(놓기 직전)에서 이만큼(초) 더 멈췄다가 놓음")]
+    public float scopeDrawHold = 1.0f;                              // [2026-12-01]
+    [Tooltip("[2026-12-01] 시위를 놓을 때 하늘로 한꺼번에 쏘아 올리는 화살 수 (도탄 화살 ricoBoltPrefab 과 같은 그림). 0 이면 안 쏨")]
+    public int scopeUpShotCount = 3;                                // [2026-12-01]
+    [Tooltip("[2026-12-01] 하늘로 쏘는 화살 속도")]
+    public float scopeUpShotSpeed = 70f;                            // [2026-12-01]
+    [Tooltip("[2026-12-01] 하늘로 쏘는 화살끼리 벌어지는 각도(도) — 가운데는 똑바로 위")]
+    public float scopeUpShotSpread = 10f;                           // [2026-12-01]
+    [Tooltip("[2026-11-30] 화살 없이 터질 때 그 자리에 낼 폭발 이펙트 (FX_BossSnipeBlast). 피해 반지름(scopeStrikeRadius)에 맞춰 크기를 자동 조절")]
+    public GameObject scopeBlastFx;                                 // [2026-11-30]
+    [Tooltip("[2026-11-30] 폭발 이펙트가 크기 1 일 때의 반지름 (FX_BossSnipeBlast 는 1)")]
+    public float scopeBlastBaseRadius = 1f;                         // [2026-11-30]
+    [Tooltip("[2026-11-30] 폭발 이펙트를 지우기까지 시간(초)")]
+    public float scopeBlastLife = 1.2f;                             // [2026-11-30]
 
     [Header("[ 패턴 2 — 횡·종 일격 ]")]
     public GameObject warningPrefab;       // FX_WarningZone
+    [Tooltip("[2026-12-01] 횡 일격 경고 박스 (FX_ArcherLineWarnZone = 원래 경고 박스 모양 + 보스가 서 있는 쪽 끝이 투명). 비우면 warningPrefab")]
+    public GameObject lineWarningPrefab;                            // [2026-12-01]
     public GameObject streakPrefab;        // 빛줄기 화살 (오른쪽이 머리)
+    [Tooltip("[2026-11-30] 횡 일격 투사체를 검기 모양 프리팹으로 (FX_ArcherWaveShot = 검사 검기 소드 아우라 복사본, 궁수 청록 재질). 비우면 예전 빛줄기(streakPrefab)")]
+    public GameObject streakWaveFx;                                 // [2026-11-30]
+    [Tooltip("[2026-11-30] 검기 투사체 크기 배율")]
+    public float streakWaveScale = 1f;                              // [2026-11-30]
+    [Tooltip("[2026-11-30] 검기 투사체 위치 보정 (날아가는 방향 기준: x 앞 · y 위)")]
+    public Vector2 streakWaveOffset = Vector2.zero;                 // [2026-11-30]
+    [Tooltip("[2026-11-30] 검기가 지나간 자리 왜곡 무늬가 흐르는 속도 (검사 waveDistortSpeed 와 같은 역할)")]
+    public float streakWaveDistortSpeed = 0.2f;                     // [2026-11-30]
     [Tooltip("[2026-11-19] 공격 준비: 이 시간 동안 플레이어 좌표를 따라가며 겨눔 (횡=높이, 종=가로 위치). 경고 박스도 같이 따라감")]
     public float lineTrackTime = 2.0f;
     [Tooltip("겨누는 위치가 따라가는 속도 (초당 칸)")]
     public float lineTrackSpeed = 9f;
+    [Tooltip("[2026-12-01] 횡 일격 · 도탄 겨눌 때 플레이어 높이를 미끄러지듯 따라가는 정도(초) — 클수록 천천히 부드럽게 따라옴 (가속 · 감속). 0 이면 예전처럼 일정 속도로 바로 따라감. 최고 속도는 lineTrackSpeed")]
+    public float trackSmoothTime = 0.45f;                           // [2026-12-01]
     [Tooltip("겨눔을 멈춘 뒤 쏘기까지 (피할 틈)")]
     public float lineLockTime = 0.3f;
     public float lineThickness = 2.2f;
@@ -124,8 +159,56 @@ public class ArcherMidBoss : MidBossController
     public float rainDamage = 1.3f;
     [Tooltip("순간이동할 높이 — 바닥에서 천장까지 중 몇 % 지점 (0.35 = 아래쪽 1/3 남짓)")]
     [Range(0f, 1f)] public float rainHoverRatio = 0.35f;
+    [Tooltip("[2026-11-30] 화살비 위험 구간 경고 박스 (FX_ArcherRainWarnZone = FX_WarningZone 복사본: 위쪽 글자 띠 없음 + 위로 갈수록 투명, 재질 _TopFade 로 정도 조절). 비우면 warningPrefab")]
+    public GameObject rainWarningPrefab;                            // [2026-11-30]
+    [Tooltip("[2026-12-01] 테스트용: 켜면 궁수가 항상 종공격(화살비)만 씀. 확인이 끝나면 끌 것")]
+    public bool debugAlwaysRain = false;                            // [2026-12-01]
+    [Tooltip("[2026-11-30] 하늘로 쏘기 전 시위를 당긴 그림(놓기 직전 그림)에서 이만큼 더 멈춰 있음 (초)")]
+    public float rainDrawHold = 0.6f;                               // [2026-11-30]
+    [Tooltip("[2026-11-30] 횡 일격 활시위 이펙트 (FX_ArcherRainShot = boss_disposaleffect 에서 스파인을 뺀 복사본, 청록 보정 — 이름은 처음 종공격용으로 만들 때 그대로). 비우면 없음")]
+    public GameObject lineShotFxPrefab;                             // [2026-11-30] 종공격 → 횡공격으로 옮김
+    [Tooltip("[2026-11-30] 이펙트 안에서 화살이 나가는 순간(초) — 시위를 놓는 순간에 이 시각이 오도록 재생 속도를 맞춤 (도탄과 같은 이펙트라 2.55)")]
+    public float lineShotFxFireTime = 2.55f;                        // [2026-11-30]
+    [Tooltip("[2026-11-30] 이펙트 위치 = 활 위치(bowOffsetH) + 이 값 (x 는 보스가 보는 방향 기준)")]
+    public Vector2 lineShotFxOffset = Vector2.zero;                 // [2026-11-30]
+    [Tooltip("[2026-11-30] 이펙트 크기 배율")]
+    public float lineShotFxScale = 1f;                              // [2026-11-30]
+    [Tooltip("[2026-11-30] 이펙트 전체 길이(초, 원래 속도 기준) — 이 뒤에 지움")]
+    public float lineShotFxLength = 6f;                             // [2026-11-30]
+    [Tooltip("[2026-11-30] 횡 일격: 시위를 당긴 그림(놓기 직전)에서 이만큼 더 멈췄다가 놓음 (초)")]
+    public float lineDrawHold = 0.6f;                               // [2026-11-30]
+    [Tooltip("[2026-11-30] 스코프 사격 때 위로 쏘는 그림(shotV)을 좌우로 뒤집음 — 보는 방향과 반대로 나와서. 화살비 때는 그대로")]
+    public bool scopeShotFlipX = true;                              // [2026-11-30]
+    [Tooltip("[2026-11-30] 종공격(화살비) 활시위 이펙트 — 횡과 같은 이펙트를 위로 돌려 작게. 비우면 없음 (재생 시각 · 길이는 lineShotFxFireTime · lineShotFxLength 를 같이 씀)")]
+    public GameObject rainShotFxPrefab;                             // [2026-11-30]
+    [Tooltip("[2026-11-30] 종공격 이펙트 크기 배율")]
+    public float rainShotFxScale = 0.6f;                            // [2026-11-30]
+    [Tooltip("[2026-11-30] 종공격 이펙트 방향(도) — 90 = 위로")]
+    public float rainShotFxAngle = 90f;                             // [2026-11-30]
+    [Tooltip("[2026-11-30] 종공격 이펙트 위치 = 활 위치(bowOffsetV) + 이 값")]
+    public Vector2 rainShotFxOffset = Vector2.zero;                 // [2026-11-30]
     [Tooltip("[2026-11-19] 체력이 이 비율 아래로 처음 내려가면 다음 공격은 무조건 화살비 (한 번)")]
     [Range(0f, 1f)] public float rainForceHpRatio = 0.5f;
+    [Tooltip("[2026-11-28] 화살비 화살이 바닥에 꽂힐 때 바닥에 생기는 연기 프리팹. 비우면 연기 없음")]
+    public GameObject rainSmokePrefab;                              // [2026-11-28]
+    [Tooltip("[2026-11-28] 화살 하나가 꽂힐 때 연기가 생길 확률 (1 = 매번)")]
+    [Range(0f, 1f)] public float rainSmokeChance = 0.6f;            // [2026-11-28]
+    [Tooltip("[2026-11-28] 연기 위치 보정 (꽂힌 바닥 지점 기준, 칸)")]
+    public Vector2 rainSmokeOffset = Vector2.zero;                  // [2026-11-28]
+    [Tooltip("[2026-11-28] 연기를 지우기까지 시간(초). 0 이하면 패턴이 끝날 때 같이 정리")]
+    public float rainSmokeLife = 3f;                                // [2026-11-28]
+    [Tooltip("[2026-11-28] 화살비 화살(하늘로 쏘는 것 · 떨어지는 것)의 그리는 순서 — 화살 안에서 가장 앞 렌더러가 이 값. 바닥 타일맵(1004)보다 작으면 타일맵 뒤")]
+    public int rainArrowSortingOrder = 1000;                        // [2026-11-28]
+    [Tooltip("[2026-11-30] 화살비 화살이 떨어지기 시작할 때 그 줄에 세로로 번쩍이는 레이저 (FX_ArcherRainBeam). 비우면 없음")]
+    public GameObject rainBeamFx;                                   // [2026-11-30]
+    [Tooltip("[2026-11-30] 화살 하나마다 레이저가 나올 확률 (1 = 매번)")]
+    [Range(0f, 1f)] public float rainBeamChance = 1f;               // [2026-11-30]
+    [Tooltip("[2026-11-30] 레이저 굵기 (이펙트 루트 세로 크기). 실제로는 이 값에서 잠깐 굵어졌다가 확 얇아짐")]
+    public float rainBeamWidth = 0.35f;                             // [2026-11-30]
+    [Tooltip("[2026-11-30] 레이저 이펙트를 지우기까지 시간(초)")]
+    public float rainBeamLife = 1.2f;                               // [2026-11-30]
+    [Tooltip("[2026-11-30] 레이저가 나올 때 바닥에 연기(rainSmokePrefab)를 깔 확률. 레이저 연기가 깔린 줄은 화살 연기를 또 깔지 않음")]
+    [Range(0f, 1f)] public float rainBeamSmokeChance = 1f;          // [2026-11-30]
 
     [Header("[ 패턴 3 — 도탄 화살 ]")]
     [Tooltip("[2026-11-19] 이제 안 씀 (포탈 릴레이 방식으로 바뀜 — ricoRelaySpeed 사용)")]
@@ -168,6 +251,10 @@ public class ArcherMidBoss : MidBossController
     public float ricoWarnDrawTime = 0.5f;
     [Tooltip("[2026-11-19 추가] 예고 광선을 다 그린 뒤 쏘기까지 기다리는 시간(초)")]
     public float ricoWarnHold = 0.2f;
+    [Tooltip("[2026-12-01] 도탄: 시위를 당긴 그림(놓기 직전)에서 이만큼(초) 더 멈춤 — 이 시간 동안 예고선이 순서대로 나타남 (ricoWarnDrawTime · ricoWarnHold 는 안 씀)")]
+    public float ricoDrawHold = 1.2f;                               // [2026-12-01]
+    [Tooltip("[2026-12-01] 시위를 당기기 시작해서 놓을 때까지 중 이 비율 안에 예고선을 다 그림 (나머지는 다 그린 채로 대기)")]
+    [Range(0.1f, 1f)] public float ricoWarnDrawRatio = 0.8f;        // [2026-12-01]
     public float ricoWarnWidth = 0.08f;
     [Tooltip("[2026-11-20 추가] 도탄 릴레이 화살 판정 굵기 (전체 두께, 월드 단위). 0 이하면 예고 광선 굵기(ricoWarnWidth)와 같게. 다른 패턴의 화살 판정(ricochetHitRadius)은 그대로")]
     public float ricoArrowHitWidth = 0f;
@@ -182,6 +269,16 @@ public class ArcherMidBoss : MidBossController
     public float ricoWarnTextAspect = 8f;
     [Tooltip("[2026-11-20 추가] 글자가 위아래로 뒤집혀 보이면 체크")]
     public bool ricoWarnTextFlipV = false;
+    [Tooltip("[2026-11-30] 켜면 도탄 예고선을 검사 보스 경고처럼 붉은 바늘 선 하나로 그림 (WARNING 글자 띠 대신). 끄면 예전 글자 띠")]
+    public bool ricoWarnAsRedLine = true;                           // [2026-11-30]
+    [Tooltip("[2026-11-30] 붉은 선 재질 (M_ArcherRicoWarnRay = 검사 M_SwordsmanWarnBox 복사본, 선 그림 T_SwordsmanWarnRay)")]
+    public Material ricoWarnRayMaterial;                            // [2026-11-30]
+    [Tooltip("[2026-11-30] 붉은 선 색 — HDR 색은 재질 색으로, 알파 = 투명도")]
+    [ColorUsage(true, true)] public Color ricoWarnRayColor = new Color(4f, 0.32f, 0.2f, 0.5f);   // [2026-11-30]
+    [Tooltip("[2026-11-30] 붉은 선의 보이는 심 굵기 (월드 단위)")]
+    public float ricoWarnRayWidth = 0.08f;                          // [2026-11-30]
+    [Tooltip("[2026-11-30] 선 그림은 심이 높이의 1/4 이라 선 판 굵기를 이만큼 키움 (검사 warnRayQuadScale 과 같음)")]
+    public float ricoWarnRayQuadScale = 4f;                         // [2026-11-30]
     [Tooltip("[2026-11-20 추가] 도탄 화살 포탈 그림 (FX_PortalCrack — 균열 개방 스킬과 같은 포탈). 비우면 portalPrefab")]
     public GameObject ricoPortalPrefab;
     [Tooltip("[2026-11-20 추가] 도탄 패턴 활시위 이펙트 (midbos_archer_shot1). 시위를 당길 때 재생. 날아가는 화살은 arrowPrefab")]
@@ -204,6 +301,8 @@ public class ArcherMidBoss : MidBossController
     public float ricoPortalScale = 0.4f;
     [Tooltip("[2026-11-20 추가] 포탈 애니메이션·파티클 재생 배속 (원래 1.6초에 열림 → 3배속이면 약 0.53초)")]
     public float ricoPortalAnimSpeed = 3f;
+    [Tooltip("[2026-11-28] 포탈이 열리며 튀는 파편(이름이 debris 로 시작하는 파티클)이 공중에 더 머무는 시간 (실제 초). 배속을 감안해 수명에 더함. 포탈 프리팹 자체는 그대로라 균열 개방 스킬에는 영향 없음")]
+    public float ricoDebrisExtraAir = 0.4f;                         // [2026-11-28]
     [Tooltip("[2026-11-20 추가] 포탈 애니메이션을 이 시점(원래 속도 기준 초)에서 멈춰 열린 채로 둠. 화살이 지나가면 이어서 재생해 닫힘")]
     public float ricoPortalHoldAt = 2.4f;
     [Tooltip("[2026-11-20 추가] 포탈 애니메이션 전체 길이 (원래 속도 기준 초, AN_PortalCrack_Open = 3.5)")]
@@ -282,8 +381,8 @@ public class ArcherMidBoss : MidBossController
         // 퍼즈 중엔 프레임 그림·종 대기 스파인도 멈춤 (가로 대기 스파인은 부모가 멈춤)
         if (pushTimer > 0f && !IsWorldPaused) pushTimer -= Time.deltaTime;   // 밀쳐내기 재사용 대기 (퍼즈 중엔 멈춤)
         float s = IsWorldPaused ? 0f : 1f;
-        if (shotH != null) shotH.speed = s;
-        if (shotV != null) shotV.speed = s;
+        if (shotH != null) shotH.speed = holdShotH ? 0f : s;   // [2026-11-30] 시위 당긴 채 멈춤
+        if (shotV != null) shotV.speed = holdShotV ? 0f : s;   // [2026-11-30] 시위 당긴 채 멈춤
         if (skyIdleSpine != null) skyIdleSpine.timeScale = s;
     }
 
@@ -367,6 +466,7 @@ public class ArcherMidBoss : MidBossController
 
     protected override int SelectPattern()
     {
+        if (debugAlwaysRain) { forceRain = true; return P_LINE; }   // [2026-12-01] 테스트용
         // [2026-11-19] 체력이 절반(rainForceHpRatio) 아래로 처음 내려가면 무조건 화살비
         if (!rainForceUsed && stats != null && stats.maxHp > 0 && stats.currentHp <= stats.maxHp * rainForceHpRatio)
         {
@@ -387,12 +487,35 @@ public class ArcherMidBoss : MidBossController
         rigid.velocity = Vector2.zero;
         switch (index)
         {
-            case P_SCOPE: yield return ScopePattern(); break;
-            case P_LINE: yield return LinePattern(); break;
-            case P_RICOCHET: yield return RicochetPattern(); break;
-            default: yield return PushPattern(); break;
+            // [2026-12-01] 패턴 안에서 오류가 나도 보스가 멈추지 않게 감싸서 실행 (오류는 콘솔에 어떤 패턴인지와 함께 찍힘)
+            case P_SCOPE: yield return SafePattern(ScopePattern(), "스코프"); break;
+            case P_LINE: yield return SafePattern(LinePattern(), forceRain ? "종공격(화살비)" : "횡·종 일격"); break;
+            case P_RICOCHET: yield return SafePattern(RicochetPattern(), "도탄"); break;
+            default: yield return SafePattern(PushPattern(), "밀쳐내기"); break;
         }
+        holdShotV = false; holdShotH = false;   // [2026-12-01] 시위 멈춤이 남지 않게
         ShowVisual(idleVisual);
+    }
+
+    // [2026-12-01] 패턴 코루틴을 한 단계씩 직접 돌림 — 안쪽(yield return 다른 IEnumerator)까지 따라 들어가 오류를 잡아 콘솔에 남기고 패턴만 끝냄
+    IEnumerator SafePattern(IEnumerator routine, string name)
+    {
+        var stack = new Stack<IEnumerator>();
+        stack.Push(routine);
+        while (stack.Count > 0)
+        {
+            IEnumerator top = stack.Peek();
+            bool moved;
+            try { moved = top.MoveNext(); }
+            catch (System.Exception ex)
+            {
+                Debug.LogError("[궁수 중간보스] " + name + " 패턴 중 오류 — 이 패턴을 건너뜀\n" + ex, this);
+                yield break;
+            }
+            if (!moved) { stack.Pop(); continue; }
+            if (top.Current is IEnumerator sub) { stack.Push(sub); continue; }
+            yield return top.Current;
+        }
     }
 
     void FacePlayer()
@@ -403,9 +526,20 @@ public class ArcherMidBoss : MidBossController
 
     Vector3 Bow(Vector2 off) => transform.position + new Vector3(off.x * lockedDir, off.y, 0f);
 
+    // [2026-11-30] 위로 쏘는 그림(shotV)의 좌우 반전 — 원래 값(처음 한 번 기억)을 기준으로 뒤집거나 되돌림
+    bool shotVFlipCaptured, shotVBaseFlip;
+    void SetShotVFlip(bool flipped)
+    {
+        SpriteRenderer sr = shotV != null ? shotV.target : null;
+        if (sr == null) return;
+        if (!shotVFlipCaptured) { shotVBaseFlip = sr.flipX; shotVFlipCaptured = true; }
+        sr.flipX = flipped ? !shotVBaseFlip : shotVBaseFlip;
+    }
+
     // 프레임 그림을 재생하고 활시위를 놓는 그림까지 기다린다
     IEnumerator PlayShotUntilRelease(SpriteFrameSequence seq, int releaseFrame)
     {
+        holdShotV = false; holdShotH = false;   // [2026-11-30] 시위 멈춤이 남아 그림이 멈추지 않게
         if (seq == null) yield break;
         ShowVisual(seq.gameObject);
         seq.Play();
@@ -415,6 +549,65 @@ public class ArcherMidBoss : MidBossController
             if (!IsWorldPaused) guard += Time.deltaTime;
             yield return null;
         }
+    }
+
+    // [2026-11-30] 놓기 직전 그림(releaseFrame - 1)에서 hold 초 멈췄다가 놓는 그림까지 재생
+    bool holdShotV, holdShotH;   // [2026-11-30]
+    IEnumerator PlayShotHoldRelease(SpriteFrameSequence seq, int releaseFrame, float hold)
+    {
+        holdShotV = false; holdShotH = false;   // [2026-11-30] 이전 패턴이 멈춘 채 끊겼어도 풀고 시작
+        if (seq == null) yield break;
+        ShowVisual(seq.gameObject);
+        seq.Play();
+        float guard = 0f;
+        while (seq.CurrentFrame < releaseFrame - 1 && !seq.Finished && guard < 5f)
+        {
+            if (!IsWorldPaused) guard += Time.deltaTime;
+            yield return null;
+        }
+        if (hold > 0f && (seq == shotV || seq == shotH))
+        {
+            if (seq == shotV) holdShotV = true; else holdShotH = true;
+            yield return PausableWait(hold);
+            holdShotV = false; holdShotH = false;   // [2026-11-30] 횡도
+        }
+        guard = 0f;
+        while (seq.CurrentFrame < releaseFrame && !seq.Finished && guard < 5f)
+        {
+            if (!IsWorldPaused) guard += Time.deltaTime;
+            yield return null;
+        }
+    }
+
+    // [2026-11-30] 횡 일격 활시위 이펙트 — 보스가 보는 쪽으로 쏘는 모습
+    //   왼쪽은 Scale X 를 -1 로 뒤집지 않고 Y 축 180° 로 돌림: 이 이펙트의 파티클은 크기 모드가 Local 이라 부모의 뒤집기를 무시해
+    //   Scale X 로 뒤집으면 위치만 왼쪽으로 가고 입자가 날아가는 방향 · 모양은 오른쪽(벽 뒤)으로 남았음 (회전은 크기 모드와 상관없이 따라감)
+    void SpawnLineShotFx()
+    {
+        if (lineShotFxPrefab == null) return;
+        int dir = lockedDir >= 0 ? 1 : -1;
+        bool flip = (dir < 0) == ricoShotFxFacesRight;   // 원래 그림이 오른쪽을 보는데 왼쪽으로 쏠 때 (또는 반대)
+        Vector3 pos = Bow(bowOffsetH) + new Vector3(lineShotFxOffset.x * dir, lineShotFxOffset.y, 0f);
+        SpawnShotFx(lineShotFxPrefab, pos, flip ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity, lineShotFxScale,
+                    (shotH != null ? shotH.TimeUntilFrame(shotHReleaseFrame) : 0f) + Mathf.Max(0f, lineDrawHold));   // [2026-11-30] 멈춘 시간 포함
+    }
+
+    // [2026-11-30] 활시위 이펙트 공용: 회전 · 크기를 주고, 화살이 나가는 지점(ricoShotFxAnchor = spot)이 pos 에 오게 옮긴 뒤
+    //   이펙트 속 발사 시각(lineShotFxFireTime)이 release 초 뒤에 오도록 재생 속도를 맞춤
+    void SpawnShotFx(GameObject prefab, Vector3 pos, Quaternion rot, float scale, float release)
+    {
+        GameObject g = Instantiate(prefab, pos, rot);
+        Vector3 sc = prefab.transform.localScale;
+        g.transform.localScale = new Vector3(Mathf.Abs(sc.x), Mathf.Abs(sc.y), Mathf.Abs(sc.z)) * scale;
+        Transform anchor = !string.IsNullOrEmpty(ricoShotFxAnchor) ? FindDeep(g.transform, ricoShotFxAnchor) : null;
+        if (anchor != null)
+        {
+            Vector3 d = anchor.position - g.transform.position; d.z = 0f;
+            g.transform.position -= d;
+        }
+        float k = release > 0.05f ? lineShotFxFireTime / release : 1f;
+        live.Add(g);
+        StartCoroutine(DriveFxSpeed(g, k, lineShotFxLength / Mathf.Max(0.05f, k)));
     }
 
     IEnumerator WaitSeqEnd(SpriteFrameSequence seq)
@@ -432,10 +625,23 @@ public class ArcherMidBoss : MidBossController
     IEnumerator ScopePattern()
     {
         FacePlayer();
-        yield return PlayShotUntilRelease(shotV, shotVReleaseFrame);
+        SetShotVFlip(scopeShotFlipX);   // [2026-11-30] 스코프 사격 그림만 좌우 반전
+        GetRoomBounds(player.position, out float left, out float right, out float floor, out float ceil);   // [2026-12-01] 하늘로 쏠 높이 때문에 앞으로 옮김
+        yield return PlayShotHoldRelease(shotV, shotVReleaseFrame, scopeDrawHold);   // [2026-12-01] 시위 당긴 채 scopeDrawHold 초 멈췄다가 놓음
+        // [2026-12-01] 놓는 순간 하늘로 화살 여러 발을 한꺼번에 빠르게 (부채꼴, 가운데는 똑바로 위)
+        GameObject upFx = ricoBoltPrefab != null ? ricoBoltPrefab : ArrowFx;
+        int upN = Mathf.Max(0, scopeUpShotCount);
+        float flipX = scopeShotFlipX ? -1f : 1f;   // 그림을 뒤집었으면 활 위치도 반대편
+        Vector3 upFrom = transform.position + new Vector3(bowOffsetV.x * lockedDir * flipX, bowOffsetV.y, 0f);
+        for (int i = 0; i < upN && upFx != null; i++)
+        {
+            float ang = (90f + (i - (upN - 1) * 0.5f) * scopeUpShotSpread) * Mathf.Deg2Rad;
+            Vector3 d = new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0f);
+            float dist = Mathf.Max(2f, (ceil + 4f - upFrom.y) / Mathf.Max(0.2f, d.y));   // 천장 위 화면 밖까지
+            StartCoroutine(FlyVisual(upFx, upFrom, upFrom + d * dist, scopeUpShotSpeed, false));
+        }
 
         // 포탈 자리: 천장 아래, 방 안에서 흩어지게
-        GetRoomBounds(player.position, out float left, out float right, out float floor, out float ceil);
         int n = Mathf.Max(1, scopeCount);
         var portals = new Vector3[n];
         for (int i = 0; i < n; i++)
@@ -447,12 +653,15 @@ public class ArcherMidBoss : MidBossController
 
         // 화살이 흩어지며 포탈로 들어감
         var portalObjs = new GameObject[n];
-        for (int i = 0; i < n; i++)
+        if (scopeArrowOn)   // [2026-11-30] 화살 없이 터지는 방식이면 포탈 · 포탈로 들어가는 화살 생략
         {
-            portalObjs[i] = Make(portalPrefab, portals[i], Quaternion.identity);
-            StartCoroutine(FlyVisual(ArrowFx, Bow(bowOffsetV), portals[i], 30f, true));
+            for (int i = 0; i < n; i++)
+            {
+                portalObjs[i] = Make(portalPrefab, portals[i], Quaternion.identity);
+                StartCoroutine(FlyVisual(ArrowFx, Bow(bowOffsetV), portals[i], 30f, true));
+            }
+            yield return PausableWait(0.35f);
         }
-        yield return PausableWait(0.35f);
         ShowVisual(idleVisual);
 
         // 스코프 출발 (하나씩)
@@ -492,9 +701,29 @@ public class ArcherMidBoss : MidBossController
             foreach (var r in scope.GetComponentsInChildren<ParticleSystemRenderer>())
                 if (r.renderMode == ParticleSystemRenderMode.Billboard) r.alignment = ParticleSystemRenderSpace.Local;
         }
+        // [2026-11-28] 쫓는 동안 숨길 부품 (자잘한 입자 · 가운데 빛)
+        var hidden = new System.Collections.Generic.List<ParticleSystem>();
+        if (useMark && scopeMarkPlayOnHit && scopeMarkHideWhileChase != null)
+            foreach (ParticleSystem p in ps)
+                if (p != null && System.Array.IndexOf(scopeMarkHideWhileChase, p.gameObject.name) >= 0)
+                {
+                    hidden.Add(p);
+                    var pr = p.GetComponent<ParticleSystemRenderer>();
+                    if (pr != null) pr.enabled = false;
+                }
         float holdAt = scopeMarkBaseLength * scopeMarkHoldRatio;
         float appearSpeed = holdAt / Mathf.Max(0.05f, scopeMarkAppearTime);
         float fxTime = 0f;
+        // [2026-11-28] 부품별 멈출 시간
+        bool perPart = useMark && scopeMarkPlayOnHit;
+        float[] partT = new float[ps.Length], partHold = new float[ps.Length];
+        for (int i = 0; i < ps.Length; i++)
+        {
+            partHold[i] = holdAt;
+            if (ps[i] == null || scopeMarkHoldParts == null || scopeMarkHoldTimes == null) continue;
+            int k = System.Array.IndexOf(scopeMarkHoldParts, ps[i].gameObject.name);
+            if (k >= 0 && k < scopeMarkHoldTimes.Length) partHold[i] = scopeMarkHoldTimes[k];
+        }
 
         // 플레이어를 쫓음
         float t = 0f;
@@ -509,6 +738,23 @@ public class ArcherMidBoss : MidBossController
                 t += Time.deltaTime;   // [2026-11-19] 겹쳐도 멈추지 않고 정해진 시간 동안 계속 쫓음
             }
             // 조준선: holdAt 까지 재생한 뒤 그 모습으로 정지 (퍼즈 중에도 정지)
+            if (perPart)
+            {
+                // [2026-11-28] 부품마다 정한 시간(partHold)에 정확히 멈추도록 이번 프레임 속도를 맞춤
+                float dt = Time.deltaTime;
+                for (int i = 0; i < ps.Length; i++)
+                {
+                    if (ps[i] == null) continue;
+                    float spd = 0f;
+                    if (!IsWorldPaused && dt > 0f && partT[i] < partHold[i])
+                        spd = Mathf.Min(appearSpeed, (partHold[i] - partT[i]) / dt);
+                    partT[i] += spd * dt;
+                    ParticleSystem.MainModule m = ps[i].main;
+                    m.simulationSpeed = spd;
+                }
+                yield return null;
+                continue;
+            }
             float sp = (!IsWorldPaused && fxTime < holdAt) ? appearSpeed : 0f;
             fxTime += Time.deltaTime * sp;
             SetParticleSpeed(ps, sp);
@@ -528,15 +774,41 @@ public class ArcherMidBoss : MidBossController
                 if (useMark) scope.transform.Rotate(0f, 0f, spin * Time.deltaTime);   // 사라지는 동안에도 계속 회전
                 if (sr != null) sr.color = (Mathf.FloorToInt(lt * 16f) % 2 == 0) ? scopeLockColor : scopeColor;
             }
-            SetParticleSpeed(ps, IsWorldPaused ? 0f : fadeSpeed);
+            SetParticleSpeed(ps, (IsWorldPaused || (useMark && scopeMarkPlayOnHit)) ? 0f : fadeSpeed);   // [2026-11-28] 꽂힐 때 재생하는 방식이면 고정 대기 동안도 멈춘 모습 유지
             yield return null;
         }
-        if (useMark) { live.Remove(scope); Destroy(scope); scope = null; }
+        if (useMark && !scopeMarkPlayOnHit) { live.Remove(scope); Destroy(scope); scope = null; }   // [2026-11-28] 꽂힐 때 재생하는 방식이면 남겨 둠
 
-        // 포탈에서 화살이 내리꽂힘
-        yield return FlyVisual(ArrowFx, portal, spot, scopeArrowSpeed, false);
-        Make(impactFx, spot, Quaternion.identity, 2f);
-        HitPlayerCircle(spot, scopeStrikeRadius, scopeDamage, 0, 4f, 4f);
+        if (scopeArrowOn)
+        {
+            // 포탈에서 화살이 내리꽂힘
+            yield return FlyVisual(ArrowFx, portal, spot, scopeArrowSpeed, false);
+            Make(impactFx, spot, Quaternion.identity, 2f);
+        }
+        else
+        {
+            // [2026-11-30] 화살 없이 조준선 자리가 터짐 — 폭발 크기 = 피해 원
+            GameObject blast = Make(scopeBlastFx, spot, Quaternion.identity, Mathf.Max(0.1f, scopeBlastLife));
+            if (blast != null && scopeBlastBaseRadius > 0f)
+                blast.transform.localScale = scopeBlastFx.transform.localScale * (scopeStrikeRadius / scopeBlastBaseRadius);
+        }
+        HitPlayerCircle(spot, scopeStrikeRadius, scopeDamage, 0, 4f, 4f);   // 조준선 자리 반지름 scopeStrikeRadius 원 안이면 피해
+        // [2026-11-28] 피해 순간: 고리 · 십자선은 멈춘 곳부터 끝까지 재생(디졸브), 숨겨 둔 입자 · 빛은 처음부터 다시 터짐 → 다 끝나면 지움
+        if (useMark && scopeMarkPlayOnHit && scope != null)
+        {
+            SetParticleSpeed(ps, 1f);
+            foreach (ParticleSystem p in hidden)
+            {
+                if (p == null) continue;
+                var pr = p.GetComponent<ParticleSystemRenderer>();
+                if (pr != null) pr.enabled = true;
+                p.Clear(false);
+                p.Play(false);
+            }
+            live.Remove(scope);
+            Destroy(scope, 1.0f);   // 불꽃 · 조각(수명 최대 0.9초)까지 다 보이게
+            scope = null;
+        }
         if (scope != null) { live.Remove(scope); Destroy(scope); }
         onDone();
     }
@@ -589,13 +861,19 @@ public class ArcherMidBoss : MidBossController
         if (horizontal) { center = new Vector3((left + right) * 0.5f, bandY, 0f); size = new Vector2(right - left, lineThickness); }
         else { center = new Vector3(transform.position.x, (floor + ceil) * 0.5f, 0f); size = new Vector2(lineThickness, ceil - floor); }
         WarningZone wz = null;
-        if (warningPrefab != null)
+        GameObject warnPf = (horizontal && lineWarningPrefab != null) ? lineWarningPrefab : warningPrefab;   // [2026-12-01] 횡은 보스 쪽 끝이 투명한 박스
+        if (warnPf != null)
         {
-            wz = WarningZone.Spawn(warningPrefab, center, size, lineTrackTime + lineLockTime);
-            if (wz != null) live.Add(wz.gameObject);
+            wz = WarningZone.Spawn(warnPf, center, size, lineTrackTime + lineLockTime);
+            if (wz != null)
+            {
+                live.Add(wz.gameObject);
+                if (horizontal) SetWarnFadeSide(wz, transform.position.x >= center.x ? 1f : -1f);   // [2026-12-01] 보스가 있는 쪽을 투명하게
+            }
         }
 
         // [2026-11-19] 공격 준비 — lineTrackTime 동안 플레이어 좌표를 쫓으며 겨눔 (횡: 높이 / 종: 가로 위치)
+        trackVel = 0f;   // [2026-12-01]
         float tt = 0f;
         while (tt < lineTrackTime && player != null)
         {
@@ -606,7 +884,7 @@ public class ArcherMidBoss : MidBossController
                 if (horizontal)
                 {
                     float wantY = Mathf.Clamp(PlayerCenter().y, floor + lineThickness * 0.5f, ceil - lineThickness * 0.5f);
-                    center.y = Mathf.MoveTowards(center.y, wantY, lineTrackSpeed * Time.deltaTime);
+                    center.y = TrackY(center.y, wantY);   // [2026-12-01] 미끄러지듯
                     p.y = Mathf.Max(floor + 0.05f, center.y - bowOffsetH.y);
                 }
                 else
@@ -624,7 +902,9 @@ public class ArcherMidBoss : MidBossController
 
         // 사격
         var seq = horizontal ? shotH : shotV;
-        yield return PlayShotUntilRelease(seq, horizontal ? shotHReleaseFrame : shotVReleaseFrame);
+        if (horizontal) SpawnLineShotFx();   // [2026-11-30] 횡: 시위를 당기기 시작할 때 활시위 이펙트
+        if (horizontal) yield return PlayShotHoldRelease(shotH, shotHReleaseFrame, lineDrawHold);   // [2026-11-30] 시위 당긴 채 lineDrawHold 초 멈춤
+        else yield return PlayShotUntilRelease(seq, shotVReleaseFrame);
         // 횡: 활에서 왼쪽 벽까지 / 종: 바닥에서 천장까지
         Vector3 from, to;
         if (horizontal) { from = new Vector3(Bow(bowOffsetH).x, center.y, 0f); to = new Vector3(left, center.y, 0f); }
@@ -641,6 +921,26 @@ public class ArcherMidBoss : MidBossController
 
     // ───────────────────────── 패턴 2-종 — 화살비 ─────────────────────────
     // 맵 가운데로 순간이동 → 하늘로 사격 → 안전 구간 하나만 남기고 경고 → 화살비 (안전 구간 밖이면 피해)
+    // [2026-12-01] 경고 박스의 투명한 끝 방향 (1 = 오른쪽, -1 = 왼쪽) — WarningZone 이 매 프레임 같은 프로퍼티 블록을 읽어 쓰므로 유지됨
+    static readonly int SideFadeDirId = Shader.PropertyToID("_SideFadeDir");
+    static void SetWarnFadeSide(WarningZone wz, float dir)
+    {
+        Renderer r = wz != null ? (wz.boxRenderer != null ? wz.boxRenderer : wz.GetComponentInChildren<Renderer>()) : null;
+        if (r == null) return;
+        var mpb = new MaterialPropertyBlock();
+        r.GetPropertyBlock(mpb);
+        mpb.SetFloat(SideFadeDirId, dir);
+        r.SetPropertyBlock(mpb);
+    }
+
+    // [2026-12-01] 겨누는 높이 따라가기 — SmoothDamp: 천천히 출발해 가속하고 도착할 때 감속 (최고 속도 lineTrackSpeed)
+    float trackVel;
+    float TrackY(float cur, float target)
+    {
+        if (trackSmoothTime <= 0f) return Mathf.MoveTowards(cur, target, lineTrackSpeed * Time.deltaTime);
+        return Mathf.SmoothDamp(cur, target, ref trackVel, trackSmoothTime, lineTrackSpeed, Time.deltaTime);
+    }
+
     IEnumerator RainPattern()
     {
         GetRoomBounds(player.position, out float left, out float right, out float floor, out float ceil);
@@ -653,24 +953,32 @@ public class ArcherMidBoss : MidBossController
         float sx = Random.Range(left + half + 0.5f, right - half - 0.5f);
         float safeL = sx - half, safeR = sx + half;
 
-        // 하늘로 사격
-        yield return PlayShotUntilRelease(shotV, shotVReleaseFrame);
+        // 위험 구간 경고 (안전 구간 양옆) — [2026-12-01] 자리 잡자마자 바로 띄우고, 화살비가 끝나면 Hide() 로 내림
+        float h = ceil - floor, cy = (floor + ceil) * 0.5f;
+        Vector3 cL = new Vector3((left + safeL) * 0.5f, cy, 0f), cR = new Vector3((safeR + right) * 0.5f, cy, 0f);
+        Vector2 sL = new Vector2(safeL - left, h), sR = new Vector2(right - safeR, h);
+        GameObject rainWarn = rainWarningPrefab != null ? rainWarningPrefab : warningPrefab;   // [2026-11-30] 화살비 전용 경고 박스 (위 글자 띠 없음 · 위로 투명)
+        WarningZone wzL = null, wzR = null;
+        if (rainWarn != null)
+        {
+            // 유지 시간은 넉넉히 (패턴이 끊겨도 언젠가 사라지게), 실제로는 화살비가 끝날 때 Hide()
+            if (sL.x > 0.2f) { wzL = WarningZone.Spawn(rainWarn, cL, sL, 12f); if (wzL != null) live.Add(wzL.gameObject); }
+            if (sR.x > 0.2f) { wzR = WarningZone.Spawn(rainWarn, cR, sR, 12f); if (wzR != null) live.Add(wzR.gameObject); }
+        }
+
+        // 하늘로 사격 — [2026-11-30] 시위를 당긴 그림에서 rainDrawHold 초 더 멈췄다가 놓음 + 활시위 이펙트(작게)
+        if (rainShotFxPrefab != null)
+            SpawnShotFx(rainShotFxPrefab, Bow(bowOffsetV) + (Vector3)rainShotFxOffset, Quaternion.Euler(0f, 0f, rainShotFxAngle), rainShotFxScale,
+                        (shotV != null ? shotV.TimeUntilFrame(shotVReleaseFrame) : 0f) + Mathf.Max(0f, rainDrawHold));
+        SetShotVFlip(false);   // [2026-11-30] 화살비는 원래 방향
+        yield return PlayShotHoldRelease(shotV, shotVReleaseFrame, rainDrawHold);
         for (int i = 0; i < 5; i++)
         {
             Vector3 from = Bow(bowOffsetV);
             Vector3 to = new Vector3(from.x + Random.Range(-2.5f, 2.5f), ceil + 3f, 0f);
-            StartCoroutine(FlyVisual(RainArrowPrefab, from, to, 40f, false));
+            StartCoroutine(FlyVisual(RainArrowPrefab, from, to, 40f, false, rainArrowSortingOrder));   // [2026-11-28] 타일맵 뒤
         }
 
-        // 위험 구간 경고 (안전 구간 양옆)
-        float h = ceil - floor, cy = (floor + ceil) * 0.5f;
-        Vector3 cL = new Vector3((left + safeL) * 0.5f, cy, 0f), cR = new Vector3((safeR + right) * 0.5f, cy, 0f);
-        Vector2 sL = new Vector2(safeL - left, h), sR = new Vector2(right - safeR, h);
-        if (warningPrefab != null)
-        {
-            if (sL.x > 0.2f) { var a = WarningZone.Spawn(warningPrefab, cL, sL, rainWarnTime + rainDuration); if (a != null) live.Add(a.gameObject); }
-            if (sR.x > 0.2f) { var b = WarningZone.Spawn(warningPrefab, cR, sR, rainWarnTime + rainDuration); if (b != null) live.Add(b.gameObject); }
-        }
         yield return WaitSeqEnd(shotV);
         ShowVisual(idleVisual);
         yield return PausableWait(Mathf.Max(0f, rainWarnTime - 0.3f));
@@ -695,6 +1003,8 @@ public class ArcherMidBoss : MidBossController
             }
             yield return null;
         }
+        if (wzL != null) wzL.Hide();   // [2026-12-01] 화살비가 끝나면 경고를 내림
+        if (wzR != null) wzR.Hide();
         yield return PausableWait(0.3f);
     }
 
@@ -705,8 +1015,26 @@ public class ArcherMidBoss : MidBossController
     IEnumerator RainArrow(float x, float top, float floor, float delay)
     {
         yield return PausableWait(delay);
-        yield return FlyVisual(RainArrowPrefab, new Vector3(x, top, 0f), new Vector3(x, floor, 0f), rainArrowSpeed, false);
-        if (Random.value < 0.35f) Make(impactFx, new Vector3(x, floor, 0f), Quaternion.identity, 2f);
+        bool beamSmoked = SpawnRainBeam(x, top, floor);   // [2026-11-30] 떨어지는 줄에 세로 레이저 (+ 바닥 연기)
+        yield return FlyVisual(RainArrowPrefab, new Vector3(x, top, 0f), new Vector3(x, floor, 0f), rainArrowSpeed, false, rainArrowSortingOrder);   // [2026-11-28] 타일맵 뒤
+        // [2026-11-28] 바닥 연기 프리팹이 있으면 그것만 (예전 꽂힘 이펙트 impactFx 는 화살비에서 안 씀)
+        if (rainSmokePrefab == null && Random.value < 0.35f) Make(impactFx, new Vector3(x, floor, 0f), Quaternion.identity, 2f);
+        // [2026-11-28] 바닥 연기
+        if (rainSmokePrefab != null && !beamSmoked && Random.value < rainSmokeChance)   // [2026-11-30] 레이저 연기가 있으면 겹치지 않게
+            Make(rainSmokePrefab, new Vector3(x + rainSmokeOffset.x, floor + rainSmokeOffset.y, 0f), rainSmokePrefab.transform.rotation, rainSmokeLife);
+    }
+
+    // [2026-11-30] 화살비 레이저: 천장 위 ~ 바닥을 잇는 세로 일직선. 각도 -90° 라 이펙트의 흐려지는 끝이 위, 밝은 쪽이 바닥
+    //   [2026-11-30] 레이저가 바닥에 닿는 자리에 화살과 같은 연기도 깖 → 깔았으면 true
+    bool SpawnRainBeam(float x, float top, float floor)
+    {
+        if (rainBeamFx == null || Random.value > rainBeamChance) return false;
+        float len = Mathf.Max(0.1f, top - floor);
+        GameObject g = Make(rainBeamFx, new Vector3(x, (top + floor) * 0.5f, 0f), Quaternion.Euler(0f, 0f, -90f), Mathf.Max(0.1f, rainBeamLife));
+        if (g != null) g.transform.localScale = new Vector3(len, Mathf.Max(0.01f, rainBeamWidth), 1f);
+        if (rainSmokePrefab == null || Random.value > rainBeamSmokeChance) return false;
+        Make(rainSmokePrefab, new Vector3(x + rainSmokeOffset.x, floor + rainSmokeOffset.y, 0f), rainSmokePrefab.transform.rotation, rainSmokeLife);
+        return true;
     }
 
     // 빛줄기가 줄을 따라 지나가며, 머리가 플레이어를 지나칠 때 그 줄 안에 있으면 피해
@@ -715,7 +1043,9 @@ public class ArcherMidBoss : MidBossController
         Vector3 dir = (to - from).normalized;
         float len = Vector3.Distance(from, to);
         float ang = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-        GameObject streak = Make(streakPrefab, from, Quaternion.Euler(0, 0, ang));
+        GameObject streak = streakWaveFx != null
+            ? SpawnStreakWave(from, ang, dir.x < 0f)                 // [2026-11-30] 검기 모양 투사체
+            : Make(streakPrefab, from, Quaternion.Euler(0, 0, ang));
         bool hit = false;
         float d = 0f;
         while (d < len)
@@ -739,6 +1069,107 @@ public class ArcherMidBoss : MidBossController
         Make(impactFx, to, Quaternion.identity, 2f);
     }
 
+    // [2026-11-30] 횡 일격 검기 투사체 — 검사 SwordsmanMidBoss.SpawnWaveFx 와 같은 방식 (검사 스크립트는 건드리지 않고 여기 따로 둠)
+    //   빈 운반체(날아가는 방향으로 회전) → 거울 단계(왼쪽이면 위아래 뒤집기) → 프리팹 (루트 자체 회전 X -90° 는 지킴)
+    static readonly int WaveNoiseSpeedId = Shader.PropertyToID("_NoiseSpeed");
+    static readonly int WaveNoiseAngleId = Shader.PropertyToID("_NoiseAngle");
+    GameObject SpawnStreakWave(Vector3 from, float angleDeg, bool goingLeft)
+    {
+        GameObject carrier = new GameObject("ArcherWaveShot");
+        carrier.transform.SetPositionAndRotation(new Vector3(from.x, from.y, 0f), Quaternion.Euler(0f, 0f, angleDeg));
+        GameObject flip = new GameObject("Flip");
+        flip.transform.SetParent(carrier.transform, false);
+        flip.transform.localPosition = new Vector3(streakWaveOffset.x, (goingLeft ? -1f : 1f) * streakWaveOffset.y, 0f);
+        flip.transform.localScale = new Vector3(1f, goingLeft ? -1f : 1f, 1f);
+        GameObject fx = Instantiate(streakWaveFx, flip.transform);
+        fx.transform.localPosition = Vector3.zero;
+        fx.transform.localRotation = streakWaveFx.transform.localRotation;
+        fx.transform.localScale = streakWaveFx.transform.localScale * streakWaveScale;
+        AlignWaveViewParticles(fx, angleDeg, goingLeft);
+        foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>(true))   // 한 알짜리 파티클은 첫 알을 바로
+            if (ps.main.maxParticles == 1 && ps.main.playOnAwake && ps.particleCount == 0) ps.Emit(1);
+        // 지나간 자리 왜곡 · 불티(월드 공간, 거리당 뿌림)는 운반체에서 떼어 따라가게 → 운반체가 사라져도 남은 알이 자연스럽게 사라짐
+        foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            if (ps.main.simulationSpace != ParticleSystemSimulationSpace.World) continue;
+            if (ps.emission.rateOverDistanceMultiplier <= 0f) continue;
+            var r = ps.GetComponent<ParticleSystemRenderer>();
+            if (r != null)
+            {
+                var mpb = new MaterialPropertyBlock();
+                r.GetPropertyBlock(mpb);
+                mpb.SetFloat(WaveNoiseAngleId, angleDeg);
+                mpb.SetVector(WaveNoiseSpeedId, new Vector4(-1f, 0f, 0f, 0f) * streakWaveDistortSpeed);
+                r.SetPropertyBlock(mpb);
+            }
+            Vector3 offset = ps.transform.position - carrier.transform.position;
+            ps.transform.SetParent(null, true);
+            live.Add(ps.gameObject);
+            StartCoroutine(WaveFollowThenFade(ps, carrier.transform, offset));
+        }
+        live.Add(carrier);
+        return carrier;
+    }
+
+    IEnumerator WaveFollowThenFade(ParticleSystem ps, Transform carrier, Vector3 offset)   // [2026-11-30]
+    {
+        while (ps != null && carrier != null)
+        {
+            ps.transform.position = carrier.position + offset;
+            yield return null;
+        }
+        if (ps == null) yield break;
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        yield return PausableWait(ps.main.startLifetime.constantMax + 0.1f);
+        if (ps != null) { live.Remove(ps.gameObject); Destroy(ps.gameObject); }
+    }
+
+    // [2026-11-30] 화면을 보는(View) 파티클은 부모 회전 · 거울을 무시하므로 각도 · 거울을 파티클에 직접 줌 (검사 AlignViewParticles 와 같은 계산)
+    static void AlignWaveViewParticles(GameObject fx, float angleDeg, bool mirrored)
+    {
+        float roll = Mathf.DeltaAngle(0f, mirrored ? angleDeg - 180f : angleDeg);
+        foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            var r = ps.GetComponent<ParticleSystemRenderer>();
+            if (r == null || r.alignment != ParticleSystemRenderSpace.View) continue;
+            if (r.renderMode != ParticleSystemRenderMode.Mesh && r.renderMode != ParticleSystemRenderMode.Billboard) continue;
+            var main = ps.main;
+            float fr = main.flipRotation;
+            if (fr > 0.001f && fr < 0.999f) continue;
+            float s = fr >= 0.999f ? -1f : 1f;
+            if (!main.startRotation3D)
+            {
+                if (mirrored) { Vector3 f = r.flip; f.x = 1f - f.x; r.flip = f; }
+                float d = s * roll * Mathf.Deg2Rad;
+                var sr = main.startRotation;
+                if (sr.mode == ParticleSystemCurveMode.Constant) main.startRotation = sr.constant - d;
+                else if (sr.mode == ParticleSystemCurveMode.TwoConstants) main.startRotation = new ParticleSystem.MinMaxCurve(sr.constantMin - d, sr.constantMax - d);
+                continue;
+            }
+            if (main.startRotationX.mode != ParticleSystemCurveMode.Constant ||
+                main.startRotationY.mode != ParticleSystemCurveMode.Constant ||
+                main.startRotationZ.mode != ParticleSystemCurveMode.Constant) continue;
+            Vector3 e = new Vector3(main.startRotationX.constant, main.startRotationY.constant, main.startRotationZ.constant) * (Mathf.Rad2Deg * s);
+            Quaternion q0 = Quaternion.Euler(-e);
+            Quaternion q = Quaternion.Euler(0f, 0f, roll) * q0;
+            Vector3 ne = q.eulerAngles;
+            ne = new Vector3(-Mathf.DeltaAngle(0f, ne.x), -Mathf.DeltaAngle(0f, ne.y), -Mathf.DeltaAngle(0f, ne.z)) * (Mathf.Deg2Rad * s);
+            main.startRotationX = ne.x;
+            main.startRotationY = ne.y;
+            main.startRotationZ = ne.z;
+            if (mirrored)
+            {
+                Vector3 a = Quaternion.Inverse(q0) * Vector3.right;
+                Vector3 f = r.flip;
+                float ax = Mathf.Abs(a.x), ay = Mathf.Abs(a.y), az = Mathf.Abs(a.z);
+                if (ax >= ay && ax >= az) f.x = 1f - f.x;
+                else if (ay >= az) f.y = 1f - f.y;
+                else f.z = 1f - f.z;
+                r.flip = f;
+            }
+        }
+    }
+
     // ───────────────────────── 패턴 3 — 도탄 화살 ─────────────────────────
     // [2026-11-19 변경] 포탈 릴레이 도탄 화살
     IEnumerator RicochetPattern()
@@ -754,8 +1185,8 @@ public class ArcherMidBoss : MidBossController
         ShowVisual(idleVisual);
         float farX = side > 0 ? left + ricoWallPortalGap : right - ricoWallPortalGap;   // 반대쪽 벽 포탈 x
 
-        // ② 플레이어 높이를 따라가며 붉은 광선으로 겨눔
-        LineRenderer aim = MakeWarnLine();
+        // ② 플레이어 높이를 따라가며 겨눔 — [2026-12-01] 이때는 예고선을 안 띄움 (시위를 당길 때 나타남)
+        trackVel = 0f;   // [2026-12-01]
         float tt = 0f;
         while (tt < ricoTrackTime && player != null)
         {
@@ -763,12 +1194,11 @@ public class ArcherMidBoss : MidBossController
             {
                 tt += Time.deltaTime;
                 float wantY = Mathf.Clamp(PlayerCenter().y, floor + 0.6f, ceil - 0.6f);
-                bandY = Mathf.MoveTowards(bandY, wantY, lineTrackSpeed * Time.deltaTime);
+                bandY = TrackY(bandY, wantY);   // [2026-12-01] 미끄러지듯
                 Vector3 p = transform.position;
                 p.y = Mathf.Max(floor + 0.05f, bandY - bowOffsetH.y);
                 rigid.position = p; transform.position = p;
             }
-            SetWarnLine(aim, Bow(bowOffsetH), new Vector3(farX, Bow(bowOffsetH).y, 0f), 1f);
             yield return null;
         }
         yield return PausableWait(ricoLockTime);   // 높이 고정
@@ -812,29 +1242,20 @@ public class ArcherMidBoss : MidBossController
             yield return PausableWait(ricoPortalInterval);
         }
 
-        // ④ 예고선: 보스 → E (돌아올 때도 같은 줄이라 끝까지 남김), 그다음 쌍마다 직선 하나씩 순서대로 (전체 ricoWarnDrawTime 초)
-        var segs = new List<LineRenderer> { aim };
-        SetWarnLine(aim, bow, entry, 1f);
-        float per = ricoWarnDrawTime / pairN;
-        for (int i = 0; i < pairN; i++)
-        {
-            LineRenderer lr = MakeWarnLine();
-            segs.Add(lr);
-            float g = 0f;
-            while (g < per)
-            {
-                if (!IsWorldPaused) g += Time.deltaTime;
-                SetWarnLine(lr, starts[i], ends[i], per > 0f ? Mathf.Clamp01(g / per) : 1f);
-                yield return null;
-            }
-            SetWarnLine(lr, starts[i], ends[i], 1f);
-        }
-        yield return PausableWait(ricoWarnHold);
-
-        // ⑤ 횡 사격 → 보스에서 E 로
+        // ④⑤ [2026-12-01] 시위를 당기기 시작 → 당긴 그림에서 ricoDrawHold 초 더 멈춤 → 놓음.
+        //    당기는 동안 예고선이 순서대로 나타남: 보스 → E (돌아올 때도 같은 줄이라 끝까지 남김), 그다음 쌍마다 직선 하나씩
+        //    (선은 미리 길이 0 으로 만들어 두고 차례로 늘림 → segs 번호는 예전과 같음: 0 = 보스→E, i+1 = i 번째 쌍)
+        var segs = new List<LineRenderer>();
+        var segA = new List<Vector3> { bow }; var segB = new List<Vector3> { entry };
+        for (int i = 0; i < pairN; i++) { segA.Add(starts[i]); segB.Add(ends[i]); }
+        for (int i = 0; i < segA.Count; i++) { LineRenderer lr = MakeWarnLine(); SetWarnLine(lr, segA[i], segB[i], 0f); segs.Add(lr); }
+        float release = (shotH != null ? shotH.TimeUntilFrame(shotHReleaseFrame) : 0f) + Mathf.Max(0f, ricoDrawHold);
         //    [2026-11-20] 시위를 당기기 시작할 때 활시위 이펙트 전체를 재생 — 이펙트의 발사 시각이 시위를 놓는 순간과 겹치게 재생 속도를 맞춤
-        SpawnRicoShotFx(bow);
-        yield return PlayShotUntilRelease(shotH, shotHReleaseFrame);
+        SpawnRicoShotFx(bow, release);
+        Coroutine warnCo = StartCoroutine(DrawRicoWarnSeq(segs, segA, segB, release * ricoWarnDrawRatio));
+        yield return PlayShotHoldRelease(shotH, shotHReleaseFrame, ricoDrawHold);
+        if (warnCo != null) StopCoroutine(warnCo);
+        for (int i = 0; i < segs.Count; i++) SetWarnLine(segs[i], segA[i], segB[i], 1f);   // 놓는 순간엔 전부 다 그려진 상태
         GameObject arrow = Make(ricoBoltPrefab != null ? ricoBoltPrefab : ArrowFx, bow, Quaternion.identity);
         yield return MoveArrowTo(arrow, () => entry, ricoRelaySpeed, 0.15f, RicoArrowHitRadius());
         ShowVisual(idleVisual);
@@ -918,8 +1339,10 @@ public class ArcherMidBoss : MidBossController
     // [2026-11-20 추가] 이펙트 프리팹 생성 — 루트 원점이 그림과 떨어져 있어서(약 7.8) 화살이 나가는 지점(ricoShotFxAnchor, spot)이 pos 에 오게 옮김
     GameObject MakeRicoFx(Vector3 pos, int dir)
     {
-        GameObject g = Instantiate(ricoShotFxPrefab, pos, Quaternion.identity);
-        Vector3 sc = g.transform.localScale; sc.x = RicoFxScaleX(dir); g.transform.localScale = sc;
+        // [2026-11-30] Scale X 로 뒤집으면 크기 모드 Local 파티클이 반전을 무시해 입자가 반대(벽 뒤)로 날아감 → Y 180° 회전으로 방향을 바꿈
+        bool flip = RicoFxScaleX(dir) < 0f;
+        GameObject g = Instantiate(ricoShotFxPrefab, pos, flip ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity);
+        Vector3 sc = g.transform.localScale; sc.x = Mathf.Abs(sc.x); g.transform.localScale = sc;
         Transform anchor = !string.IsNullOrEmpty(ricoShotFxAnchor) ? FindDeep(g.transform, ricoShotFxAnchor) : null;
         if (anchor != null)
         {
@@ -930,13 +1353,30 @@ public class ArcherMidBoss : MidBossController
     }
 
     // [2026-11-20 추가] 활시위 이펙트 전체 재생 — 재생 속도 k = (이펙트 발사 시각) / (시위를 놓을 때까지 걸리는 시간)
-    void SpawnRicoShotFx(Vector3 bow)
+    // [2026-12-01] 예고선을 차례로 늘림 — 전체 total 초를 선 개수로 나눠 하나씩 (퍼즈 중엔 멈춤)
+    IEnumerator DrawRicoWarnSeq(List<LineRenderer> segs, List<Vector3> a, List<Vector3> b, float total)
+    {
+        float per = Mathf.Max(0.01f, total / Mathf.Max(1, segs.Count));
+        for (int i = 0; i < segs.Count; i++)
+        {
+            float g = 0f;
+            while (g < per)
+            {
+                if (!IsWorldPaused) g += Time.deltaTime;
+                SetWarnLine(segs[i], a[i], b[i], Mathf.Clamp01(g / per));
+                yield return null;
+            }
+            SetWarnLine(segs[i], a[i], b[i], 1f);
+        }
+    }
+
+    void SpawnRicoShotFx(Vector3 bow, float releaseTime = -1f)   // [2026-12-01] releaseTime: 시위를 놓기까지 시간 (멈춤 포함), 음수면 그림 시간만
     {
         if (ricoShotFxPrefab == null) return;
         int dir = lockedDir >= 0 ? 1 : -1;
         Vector3 pos = bow + new Vector3(ricoShotFxOffset.x * dir, ricoShotFxOffset.y, 0f);
         GameObject g = MakeRicoFx(pos, dir);
-        float release = shotH != null ? shotH.TimeUntilFrame(shotHReleaseFrame) : 0f;
+        float release = releaseTime >= 0f ? releaseTime : (shotH != null ? shotH.TimeUntilFrame(shotHReleaseFrame) : 0f);
         float k = release > 0.05f ? ricoShotFxFireTime / release : 1f;
         live.Add(g);
         StartCoroutine(DriveFxSpeed(g, k, ricoShotFxLength / Mathf.Max(0.05f, k)));
@@ -948,12 +1388,17 @@ public class ArcherMidBoss : MidBossController
         ParticleSystem[] ps = g.GetComponentsInChildren<ParticleSystem>(true);
         Animator[] an = g.GetComponentsInChildren<Animator>(true);
         UnityEngine.Playables.PlayableDirector[] pd = g.GetComponentsInChildren<UnityEngine.Playables.PlayableDirector>(true);
+        // [2026-12-01] 고리(ringlight · ringlight2)는 옛 방식 애니메이션(Animation)이라 예전엔 속도를 안 맞춰 원래 속도로 돌았음
+        //   → 시위를 놓는 순간보다 늦게(화살이 튕기는 중에) 나왔음. 같이 k 배속으로 맞춤
+        Animation[] legacy = g.GetComponentsInChildren<Animation>(true);
         float t = 0f;
         while (g != null && t < life)
         {
             float s = IsWorldPaused ? 0f : k;
             SetParticleSpeed(ps, s);
             foreach (var a in an) if (a != null) a.speed = s;
+            foreach (var la in legacy)
+                if (la != null) foreach (AnimationState st in la) st.speed = s;   // [2026-12-01]
             foreach (var d in pd)
                 if (d != null && d.playableGraph.IsValid() && d.playableGraph.GetRootPlayableCount() > 0)
                     d.playableGraph.GetRootPlayable(0).SetSpeed(s);
@@ -1062,6 +1507,20 @@ public class ArcherMidBoss : MidBossController
     {
         Animator anim = g.GetComponent<Animator>();
         ParticleSystem[] ps = g.GetComponentsInChildren<ParticleSystem>();
+        // [2026-11-28] 파편 수명을 늘려 공중에 더 머물게 (배속으로 도니까 실제 초 × 배속 만큼 더함)
+        if (ricoDebrisExtraAir > 0f)
+        {
+            float add = ricoDebrisExtraAir * Mathf.Max(0.01f, ricoPortalAnimSpeed);
+            foreach (ParticleSystem p in ps)
+            {
+                if (p == null || !p.gameObject.name.StartsWith("debris")) continue;
+                ParticleSystem.MainModule m = p.main;
+                ParticleSystem.MinMaxCurve lt = m.startLifetime;
+                if (lt.mode == ParticleSystemCurveMode.Constant) m.startLifetime = lt.constant + add;
+                else if (lt.mode == ParticleSystemCurveMode.TwoConstants) m.startLifetime = new ParticleSystem.MinMaxCurve(lt.constantMin + add, lt.constantMax + add);
+                else m.startLifetimeMultiplier = m.startLifetimeMultiplier + add;
+            }
+        }
         float animT = 0f;
         while (g != null && !closingPortals.Contains(g))
         {
@@ -1097,7 +1556,20 @@ public class ArcherMidBoss : MidBossController
         lr.useWorldSpace = true;
         lr.startWidth = lr.endWidth = ricoWarnWidth;
         lr.numCapVertices = 2;
-        if (ricoWarnTextMaterial != null)
+        if (ricoWarnAsRedLine && ricoWarnRayMaterial != null)
+        {
+            // [2026-11-30] 검사 경고처럼 붉은 바늘 선 하나 (선 그림을 길이에 맞춰 한 장 늘임, 색 = 재질 HDR 색 · 투명도 = 정점 알파)
+            lr.sharedMaterial = ricoWarnRayMaterial;
+            lr.textureMode = LineTextureMode.Stretch;
+            lr.numCapVertices = 0;
+            lr.alignment = LineAlignment.View;
+            lr.startWidth = lr.endWidth = Mathf.Max(0.01f, ricoWarnRayWidth * Mathf.Max(0.01f, ricoWarnRayQuadScale));
+            var mpb = new MaterialPropertyBlock();
+            mpb.SetColor("_TintColor", new Color(ricoWarnRayColor.r, ricoWarnRayColor.g, ricoWarnRayColor.b, 1f));
+            lr.SetPropertyBlock(mpb);
+            lr.startColor = lr.endColor = new Color(1f, 1f, 1f, Mathf.Clamp01(ricoWarnRayColor.a));
+        }
+        else if (ricoWarnTextMaterial != null)
         {
             // [2026-11-20] WARNING 글자 띠: 선 길이를 따라 텍스처를 반복 (Tile) — 반복 간격은 SetWarnLine 에서 _Tiling 으로 맞춤
             lr.sharedMaterial = ricoWarnTextMaterial;
@@ -1239,10 +1711,11 @@ public class ArcherMidBoss : MidBossController
     }
 
     // 날아가는 그림만 (피해 없음) — 화살이 포탈로 들어가는 연출 / 포탈에서 내리꽂는 연출
-    IEnumerator FlyVisual(GameObject prefab, Vector3 from, Vector3 to, float speed, bool shrinkAtEnd)
+    IEnumerator FlyVisual(GameObject prefab, Vector3 from, Vector3 to, float speed, bool shrinkAtEnd, int topSortingOrder = int.MinValue)
     {
         GameObject g = Make(prefab, from, Quaternion.identity);
         if (g == null) yield break;
+        if (topSortingOrder != int.MinValue) SetTopSortingOrder(g, topSortingOrder);   // [2026-11-28]
         Vector2 dir = (to - from).normalized;
         SetArrowAngle(g, dir);
         while (g != null && Vector3.Distance(g.transform.position, to) > 0.05f)
@@ -1251,6 +1724,17 @@ public class ArcherMidBoss : MidBossController
             yield return null;
         }
         if (g != null) { live.Remove(g); Destroy(g); }
+    }
+
+    // [2026-11-28] 이 복제본의 렌더러들을 서로 앞뒤 관계는 그대로 두고, 가장 앞 렌더러가 top 이 되도록 통째로 옮김 (프리팹은 그대로)
+    static void SetTopSortingOrder(GameObject g, int top)
+    {
+        Renderer[] rs = g.GetComponentsInChildren<Renderer>(true);
+        if (rs.Length == 0) return;
+        int max = int.MinValue;
+        foreach (Renderer r in rs) max = Mathf.Max(max, r.sortingOrder);
+        int shift = top - max;
+        foreach (Renderer r in rs) r.sortingOrder += shift;
     }
 
     GameObject Make(GameObject prefab, Vector3 pos, Quaternion rot, float lifetime = 0f)

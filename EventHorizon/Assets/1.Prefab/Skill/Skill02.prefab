@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 8658551481514815345}
   - component: {fileID: 8188002752325537472}
   - component: {fileID: 2487951483703950711}
+  - component: {fileID: 5120260120112233445}
   m_Layer: 0
   m_Name: Skill02
   m_TagString: Untagged
@@ -52,7 +53,7 @@ MonoBehaviour:
   tier: 2
   description: "\uD130\uB81B\uC744 \uC124\uCE58\uD558\uC5EC \uC790\uB3D9 \uC810\uC0AC
     \uACA9\uBC1C \uC2DC\uD0B5\uB2C8\uB2E4."
-  attackStyle: "\ud130\ub81b \uc124\uce58. \ubc14\ub77c\ubcf4\ub294 \ubc29\ud5a5\uc73c\ub85c 6\ubc1c \uc810\uc0ac."
+  attackStyle: "\ud130\ub81b \uc124\uce58. \uac00\uc7a5 \uac00\uae4c\uc6b4 \uc801 \ucabd\uc73c\ub85c \ub3cc\uc544\uc11c\uba70 6\ubc1c \uc810\uc0ac."
   powerText: "{+15*6}"
   cooldown: 20
   spawnOffset: {x: 1.5, y: 1.01}
@@ -71,7 +72,7 @@ MonoBehaviour:
     lineSpacing: 0
     extraRandomRadius: 0
     flipByFacing: 1
-    parentToSkill: 1
+    parentToSkill: 0
     lifetime: 2.5
     spawnSfx: {fileID: 8300000, guid: f60ffc024a9f42cc986e1fe933d82653, type: 3}
     spawnSfxVolume: 0.35
@@ -154,3 +155,19 @@ SpriteRenderer:
   m_WasSpriteAssigned: 0
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &5120260120112233445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 78804818642731327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c18cdc67f79c48e3b1b7748fd56ef5dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rangeX: 12
+  rangeY: 4
+  deadZone: 0.3
+  interval: 0.1

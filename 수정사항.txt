@@ -628,3 +628,83 @@
    · NPC_용병: 백이연과 같은 구조로 ShopNpc_Item 아래에 넣음 (실제 크기 0.682 = 백이연과 같은 키, 발은 텐트 바닥 y 0.86, x 28.3)
    · ShopNpc_Item 의 Prompt Offset y -0.45 → -0.15 (용병이 들어가며 안내 기준이 용병 머리로 바뀌어서, 안내는 그대로 텐트 바로 위)
    백업: 백업\20261130_shopnpc\*_before_merc.prefab
+ - [게임오버 · 클리어 창 글꼴] GameOverCanvas 본문 글꼴을 다른 창(상점 · 강화 · 설정)과 같은 규칙으로 통일 — 제목 · 소제목(기록 · 최종 능력치 · 얻은 모듈 · 부제)은 HiKR-ExtraBold, 수치 · 본문은 KoPubWorld Dotum Medium. 예전엔 본문 13곳만 GFC RedSpirit(장식 글꼴)이라 다른 창과 따로 놀았음. 글자 크기 · 위치는 그대로
+   백업: 백업\20261130_font_dialog\GameOverCanvas.prefab
+ - [빌드에서 방 자동 대화가 안 뜨는 오류 · 1차] StageWakeUp.cs — 2S 로비 '깨어남' 연출 도중 다시하기 · 새 게임 · 방치 초기화로 씬이 다시 불리면 '연출 재생 중' 값이 영구히 켜진 채 남아, 그 뒤 판의 로비 프롤로그 · 상점 첫 만남 · 2S 엔딩 대화가 전부 기다리기만 하고 안 뜨던 문제(조작은 됨). 에디터는 플레이마다 값이 초기화돼 재현 안 됐음. 연출을 돌리는 화면 덮개가 사라졌으면 재생 중이 아닌 것으로 보게 고침
+   백업: 백업\20261130_dialogue_fix\StageWakeUp.cs
+ - [대화창이 화면 덮개 밑에 깔리는 문제] 프롤로그_대화(1S·2S 로비) · 상점_첫만남_대화 캔버스 그리는 순서 20 → 560 (엔딩_대화와 같음). 컷신 화면 덮개(암전, 550)가 덜 걷힌 상태에서 대화가 열리면 대화창이 덮개 밑에 깔려 어둡거나 아예 안 보였음 — 2S 로비 대화창이 어둡게 보이던 증상과 같은 원인 후보
+   백업: 백업\20261130_dialogue_fix\프롤로그_대화.prefab, 상점_첫만남_대화.prefab
+ - [핵심 · 2스테이지 진입 직후 대사 없음 + 조작 불가] RoomManager.cs — 방을 옮길 때 '런타임에 생긴 루트 오브젝트'를 전부 지우는데, 컷신 화면 덮개(CutsceneOverlay)도 여기에 포함돼 지워지고 있었음. 보스 패배 연출 → 2S 로비로 넘어가는 순간 덮개가 지워지면서, 그 위에서 돌던 '깨어남' 연출이 조작 잠금 · 전투 UI 숨김만 건 채 끊김 → 깜빡임 연출 없이 바로 밝아지고, 2S 로비 대사는 연출이 끝나길 영원히 기다림. 웹 빌드에서 재현 확인. 덮개는 방이 바뀌어도 지우지 않게 고침 (중간 보스 방 들어갈 때 꺼 두는 목록에서도 제외)
+   백업: 백업\20261130_dialogue_fix\RoomManager.cs
+
+[2026-12-01] 2스테이지 새 타일맵 적용 (아트팀 2S_TillMap.png)
+ - 텍스처 추가: 4. Art/Environment/Stage2/2S_TillMap.png (300px 칸 6x4 = 24장으로 자름, 칸당 299px 단위 — 기존 2S_tile 과 같은 설정)
+ - 타일 에셋 24개 추가: 4. Art/Environment/Stage2/2S_TillMap/ (역할표 이름: 평지·벽·모서리·채움·계단모서리·가로/세로이음·발판·장식)
+   지형·발판 타일 충돌은 '칸' 방식 — 물결 모양 투명 테두리가 판정을 깎지 않게(판정은 예전과 같은 네모 칸). 장식 타일은 충돌 없음
+ - 2S 방 7개(Room2S_01·02·03·04·06, LobbyRoom_2S, ShopRoom_2S)의 Tilemap_Grund · Tilemap_Platform 그림을 새 타일로 교체 — 칸 위치·충돌 칸 수는 그대로
+   배치 규칙: 평지 5종 무작위 · 바깥 모서리 · 벽 2종 · 계단 안쪽 모서리 + 가로/세로 이음 · 발판 양끝/가운데
+ - 전투 방 5개에 Tilemap_Deco(충돌 없음, 그리는 순서 1001) 추가 — 바닥 위 철판더미·자갈·H빔·잔해더미, 벽 옆은 벽 쪽으로 기대게 (방마다 41~50칸)
+   로비·상점은 NPC 주변이 어지러워질 수 있어 장식은 넣지 않음
+ - 천장 · 아래쪽 모서리 · 1칸 기둥 전용 타일은 아직 없어 채움/벽 타일로 대신함 (아트 추가 필요)
+   백업: 백업\20261201_2S_tilemap\ (프리팹 7개 원본)
+ - [원복] 위 2S 방 7개 타일맵 교체 · Tilemap_Deco 추가를 되돌림 (백업 원본으로 복구 — 지형 그림·충돌 모두 예전 그대로)
+   새 텍스처(2S_TillMap.png)와 타일 에셋 24개는 남겨 둠 (팔레트에서 사용)
+ - 타일 팔레트 추가: 4. Art/Environment/Stage2/2S_TillMap 팔레트.prefab — 아트팀 시트와 같은 배치(6x4)로 24칸, 칸 크기는 기존 2s tile 팔레트와 같음
+ - [발판 끝 콜라이더가 톱니처럼 꺾이던 문제] 2S 발판 양끝 타일(till/2S_tile_1 · 2S_tile_3)의 충돌 방식을 '그림 모양' → '칸'으로 변경. 그림 아래쪽 잔해(투명 영역 포함) 윤곽을 따라 충돌이 자동 생성돼 발판 끝 아래가 비스듬한 조각으로 이어져 보였음. 윗면 높이는 그대로, 양끝 한 칸이 꽉 찬 칸 판정이 됨 (2S 방 7개 발판에만 쓰이는 타일)
+   백업: 백업\20261201_platform_collider\
+ - [발판·지형 콜라이더가 칸마다 끊겨 보이던 문제] 2S 타일 전체(till 폴더 · 2Stage Tile 폴더)의 충돌 방식을 '그림 모양' → '칸'으로 통일. 두 시트의 그림 크기가 달라(1칸=300px / 299px) 칸마다 충돌 크기가 0.003칸씩 어긋나, 하나로 합쳐져야 할 콜라이더가 칸 경계에서 이어지지 않았음 (달리다 걸리는 원인). 이제 모든 칸이 정확히 1칸 크기라 한 덩어리로 합쳐짐. 2S 방 7개에만 쓰이는 타일
+   백업: 백업\20261201_platform_collider\all_tiles\
+
+[2026-12-01] 과열 스킬 '불씨 핵' 가져오기 + 스킬 상점 판매 (원본: 다운로드\Team_Hope-main 압축본)
+ - 파일 17개 추가 (압축본과 같은 경로 · 같은 guid): 스크립트 2.script/skill/EmberCoreSkill.cs · EmberRimDrips.cs,
+   프리팹 1.Prefab/Skill/Skill_EmberCore · 1.Prefab/Effect/VFX/FX_EmberCore, 재질 4. Art/Materials/VFX/Skill/M_Ember* 6개,
+   텍스처 4. Art/Textures/VFX/Skill/T_Ember* 4개 · T_FireTile · T_FireTile_Noise, 셰이더 6. Shader/AdditiveFlow.shader
+ - Skill_EmberCore: 지속시간 100초 → 8초 (스크립트 기본값. 100초는 쿨타임 14초보다 길어 사실상 상시 유지였음)
+ - Skill_EmberCore: 비어 있던 설명(description) 작성 — 상점 카드에 빈칸으로 나오던 칸. 문구는 자유롭게 바꿔도 됨
+ - Hitbox.cs: DealDirectHit 에 마지막 인자 shake(기본 true) 추가, false 면 화면 흔들림 없음 (불씨 핵이 1초마다 약한 피해를 줄 때 씀). 기존 호출은 그대로
+ - SkillShopCanvas.prefab: 스킬 상점 목록(skillPool)에 불씨 핵 추가 (등급 1 = 가격 100)
+   백업: 백업\20261201_ember_core\ (Hitbox.cs · SkillShopCanvas.prefab 원본, 추가한_파일_목록.txt)
+
+[2026-12-01] 중간보스 이펙트 가져오기 (원본: 다운로드\Team_Hope-main 압축본 = 팀원이 11-29 이전 버전에서 작업한 사본) — 이펙트 파일만, 보스 스크립트 · 보스 프리팹은 그대로
+ - 파일 90개 추가 (압축본과 같은 경로 · 같은 guid, 기존 파일과 겹침 없음): 프리팹 15 · 재질 50 · 텍스처 14 · 메쉬 8 · 애니 2 · 셰이더 WarningZoneFade
+   궁수: FX_ArcherWaveShot · FX_ArcherRainShot · FX_ArcherRainBeam · archer_pattern2smoke · 1.Prefab/Effect/Enemy/FX_ArcherLineWarnZone · FX_ArcherRainWarnZone · FX_BossSnipeBlast
+   검사: FX_SwordsmanLineSlashEmber · FX_SwordsmanLineSlash · FX_SwordsmanBladeFlare · FX_SwordsmanBladeFlareCharge · FX_SwordsmanWaveSmoke · UI_SwordsmanChargeTint · Sword Aura
+   마법사: FX_MageTimeAnchor (마법사 중간보스 본체는 이 프로젝트에 없음)
+ - 팀원 버전으로 교체 3개 (내 쪽은 처음 커밋 그대로라 잃는 수정 없음):
+   FX_BossSnipeMark — 미래형 스코프 조준선. 궁수 스코프 사격 + 증강 연출(AugmentFx · AugmentOfferDirector)에서도 같이 쓰므로 그쪽 모양도 바뀜
+   FX_BossScreenSlash — 화면 베기 색 노랑 → 붉은색
+   6. Shader/SG_ScreenDistort — 왜곡 무늬 회전(_NoiseAngle) 추가, 기본 0이라 기존 재질은 그대로
+ - 내 것 유지: M_FresnelDistort_FadePlane · M_FresnelDistort_crecent (팀원 수정이 내 궁수 화살 · 도탄 화살 색을 바꿈, 변경 내역에도 없는 수정), M_ScreenSlash (플레이 중 바뀌는 각도 값만 다름), Stats.cs · ScreenSlashEffect.cs
+ - 주의: 새 이펙트는 아직 아무 데도 연결 안 됨 — 연결하는 코드가 팀원 보스 스크립트(ArcherMidBoss · SwordsmanMidBoss)에 있음. 스크립트 병합은 따로 결정 필요
+   백업: 백업\20261201_midboss_fx\ (교체전_원본, 추가한_파일_목록.txt)
+
+[2026-12-01] 중간보스(궁수 · 검사) 팀원 작업 병합 — 중간보스가 새 이펙트를 쓰게 함 (원본: 다운로드\Team_Hope-main 압축본)
+ - ArcherMidBoss.cs · SwordsmanMidBoss.cs: 팀원 버전으로 교체 (내 쪽은 팀원이 가져간 뒤로 바뀐 게 없었음 — 각각 8c1004e · 7317d19 그대로)
+ - BossController.cs: 3자 병합 (기준 8c1004e) — 팀원 '돌기 제한'(turnCooldown · turnLocked · FlipTo(dir, force)) + 내 '각본 패배' 둘 다 유지, 충돌 없음
+ - MidBoss_Archer · MidBoss_Swordsman 프리팹: 3자 병합 (기준 ed7d2b5) — 팀원 이펙트 연결 · 그림 모션 설정 + 내 체력 2100 유지, 충돌 없음
+ - 보스 프리팹이 새로 쓰는 파일 36개 추가: 검사 스프라이트 시트 mid_knight_* · 홀로그램 재질 · 검흔 메쉬 SM_MidBossSlash/Iai · 애니메이션 등
+ - 넣지 않은 팀원 수정: PlayerController 대시 회전(중간보스와 무관), M_FresnelDistort 재질 2개(내 궁수 화살 색이 바뀜), MageMidBoss(마법사 보스 본체 없음)
+   백업: 백업\20261201_midboss_merge\ (병합 전 스크립트 3 · 프리팹 2, 추가한_파일_목록.txt)
+
+[2026-12-01] 검사 중간보스 크기 0.8배
+ - MidBoss_Swordsman 프리팹 루트 크기 1 → 0.8 (그림 · 몸 판정 콜라이더가 같이 줄어듦 — 맞히기 조금 어려워짐)
+ - 몸 기준 이펙트 위치 · 크기도 0.8배: waveSpawnOffset (1, 1.7) → (0.8, 1.36), waveSmokeOffset (-1.5, 1.5) → (-1.2, 1.2), iaiSlashFxHeight 1.1 → 0.88, iaiSlashFxScale 1.76 → 1.408, bladeFlareScale 1 → 0.8
+ - SwordsmanMidBoss.cs SpawnRampageSlashFx: 난무 · 발도 검흔 메쉬 크기에 보스 크기(|루트 크기 x|)를 곱함 — 그림 속 칼과 계속 겹치게
+ - 공격 범위(검기 크기 · 일직선 참격 길이 등)는 그대로
+   백업: 백업\20261201_swordsman_scale\
+
+[2026-12-01] 점사형 자동 터렛이 적을 바라보게 · 검사 처치 그림 · 검사 기믹 글자 제거
+ - 새 스크립트 2.script/skill/SkillFaceEnemy.cs: 0.1초마다 가로 12 · 세로 4 안의 가장 가까운 적을 찾아, 적이 터렛 반대쪽으로 0.3 넘게 가면 돌아섬
+ - Skill.cs: Launched · Facing · FaceTo(dir) 추가 (시전 뒤 방향 바꾸기, 다음 소환부터 그 방향). 기존 동작은 그대로
+ - Skill02 프리팹: SkillFaceEnemy 붙임, 총알을 터렛 자식으로 붙이지 않게(parentToSkill 0 — 터렛이 돌 때 날아가던 총알이 같이 뒤집히지 않게),
+   스킬 설명 '바라보는 방향으로 6발 점사' → '가장 가까운 적 쪽으로 돌아서며 6발 점사'
+ - SwordsmanMidBoss.cs OnTrueDeath: 죽으면 기본 몸 그림 대신 난무 파훼 때와 같은 그로기 포즈(groggyFrames, GroggyMotion)를 사라질 때까지 재생
+ - MidBoss_Swordsman 프리팹: 머리 위 글자(Label — '발도술 자세' · '난무 차징 — 끊어라!' · '자세 붕괴 — 취약' · '반격!' 등) 오브젝트 끔. 코드는 그대로
+   백업: 백업\20261201_turret_swordsman\
+
+[2026-12-01] 2스테이지 로비 대사 뒤 일시정지 창 버튼이 안 눌리던 문제
+ - 원인: 화면 전환 검은 막(TransitionCanvas/FadeImage, 정렬 2000)이 약 90% 어두운 채 남아 클릭을 막음 (에디터 플레이 중 FadeImage 를 꺼 보고 확인)
+   포탈의 '지도 열기' 전환(Portal.OpenMapWithFade)이 포탈 자신에서 돌았는데, 스테이지 구성으로 다음 칸이 고정 방(2S 로비 등)이면
+   지도 열기 중 바로 방을 불러와 포탈이 지워짐 → 밝아지는 첫 프레임 뒤 전환이 멈춤
+ - Portal.cs OpenMapWithFade: 전환을 TransitionCanvas 에서 돌리게 변경 (방 불러오기 LoadRoomWithFade 와 같은 방식)
+   백업: 백업\20261201_transition_fade\

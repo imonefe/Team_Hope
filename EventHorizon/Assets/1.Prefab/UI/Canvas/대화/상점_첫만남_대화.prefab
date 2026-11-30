@@ -769,6 +769,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 7618758652034580969, guid: e6b93bc8075e21541a44eda51b345741, type: 3}
+      propertyPath: m_SortingOrder
+      value: 560
+      objectReference: {fileID: 0}
     - target: {fileID: 334101678474393280, guid: e6b93bc8075e21541a44eda51b345741, type: 3}
       propertyPath: m_SizeDelta.x
       value: 3575.2

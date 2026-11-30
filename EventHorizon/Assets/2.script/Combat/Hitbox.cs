@@ -219,7 +219,8 @@ public class Hitbox : MonoBehaviour
     /// </summary>
     public static bool DealDirectHit(Health target, int rawDamage, Stats attacker, int direction,
                                      float knockbackX, float knockbackY, Vector3 hitPos,
-                                     AudioClip hitSfx, AudioClip criticalSfx, string logTag, bool byPlayer)
+                                     AudioClip hitSfx, AudioClip criticalSfx, string logTag, bool byPlayer,
+                                     bool shake = true)   // [2026-12-01] false 면 화면 흔들림 없음 (불씨 핵처럼 1초마다 들어가는 약한 피해용)
     {
         if (target == null || !target.CanBeHit()) return false;
 
@@ -243,7 +244,7 @@ public class Hitbox : MonoBehaviour
 
         // 화면 흔들림 (근접 판정 기본값과 같은 기준)
         float magnitude = Mathf.Clamp(finalDamage * 0.01f, 0.05f, isCrit ? 0.5f : 0.3f);
-        CameraFollow.Shake(magnitude, isCrit ? 0.25f : 0.15f);
+        if (shake) CameraFollow.Shake(magnitude, isCrit ? 0.25f : 0.15f);   // [2026-12-01] shake 끄기 가능
 
         AudioClip clip = isCrit && criticalSfx != null ? criticalSfx : hitSfx;
         if (clip != null) AudioManager.PlaySFX(clip, hitPos);

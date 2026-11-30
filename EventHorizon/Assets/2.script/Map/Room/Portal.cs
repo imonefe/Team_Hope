@@ -146,7 +146,9 @@ public class Portal : ProximityInteractable
 
         transitioning = true;
         if (TransitionCanvas.Instance != null)
-            yield return StartCoroutine(TransitionCanvas.Instance.Transition(() =>
+            // [2026-12-01] 전환은 TransitionCanvas 에서 돌린다 — 지도 열기 중 바로 다음 방을 불러오면(스테이지 구성의 고정 방) 이 포탈이 지워져
+            //  포탈에서 돌던 전환이 밝아지는 도중에 멈추고, 검은 막이 90% 어두운 채 클릭을 막았음 (2S 로비 일시정지 창이 안 눌리던 원인)
+            yield return TransitionCanvas.Instance.StartCoroutine(TransitionCanvas.Instance.Transition(() =>
             {
                 MapManager.Instance.OpenMap();
             }));

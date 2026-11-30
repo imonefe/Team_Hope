@@ -11,15 +11,22 @@ using UnityEngine;
 /// </summary>
 public static class StageWakeUp
 {
-    public static bool Playing { get; private set; }
+    // [2026-11-30] 연출 도중 씬이 다시 불리면(다시하기 · 새 게임 · 방치 초기화) 연출을 돌리던 화면 덮개가 지워져
+    //  끝 줄(playing = false)에 닿지 못하고 '재생 중'으로 영구히 남았다 → 그 뒤 판의 모든 방 자동 대화(로비 · 상점 첫 만남 · 2S 엔딩)가
+    //  끝없이 기다리기만 해서 대사가 안 뜸 (빌드 전용 — 에디터는 플레이마다 값이 초기화돼 안 보였음).
+    //  → 연출을 돌리는 덮개가 사라졌으면 재생 중이 아닌 것으로 본다
+    static bool playing;
+    static CutsceneOverlay runner;
+    public static bool Playing => playing && runner != null;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() => Playing = false;
+    static void ResetStatics() { playing = false; runner = null; }
 
     public static void Play(string speaker, string[] lines, Font font, Font speakerFont)
     {
         var ov = CutsceneOverlay.Get();
-        Playing = true;
+        runner = ov;
+        playing = true;
         ov.StartCoroutine(Run(ov, speaker, lines, font, speakerFont));
     }
 
@@ -63,7 +70,7 @@ public static class StageWakeUp
 
         CombatUIGate.Unblock();
         if (pc != null) pc.ResumeControl(ov);
-        Playing = false;
+        playing = false;
     }
 
     // 한 줄 보여 주는 시간: 글이 길수록 길게 (튜토리얼 안내와 같은 기준) · 다 읽었으면 상호작용 키(F)로 넘김

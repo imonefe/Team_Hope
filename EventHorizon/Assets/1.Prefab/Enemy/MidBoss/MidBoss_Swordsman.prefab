@@ -31,11 +31,12 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.8, y: 0.8, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1900000000000001012}
   - {fileID: 1900000000000001022}
+  - {fileID: 1900000000000001032}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &1900000000000001003
@@ -108,7 +109,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 1.4, y: 3.0}
+  m_Size: {x: 1.4, y: 3}
   m_EdgeRadius: 0
 --- !u!114 &1900000000000001005
 MonoBehaviour:
@@ -134,6 +135,8 @@ MonoBehaviour:
   maxCritChance: 0.6
   advantage: 1
   healEffectPrefab: {fileID: 0}
+  healSfx: {fileID: 0}
+  healSfxVolume: 0.6
 --- !u!114 &1900000000000001006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -152,6 +155,11 @@ MonoBehaviour:
   enemyDeathEffectPrefab: {fileID: 0}
   minCurrencyDrop: 8
   maxCurrencyDrop: 16
+  shardDropChance: 0.08
+  elite: 0
+  eliteShardDropChance: 0.3
+  minShardDrop: 1
+  maxShardDrop: 1
   invincibleTime: 0
 --- !u!114 &1900000000000001007
 MonoBehaviour:
@@ -165,19 +173,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef0148e2c1dd4c4ab7e5fe3d62c077e8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  displayName: 참격의 검사
+  displayName: "\uCC38\uACA9\uC758 \uAC80\uC0AC"
   cooldownTime: 3
   moveSpeed: 4
+  p2CooldownTime: 1.5
+  p2MoveSpeed: 6
+  p2DamageMultiplier: 1.5
+  animator: {fileID: 0}
+  spriteRenderer: {fileID: 0}
+  hitboxPoint: {fileID: 0}
+  hitboxProfiles: []
+  deathEffectPrefab: {fileID: 0}
+  deathCanvas: {fileID: 0}
   deathDelay: 1.5
   countAsBossKill: 0
   minCurrencyDrop: 60
   maxCurrencyDrop: 80
+  bossShardDrop: 6
+  midBossShardDrop: 3
   activateRange: 10
   idleTime: 1.8
   idleRandomExtra: 0.6
   faceDuringIdle: 1
   useHitReaction: 0
   animMode: 0
+  skeletonAnimation: {fileID: 0}
+  spineIdle: idle
+  spineMove: move
+  spineHit: hit
+  patterns: []
   isFloating: 0
   hoverHeight: 2
   hoverReference: 0
@@ -199,6 +223,293 @@ MonoBehaviour:
   wallMask:
     serializedVersion: 2
     m_Bits: 2147483648
+  iaiStanceTime: 0.6
+  iaiDraws: 3
+  iaiDrawWarn: 0.45
+  iaiFinalWarn: 0.6
+  iaiDrawGap: 0.15
+  iaiLineLength: 14
+  iaiLineThickness: 1
+  iaiFinalThickness: 1.5
+  iaiDamage: 0.8
+  iaiFinalDamage: 1.6
+  iaiFrames:
+  - {fileID: -55761523, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: -348666059, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: -426749240, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: 123615602, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: -1553691763, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: -1467122739, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: 1210841709, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: 884519781, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: 592552552, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: 1045931054, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: -38127044, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: 14083602, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: 1714833265, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: -1411034660, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: -946746540, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: 1307638172, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: -493820307, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  - {fileID: 92603078, guid: 9bf5d17bb9ce40578d43cd977f37ca8c, type: 3}
+  iaiFrameTimes:
+  - 1
+  - 0.06
+  - 0.08
+  - 1
+  - 0.07
+  - 0.4
+  - 0.1
+  - 0.2
+  - 0.06
+  - 0.5
+  - 0.02
+  - 0.02
+  - 0.02
+  - 0.02
+  - 0.1
+  - 0.2
+  - 0.06
+  - 1
+  iaiWarnFrames: 010000000500000009000000
+  iaiWarnLead: 0.5
+  iaiHitFrames: 040000000800000010000000
+  iaiTurnDelay: 0.2
+  iaiSlashFx:
+  - prefab: {fileID: 7189544702032346829, guid: 4a74fd7191e1d754bb57466aab1f94a3, type: 3}
+    posOffset: {x: -1.42, y: 0.77, z: 0.43}
+    rotationZ: 0
+    flipX: 0
+    mirrorByScale: 1
+    lifetime: 1.1
+  - prefab: {fileID: 7189544702032346829, guid: 7aef3300f898462084d144bb152e7267, type: 3}
+    posOffset: {x: -2.35, y: 1.32, z: 0}
+    rotationZ: 0
+    flipX: 0
+    mirrorByScale: 1
+    lifetime: 1
+  - prefab: {fileID: 7189544702032346829, guid: 309408b6f8e442eb9ea6a63bcec9c006, type: 3}
+    posOffset: {x: -1.74, y: 1, z: 0}
+    rotationZ: 0
+    flipX: 0
+    mirrorByScale: 1
+    lifetime: 1
+  iaiSlashFxScale: 1.408
+  iaiSlashFxHeight: 0.88
+  iaiSlashBaseMats:
+  - {fileID: 2100000, guid: 9d92648e9dc848518e10af74452758cc, type: 2}
+  - {fileID: 2100000, guid: 8820e4e87717437d995f1082a14f59f9, type: 2}
+  - {fileID: 2100000, guid: d48f1168bcb14a7e86f61afce53226de, type: 2}
+  iaiSlashTopMats:
+  - {fileID: 2100000, guid: 72a09de8abed4486a1d3d412f30d9062, type: 2}
+  - {fileID: 2100000, guid: 3e543fa5d57a4683815dfc92dac541ae, type: 2}
+  - {fileID: 2100000, guid: c3e4389ce3a5462ea5621a40cd6e562d, type: 2}
+  iaiSlashControllers:
+  - {fileID: 9100000, guid: 7eca4390639e481ba3f9604546b1958f, type: 2}
+  - {fileID: 9100000, guid: 98a252f522b54ca3a4656817c03b8afe, type: 2}
+  - {fileID: 9100000, guid: c9d63d259e3d41b4a46baf74772d6a6b, type: 2}
+  iaiSlashMeshes:
+  - {fileID: 5204875518250494444, guid: 2c848147c9254d8882479e0c312e5314, type: 3}
+  - {fileID: 5204875518250494444, guid: 764b124dc85d4c7ab2d9974f42baf4d1, type: 3}
+  - {fileID: 5204875518250494444, guid: 11265505388544b2b9ccf643dc7d7994, type: 3}
+  waveWindup: 0.4
+  waveSpeed: 33.8
+  waveSize: {x: 0.6, y: 2.4}
+  waveHitRadius: 0.9
+  waveLife: 3
+  waveDamage: 1
+  waveSpawnOffset: {x: 0.8, y: 1.36}
+  waveSmokeFx: {fileID: 5901889268714835704, guid: 19ac175df653479c83b6498b6b92c272, type: 3}
+  waveSmokeOffset: {x: -1.2, y: 1.2}
+  waveSmokeScale: 2.1
+  waveDelayedLaunch: 1
+  waveHoldTime: 0.35
+  waveHoldSpeedMul: 0.077
+  waveAccelTime: 0.25
+  waveFxPrefab: {fileID: 8642964165767729939, guid: a5f2ac4b1c041e94f96e8132a4ca24e8, type: 3}
+  waveFxScale: 1
+  waveFxRotation: 0
+  waveFxFlipWhenLeft: 1
+  waveFxOffset: {x: 0, y: 0}
+  waveFxEmitFirstNow: 1
+  waveDistortSpeed: 0.2
+  waveStopAtWall: 0
+  motion: {fileID: 1900000000000001033}
+  waveFrames:
+  - {fileID: -1002357560, guid: e8453cdc68f047f183488c5e6e81f983, type: 3}
+  - {fileID: -1111223063, guid: e8453cdc68f047f183488c5e6e81f983, type: 3}
+  - {fileID: -954130848, guid: e8453cdc68f047f183488c5e6e81f983, type: 3}
+  - {fileID: -1000295792, guid: e8453cdc68f047f183488c5e6e81f983, type: 3}
+  - {fileID: 864847579, guid: e8453cdc68f047f183488c5e6e81f983, type: 3}
+  - {fileID: 556461002, guid: e8453cdc68f047f183488c5e6e81f983, type: 3}
+  - {fileID: -486248069, guid: e8453cdc68f047f183488c5e6e81f983, type: 3}
+  waveReleaseFrame: 4
+  waveAfterFrameTime: 0.13
+  idleFrames:
+  - {fileID: 883893306, guid: aebe5470f451407299723bef3c4b8bd6, type: 3}
+  - {fileID: -235454110, guid: aebe5470f451407299723bef3c4b8bd6, type: 3}
+  - {fileID: -462269089, guid: aebe5470f451407299723bef3c4b8bd6, type: 3}
+  idleOrder: 0000000001000000020000000100000000000000
+  idleFrameTime: 0.4
+  parryTime: 1.6
+  counterWarnTime: 0.5
+  counterThickness: 1.6
+  counterDamage: 2.2
+  turnCooldownTime: 0.8
+  iaiTurnFrames: 0100000006000000
+  parryFrames:
+  - {fileID: 2125840341, guid: f5bf53e3e80b12743bbd0d87ce2df875, type: 3}
+  - {fileID: -1447975590, guid: f5bf53e3e80b12743bbd0d87ce2df875, type: 3}
+  - {fileID: -611771657, guid: f5bf53e3e80b12743bbd0d87ce2df875, type: 3}
+  - {fileID: 1296350964, guid: f5bf53e3e80b12743bbd0d87ce2df875, type: 3}
+  parryFrameTimes:
+  - 0.05
+  - 0.3
+  - 0.3
+  - 0.3
+  parryFlip: 1
+  counterSprite: {fileID: -1574813462, guid: 816b7c46440579540ac5bb90ee009be2, type: 3}
+  counterSourceFacesRight: 1
+  rampageChargeTime: 3
+  rampageBreakRatio: 0.12
+  vulnerableTime: 3.5
+  vulnerableDamageMul: 1.5
+  groggyFrames:
+  - {fileID: 1667090534, guid: 72dce5db325401646a5ac914f4f1a7e8, type: 3}
+  - {fileID: 1359235996, guid: 72dce5db325401646a5ac914f4f1a7e8, type: 3}
+  - {fileID: -1374290968, guid: 72dce5db325401646a5ac914f4f1a7e8, type: 3}
+  - {fileID: 176465567, guid: 72dce5db325401646a5ac914f4f1a7e8, type: 3}
+  - {fileID: 1130461100, guid: 72dce5db325401646a5ac914f4f1a7e8, type: 3}
+  groggyFrameTimes:
+  - 0.08
+  - 0.1
+  - 0.12
+  - 0.2
+  groggyLoopFrom: -1
+  groggyLoopFrameTime: 0.4
+  groggyFlip: 1
+  rampageLines: 8
+  rampageHopTime: 0.075
+  rampageWarnTime: 1
+  rampageThickness: 1.2
+  rampageHitThickness: 0.8
+  rampageDamage: 2
+  rampageChargeFrames:
+  - {fileID: -1631939922, guid: f473e30e2a2840e99b8f7cc9dbaa1ea7, type: 3}
+  - {fileID: -1177364727, guid: f473e30e2a2840e99b8f7cc9dbaa1ea7, type: 3}
+  - {fileID: -1240821139, guid: f473e30e2a2840e99b8f7cc9dbaa1ea7, type: 3}
+  - {fileID: 452308193, guid: f473e30e2a2840e99b8f7cc9dbaa1ea7, type: 3}
+  - {fileID: -229397663, guid: f473e30e2a2840e99b8f7cc9dbaa1ea7, type: 3}
+  - {fileID: -1072574603, guid: f473e30e2a2840e99b8f7cc9dbaa1ea7, type: 3}
+  - {fileID: 2057870967, guid: f473e30e2a2840e99b8f7cc9dbaa1ea7, type: 3}
+  - {fileID: 415291923, guid: f473e30e2a2840e99b8f7cc9dbaa1ea7, type: 3}
+  - {fileID: 2076514325, guid: f473e30e2a2840e99b8f7cc9dbaa1ea7, type: 3}
+  rampageChargeTimes:
+  - 0.5
+  - 0.1
+  - 0.5
+  - 0.1
+  - 0.1
+  - 0.15
+  - 0.2
+  - 0.3
+  - 1
+  rampageChargeFlip: 1
+  rampageSlashPoses:
+  - {fileID: 2092598228, guid: eb7d19efe7eb449d9eac288e90d33009, type: 3}
+  - {fileID: 486818868, guid: eb7d19efe7eb449d9eac288e90d33009, type: 3}
+  - {fileID: -1244186180, guid: eb7d19efe7eb449d9eac288e90d33009, type: 3}
+  - {fileID: 733972028, guid: eb7d19efe7eb449d9eac288e90d33009, type: 3}
+  - {fileID: -639146159, guid: eb7d19efe7eb449d9eac288e90d33009, type: 3}
+  - {fileID: 1186851943, guid: eb7d19efe7eb449d9eac288e90d33009, type: 3}
+  rampageSlashAngles:
+  - 163.5
+  - 32.6
+  - 146.7
+  - 13.6
+  - 24.2
+  - 43.9
+  rampageSlashMeshes:
+  - {fileID: 5204875518250494444, guid: ed2981b152f467b47b95934b97988d35, type: 3}
+  - {fileID: 5204875518250494444, guid: ba7f98a1a8847904586e437ff296a9c1, type: 3}
+  - {fileID: 5204875518250494444, guid: 2790548a81803884f94b4e369205f026, type: 3}
+  - {fileID: 5204875518250494444, guid: d2b2fa4a85de4674f860593891ce0f40, type: 3}
+  - {fileID: 5204875518250494444, guid: 0b0d0426a563fda489192f5b3dc05b68, type: 3}
+  - {fileID: 5204875518250494444, guid: 09e021cf3bc99b64c98208e6321a9bc7, type: 3}
+  rampagePoseLinger: 0.15
+  rampageReappearDelay: 0.8
+  rampageAppearAfterSlash: 0.3
+  rampageLineMaterial: {fileID: 2100000, guid: c42bc2332d893204c8ed88c1a204ef38, type: 2}
+  rampageLineWidth: 0.08
+  rampageLineColor: {r: 5.5, g: 0.25, b: 0.2, a: 1}
+  rampageLineLifetime: 0.6
+  rampageLineSortingLayer: "\uADFC\uACBD2D"
+  rampageLineSortingOrder: 50
+  rampageWarnAsLight: 1
+  rampageWarnLightWidthRatio: 0.33333334
+  rampageWarnLightMaterial: {fileID: 2100000, guid: 2459e9bd27ec41e99f106d349c33dadf, type: 2}
+  rampageWarnLightTexScale: 2.2
+  rampageWarnLightColor: {r: 1, g: 1, b: 1, a: 1}
+  rampageWarnLightGrowTime: 0.08
+  warnColor: {r: 1, g: 0.85, b: 0.3, a: 1}
+  lineSlashFx: {fileID: 6751569031379040576, guid: d774c5c7cb2444fabb9a175dd80fba8c, type: 3}
+  lineSlashWidthMul: 1
+  lineSlashLengthMul: 1
+  lineSlashLife: 1.5
+  bladeFlareFx: {fileID: 4449365762212101045, guid: e644fc94381e419d829aae0c8572095d, type: 3}
+  bladeFlareScale: 0.8
+  bladeFlarePop: 1.35
+  parryFlareFrame: 2
+  parryFlarePoints:
+  - {x: -0.4, y: 2.552}
+  - {x: -0.4, y: 2.416}
+  - {x: -0.4, y: 2.504}
+  - {x: -0.429, y: 2.475}
+  parryFlareLife: 0.6
+  chargeFlareOn: 1
+  chargeFlareAtGuard: 1
+  chargeFlareHold: 1
+  chargeFlareFx: {fileID: 7281997324749498215, guid: e154a9bc839946858d621ea0fd6895df, type: 3}
+  chargeFlareFromFrame: 3
+  chargeFlareToFrame: 8
+  chargeGuardPoints:
+  - {x: 0.062, y: 2.819}
+  - {x: 0.062, y: 2.819}
+  - {x: 0.062, y: 2.819}
+  - {x: 0.276, y: 2.931}
+  - {x: 0.51, y: 2.901}
+  - {x: 0.568, y: 2.761}
+  - {x: 0.707, y: 2.643}
+  - {x: 0.942, y: 2.449}
+  - {x: 1.067, y: 2.244}
+  chargeMouthPoints:
+  - {x: -0.175, y: 2.836}
+  - {x: -0.175, y: 2.836}
+  - {x: -0.175, y: 2.836}
+  - {x: -0.239, y: 2.726}
+  - {x: -1.008, y: 2.336}
+  - {x: -1.045, y: 2.189}
+  - {x: -1.074, y: 2.089}
+  - {x: -1.162, y: 2.1}
+  - {x: -1.206, y: 2.09}
+  chargeFlareFadeTime: 0.3
+  chargeTintPrefab: {fileID: 6752577823650906, guid: 85a62381a132446aae2999aa7d615d66, type: 3}
+  chargeTintColor: {r: 1, g: 0, b: 0, a: 1}
+  chargeTintStartAlpha: 0
+  chargeTintMaxAlpha: 0.267
+  chargeTintFadeOut: 0.3
+  chargeTintFlashAlpha: 0.35
+  chargeTintFlashTime: 0.4
+  warnAsRedBox: 1
+  warnBoxMaterial: {fileID: 2100000, guid: da344d8cdabf47609c23a695ee94b06b, type: 2}
+  warnBoxColor: {r: 4, g: 0.32, b: 0.2, a: 0.4}
+  warnBoxWidthRatio: 0.05
+  warnRayQuadScale: 4
+  warnLineLengthMul: 2
+  parryColor: {r: 0.35, g: 0.6, b: 1, a: 1}
+  chargeColor: {r: 1, g: 0.3, b: 0.25, a: 1}
+  vulnerableColor: {r: 0.45, g: 0.45, b: 0.45, a: 1}
+  slashColor: {r: 1, g: 1, b: 1, a: 0.95}
 --- !u!1 &1900000000000001011
 GameObject:
   m_ObjectHideFlags: 0
@@ -226,7 +537,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1.5, z: 0}
-  m_LocalScale: {x: 1.4, y: 3.0, z: 1}
+  m_LocalScale: {x: 1.4, y: 3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1900000000000001002}
@@ -301,7 +612,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1900000000000001022
 RectTransform:
   m_ObjectHideFlags: 0
@@ -310,7 +621,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1900000000000001021}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 3.4, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -386,7 +697,12 @@ MonoBehaviour:
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
-  m_text: ""
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 378c9d43829f44cd95d59ddb9c7dc0ea, type: 2}
   m_sharedMaterial: {fileID: 6434377909109911239, guid: 378c9d43829f44cd95d59ddb9c7dc0ea, type: 2}
@@ -398,21 +714,147 @@ MonoBehaviour:
     rgba: 4294967295
   m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
-  m_outlineColor:
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: 0
+  m_overrideHtmlColors: 0
+  m_faceColor:
     serializedVersion: 2
-    rgba: 4278190080
+    rgba: 4294967295
   m_fontSize: 9
   m_fontSizeBase: 9
   m_fontWeight: 400
   m_enableAutoSizing: 0
+  m_fontSizeMin: 0
+  m_fontSizeMax: 0
   m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 1024
   m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
   m_enableWordWrapping: 0
+  m_wordWrappingRatios: 0.4
   m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
   m_isRichText: 1
+  m_parseCtrlCharacters: 1
   m_isOrthographic: 0
   m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  _SortingLayer: 0
+  _SortingLayerID: 0
+  _SortingOrder: 0
+  m_hasFontAssetChanged: 0
   m_renderer: {fileID: 1900000000000001023}
   m_maskType: 0
+--- !u!1 &1900000000000001031
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1900000000000001032}
+  - component: {fileID: 1900000000000001033}
+  m_Layer: 0
+  m_Name: Motion
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1900000000000001032
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000000000001031}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1900000000000001002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &1900000000000001033
+SpriteRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000000000001031}
+  m_Enabled: 0
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: ab91af8384c245fd8b4622b1084dd613, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 4005
+  m_Sprite: {fileID: -1002357560, guid: e8453cdc68f047f183488c5e6e81f983, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 1
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_MaskInteraction: 0
+  m_SpriteSortPoint: 0
