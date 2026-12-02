@@ -1208,7 +1208,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   interactKey: 102
-  promptOffset: {x: 0, y: 0.75, z: 0}
+  promptOffset: {x: 0, y: 0, z: 0}
   window: {fileID: 725024783044031875}
   promptLabel: "\uC2A4\uD0AC \uC0C1\uC810"
 --- !u!1 &3127260051189503928
@@ -1357,7 +1357,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   interactKey: 102
-  promptOffset: {x: 0, y: 0.8, z: 0}
+  promptOffset: {x: 0, y: 0, z: 0}
   window: {fileID: 94772745873219153}
   promptLabel: "\uB2A5\uB825\uCE58 \uAC15\uD654"
 --- !u!1 &3169431360713023167
@@ -1506,7 +1506,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   interactKey: 102
-  promptOffset: {x: 0, y: -0.15, z: 0}
+  promptOffset: {x: 0, y: 0, z: 0}
   window: {fileID: 1539202281644573472}
   promptLabel: "\uC544\uC774\uD15C \uC0C1\uC810"
 --- !u!1 &4286134394221887841

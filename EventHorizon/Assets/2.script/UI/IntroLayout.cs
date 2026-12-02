@@ -8,10 +8,17 @@ using UnityEngine;
 /// - 이 컴포넌트가 위치·크기를 덮어쓰므로, 세 묶음(Title / Menu / IllustrationArea)은
 ///   씬 화면에서 끌어 옮기지 말고 여기 숫자로 조절할 것. (묶음 안의 글자·그림은 자유롭게 수정 가능)
 /// - 일러스트 한 장 한 장의 크기·위치 보정은 Illustration 오브젝트의 IntroIllustrationCycler 목록에서.
+///
+/// [2026-12-02 추가] measureFromCenter — 타이틀·메뉴의 X 를 화면 가운데에서 잰다 (가운데 정렬용).
+///   화면 비율이 16:9 가 아니어도 정중앙이 유지된다. Y 는 그대로 화면 위에서 잰다.
 /// </summary>
 [ExecuteAlways]
 public class IntroLayout : MonoBehaviour
 {
+    [Header("가로 기준")]
+    [Tooltip("켜면 타이틀·메뉴의 X 를 화면 가운데에서 잰다 (0 = 정중앙에서 시작, 음수 = 왼쪽). 끄면 화면 왼쪽에서 잰다")]
+    public bool measureFromCenter = false;
+
     [Header("타이틀 (왼쪽 위 기준)")]
     public RectTransform titleRoot;
     [Tooltip("화면 왼쪽 위에서 타이틀 왼쪽 위까지 (X = 오른쪽, Y = 아래쪽)")]
@@ -44,8 +51,10 @@ public class IntroLayout : MonoBehaviour
     public void Apply()
     {
         dirty = false;
-        Place(titleRoot, new Vector2(0f, 1f), new Vector2(titlePosition.x, -titlePosition.y), titleScale);
-        Place(menuRoot, new Vector2(0f, 1f), new Vector2(menuPosition.x, -menuPosition.y), menuScale);
+        // 가운데 기준이면 기준점을 '위쪽 가운데'로 옮긴다 (X 값의 뜻만 달라지고 Y 는 그대로)
+        Vector2 topAnchor = new Vector2(measureFromCenter ? 0.5f : 0f, 1f);
+        Place(titleRoot, topAnchor, new Vector2(titlePosition.x, -titlePosition.y), titleScale);
+        Place(menuRoot, topAnchor, new Vector2(menuPosition.x, -menuPosition.y), menuScale);
         Place(illustrationRoot, new Vector2(0f, 0f), illustrationPosition, illustrationScale);
     }
 

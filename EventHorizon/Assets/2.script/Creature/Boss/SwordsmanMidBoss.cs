@@ -154,6 +154,33 @@ public class SwordsmanMidBoss : MidBossTestBase
     [Header("[ 패턴 4 — 난무 파훼 그로기 모션 (2026-11-28) ]")]
     [Tooltip("차징을 끊어 자세 붕괴(취약)됐을 때 보일 그림 (mid_knight_hit). 비우면 예전처럼 회색 박스")]
     public Sprite[] groggyFrames;                                   // [2026-11-28]
+
+    [Header("[ 소리 (2026-12-01) ]")]
+    [Tooltip("발도 베기 (베는 순간마다)")]
+    public BossSfx sfxIai = new BossSfx();
+    [Tooltip("일직선 참격 이펙트가 나올 때")]
+    public BossSfx sfxLineSlash = new BossSfx();
+    [Tooltip("검기 발사")]
+    public BossSfx sfxWave = new BossSfx();
+    [Tooltip("난무 차징 시작")]
+    public BossSfx sfxCharge = new BossSfx();
+    [Tooltip("난무 파훼 (자세 붕괴)")]
+    public BossSfx sfxBreak = new BossSfx();
+    [Tooltip("패리 자세")]
+    public BossSfx sfxParry = new BossSfx();
+    [Tooltip("반격")]
+    public BossSfx sfxCounter = new BossSfx();
+    [Tooltip("난무 — 붉은 선을 하나 남길 때마다 (지나가는 바람 소리)")]
+    public BossSfx sfxRampageLine = new BossSfx();
+    [Tooltip("[2026-12-02] 발도 마지막 타 — 칼 소리 (비우면 발도 베기 소리를 그대로 씀)")]
+    public BossSfx sfxIaiFinal = new BossSfx();
+    [Tooltip("[2026-12-02] 발도 마지막 타 — 위 소리에 겹치는 묵직한 소리")]
+    public BossSfx sfxIaiFinalBoom = new BossSfx();
+    [Tooltip("[2026-12-02] 발도 — 매 타 베기 소리에 겹치는 칼 뽑는 소리")]
+    public BossSfx sfxIaiUnsheath = new BossSfx();
+    [Tooltip("[2026-12-02] 발도 1 · 2타 소리 높이 배율 (1 = 원래, 1.15 = 조금 높고 가볍게, 0.9 = 조금 낮게). 3타는 원래 높이")]
+    [Range(0.5f, 2f)] public float iaiPitch12 = 1.15f;
+
     [Tooltip("그로기 그림마다 시간(초) — 처음 한 번 차례로 보여 줄 때. 모자라면 마지막 값")]
     public float[] groggyFrameTimes = { 0.08f, 0.1f, 0.12f, 0.2f }; // [2026-11-28]
     [Tooltip("끝까지 보여 준 뒤 이 번호(0부터)부터 끝까지 반복 — 기본 3 = 4번째 · 5번째 그림(무릎 꿇고 숨 고르기)을 번갈아. -1 이면 마지막 그림 유지")]
@@ -378,6 +405,7 @@ public class SwordsmanMidBoss : MidBossTestBase
             yield return PausableWait(warn);
 
             SetLabel(final ? "발도!" : $"발도 {i + 1}/{n}", Color.white);
+            PlayIaiSfx(final);   // [2026-12-02] 마지막 타는 더 세게
             if (!SpawnLineSlash(p, iaiLineLength, thick * 0.4f, ang))   // [2026-11-29] 일직선 참격 이펙트
                 Shape(shapePrefab, p, new Vector2(iaiLineLength, thick * 0.4f), ang, slashColor, 4120, 0.1f, 0.2f);
             if (PlayerOnLine(p, ang, thick)) Hit(final ? iaiFinalDamage : iaiDamage, 0, final ? 7f : 4f, final ? 4f : 2f, PlayerCenter(), "Swordsman_Iai");
@@ -425,6 +453,7 @@ public class SwordsmanMidBoss : MidBossTestBase
                 if (f == hitF)
                 {
                     SetLabel(final ? "발도!" : $"발도 {draw + 1}/{n}", Color.white);
+                    PlayIaiSfx(final);   // [2026-12-02] 마지막 타는 더 세게
                     if (!SpawnLineSlash(p, iaiLineLength, thick * 0.4f, ang))   // [2026-11-29] 일직선 참격 이펙트
                         Shape(shapePrefab, p, new Vector2(iaiLineLength, thick * 0.4f), ang, slashColor, 4120, 0.1f, 0.2f);
                     if (PlayerOnLine(p, ang, thick)) Hit(final ? iaiFinalDamage : iaiDamage, 0, final ? 7f : 4f, final ? 4f : 2f, PlayerCenter(), "Swordsman_Iai");
@@ -601,6 +630,7 @@ public class SwordsmanMidBoss : MidBossTestBase
     {
         FacePlayer();
         SetLabel("검기", warnColor);
+        PlaySfxAt(sfxWave, waveWindup);   // [2026-12-01] 휘두르는 소리의 타격 지점이 발사 그림에 오게 (준비 동작부터 깔림)
 
         // [2026-11-26] 모션: 발사 전 그림들을 준비 시간 동안 나눠 보여 줌 (그림이 없으면 예전처럼 기다리기만)
         bool anim = motion != null && waveFrames != null && waveFrames.Length > 0;
@@ -992,8 +1022,24 @@ public class SwordsmanMidBoss : MidBossTestBase
     void RampageWarnLight(Vector3 center, float length, float angleDeg, float duration) { RampageWarnLight(center, length, angleDeg, duration, rampageThickness); }   // [2026-11-27]
 
     // [2026-11-29] 일직선 참격 이펙트: 선 가운데에 놓고 z 회전 = 선 각도, 크기 x = 길이 · y = 굵기. 왜곡 무늬도 선 각도로
+    // [2026-12-02] 발도 베는 소리 — 마지막 타는 전용 소리(없으면 기존 소리) + 묵직한 소리를 겹침
+    void PlayIaiSfx(bool final)
+    {
+        if (!final)   // [2026-12-02] 1 · 2타는 높이를 iaiPitch12 배로
+        {
+            PlaySfxPitch(sfxIaiUnsheath, iaiPitch12);
+            PlaySfxPitch(sfxIai, iaiPitch12);
+            return;
+        }
+        PlaySfx(sfxIaiUnsheath);   // [2026-12-02] 매 타 칼 뽑는 소리를 겹침
+        PlaySfx(sfxIaiFinal != null && sfxIaiFinal.clip != null ? sfxIaiFinal : sfxIai);
+        PlaySfx(sfxIaiFinalBoom);
+    }
+    float lineSlashSfxAt = -1f;   // [2026-12-02] 참격 소리를 마지막으로 튼 시각
     bool SpawnLineSlash(Vector3 center, float length, float thickness, float angleDeg)
     {
+        // [2026-12-02] 난무는 8줄이 같은 순간에 베어서 같은 소리가 8번 겹쳤음 → 같은 순간에는 한 번만
+        if (Time.unscaledTime - lineSlashSfxAt > 0.05f) { PlaySfx(sfxLineSlash); lineSlashSfxAt = Time.unscaledTime; }
         if (lineSlashFx == null) return false;
         center.z = 0f;
         GameObject g = Instantiate(lineSlashFx, center, Quaternion.Euler(0f, 0f, angleDeg));
@@ -1377,6 +1423,7 @@ public class SwordsmanMidBoss : MidBossTestBase
     protected override void OnCooldownStart()
     {
         turnLocked = false;   // [2026-11-29] 발도가 중간에 끊겨도 잠금이 남지 않게
+        StopSfx(parryVoice); StopSfx(chargeVoice); parryVoice = null; chargeVoice = null;   // [2026-12-01] 늦춰 튼 소리가 패턴이 끝난 뒤에 나오지 않게
         KillBladeFlare();   // [2026-11-29] 패턴이 끊겨도 십자 빛이 남지 않게
         EndChargeTint(false);   // [2026-11-30] 붉은 화면도 남지 않게
         SetRampageHidden(false);   // [2026-11-27]
@@ -1386,10 +1433,12 @@ public class SwordsmanMidBoss : MidBossTestBase
     }
 
     // ───────────────────────── 패턴 3 — 패리 ─────────────────────────
+    AudioSource parryVoice, chargeVoice;   // [2026-12-01] 늦춰 튼 소리 (패턴이 끊기면 취소)
     IEnumerator ParryPattern()
     {
         FacePlayer();
         SetLabel("패리", parryColor);
+        parryVoice = PlaySfxAt(sfxParry, FrameStartOf(parryFrameTimes, parryFlareFrame));   // [2026-12-01] 칼날이 드러나는 그림에 맞춤
         SetBodyColor(parryColor);
         System.Func<bool> prev = health.invulnerable;
         parrying = true; parried = false;
@@ -1411,6 +1460,7 @@ public class SwordsmanMidBoss : MidBossTestBase
 
         // 반격: 보스 → 플레이어 방향의 선을 짧게 경고한 뒤 화면 가르기
         SetLabel("반격!", Color.white);
+        PlaySfxAt(sfxCounter, counterWarnTime);   // [2026-12-01] 금속 타격음이 실제로 베는 순간에 오게
         FacePlayer();   // [2026-11-29] 방향 전환 텀 안이면 그대로
         Vector3 c = BodyCenter();
         Vector2 d = (Vector2)(PlayerCenter() - c);
@@ -1447,6 +1497,7 @@ public class SwordsmanMidBoss : MidBossTestBase
     {
         FacePlayer();
         SetLabel("난무 차징 — 끊어라!", chargeColor);
+        chargeVoice = PlaySfxAt(sfxCharge, FrameStartOf(rampageChargeTimes, chargeFlareFromFrame));   // [2026-12-01] 칼을 뽑기 시작하는 그림에 맞춤
         SetBodyColor(chargeColor);
         // [2026-11-27] 차징 모션
         bool chargeAnim = motion != null && rampageChargeFrames != null && rampageChargeFrames.Length > 0;
@@ -1487,6 +1538,8 @@ public class SwordsmanMidBoss : MidBossTestBase
             EndChargeTint(false);   // [2026-11-30] 파훼되면 붉은 화면은 천천히 빠짐
             // 자세 붕괴 → 취약 (받는 피해 증가)
             SetLabel("자세 붕괴 — 취약", Color.white);
+            StopSfx(chargeVoice, 0.05f); chargeVoice = null;   // 뽑는 소리가 깨지는 소리와 겹치지 않게
+            PlaySfx(sfxBreak);   // [2026-12-01]
             SetBodyColor(vulnerableColor);
             bool groggyAnim = motion != null && groggyFrames != null && groggyFrames.Length > 0 && groggyFrames[0] != null;   // [2026-11-28]
             if (groggyAnim)
@@ -1538,6 +1591,7 @@ public class SwordsmanMidBoss : MidBossTestBase
                 SpawnIaiSlashFx(i % iaiSlashFx.Length, lookRight, false);
             }
             Shape(shapePrefab, p, new Vector2(2.2f, 0.15f), a, slashColor, 4120, 0.05f, 0.1f);   // 지나가며 긋는 짧은 칼선
+            PlaySfx(sfxRampageLine);   // [2026-12-01] 붉은 선을 남기며 지나가는 바람 소리
             if (UseRedBox())   // [2026-11-29] 붉은 박스
                 WarnRedBox(p, diag, a, warnTotal - i * rampageHopTime, OldWarnWidth(rampageThickness, UseWarnLight()));
             else if (UseWarnLight())   // [2026-11-27] 경고 박스 대신 붉은 빛 선

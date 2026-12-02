@@ -33,7 +33,7 @@ BossController.OnTrueDeath               보스 처치 → BossSlowMotion(15% + 
 |---|---|
 | `1S/GradRoom_01~07` | 1스테이지(금서고) 예전 전투방. [2026-11-28] 전투 목록(graduateMap)에서 빠짐 — 지우지 않고 둠 |
 | `1S/new/1S_new_1 · 1S_new_2 · 1S_new_3` | [2026-11-28] 1스테이지 전투방 (지금 나오는 전투방은 이 3개뿐, graduateMap). 조명 묶음 `VolumetricTest` 포함 |
-| `2S/Room2S_01~06`, `Room2S_Boss` | 2스테이지(폐철장) 전투방 · 보스방. `Editor/Stage2RoomBuilder` 로 만듦. Room2S_02 = 쌍둥이 웅덩이(2026-11-25 새 구조, 메뉴 "2스테이지 Room2S_02만 다시 만들기"). Room2S_04 붕괴 계단 / 05 기둥 숲 / 06 고철 산 (2026-11-25, 메뉴 "2스테이지 새 전투방 만들기 (04~06)", 상자·회복 없음, 뒤 타일맵 없음, 발판 끝 2S_tile_1/3). 맨 위 오브젝트에 2S 전용 `RoomLighting`(빛줄기 없음) |
+| `2S/Room2S_01~06`, `Room2S_Boss` | 2스테이지(폐철장) 전투방 · 보스방. `Editor/Stage2RoomBuilder` 로 만듦. Room2S_02 = 쌍둥이 웅덩이(2026-11-25 새 구조, 메뉴 "2스테이지 Room2S_02만 다시 만들기"). Room2S_04 붕괴 계단 / 05 기둥 숲 / 06 고철 산 (2026-11-25, 메뉴 "2스테이지 새 전투방 만들기 (04~06)", 상자·회복 없음, 뒤 타일맵 없음, 발판 끝 2S_tile_1/3). 맨 위 오브젝트에 2S 전용 `RoomLighting`(빛줄기 없음). [2026-12-01] 아트팀 새 타일 시트 `4. Art/Environment/Stage2/2S_TillMap.png` + 타일 24개(`2S_TillMap/`) + 팔레트 `2S_TillMap 팔레트` (방에는 아직 안 씀), 2S 타일 충돌 방식 = 칸 |
 | `Lobby/LobbyRoom` | **두 스테이지가 같이 쓰는 로비** (방 이름으로 스테이지 구분 불가 → StageFlow 로 구분). 금서고식 `RoomLighting` |
 | `Shop/ShopRoom_1S`, `ShopRoom_2S` | 상점 방 |
 | `MidBoss/midbossRoom/01_mid_boss` | 중간 보스 공용 방 (궁수 · 검사 중 코어 종류에 맞는 보스만 남김). `mid_boss_s01 · s02` 는 입장 코어가 있는 방 ([2026-11-28] 마법사 방 s03 제거) |
@@ -47,6 +47,7 @@ BossController.OnTrueDeath               보스 처치 → BossSlowMotion(15% + 
 | 1스테이지 적 | `1.Prefab/Enemy/1S/1S_Atk · Dps · Ran01 · Ran02 · Spd` |
 | 2스테이지 적 | `1.Prefab/Enemy/2S/Enemy_Atk · Dps · Ranged01 · Ranged02 · Spd` (+ `bullet`, `missile` 투사체) |
 | 중간 보스 | `1.Prefab/Enemy/MidBoss/MidBoss_Archer · Swordsman` (1S · 2S 공용, [2026-11-28] 마법사 제거) |
+| 중간 보스 이펙트 | [2026-12-01 팀원 작업에서 가져옴] `1.Prefab/Enemy/MidBoss/FX_Archer*` · `FX_Swordsman*` · `Sword Aura` · `UI_SwordsmanChargeTint` · `archer_pattern2smoke` · `FX_MageTimeAnchor`, `1.Prefab/Effect/Enemy/FX_ArcherLineWarnZone · FX_ArcherRainWarnZone · FX_BossSnipeBlast · FX_BossSnipeMark`(미래형 스코프), 재질 `4. Art/Materials/VFX/Enemy/`, 셰이더 `6. Shader/WarningZoneFade`, 검사 그림 `4. Art/Textures/Character/Enemy/mid_knight_*` · 검흔 메쉬 `4. Art/FBX/SM_MidBossSlash* · SM_MidBossIai*` |
 | 1S 보스 | `1.Prefab/Enemy/1S/Boss1_IntroCutscene` |
 | 2S 보스 | `1.Prefab/Enemy/2S/2boss` |
 | 생성기 | `1.Prefab/Enemy/Spawner/1s/1sSp_*`, `Spawner/2s/2sSp_*` |
@@ -79,6 +80,19 @@ BossController.OnTrueDeath               보스 처치 → BossSlowMotion(15% + 
   - 인트로 `Suno_Intro_Loop`, 튜토리얼 `Suno_Tutorial_Loop`, 1S `Suno_Lobby/Battle/Boss/MidBoss_Loop`, 2S `Suno_2S_Lobby/Battle/Boss_Loop`
 - 곡 고르기: `RoomBGM` (방 종류 + StageFlow 묶음 "2S" 이면 2S 곡). 씬이 열린 첫 방은 처음부터, 같은 곡이면 이어서 반복
 - mp3 → ogg 변환 시 **앨범 표지(영상 트랙)를 반드시 빼야 함** (`-map 0:a:0 -vn`). 빼지 않으면 유니티가 무음으로 읽음
+- [2026-12-01] 보스 · 중간보스 효과음: `5. Sound/SFX/보스/Pixabay/Pix_*.mp3` 16개 (픽사베이, `Editor/BossSfxDownloader` 가 에디터 시작 때 받아 옴 · 메뉴 EventHorizon ▸ 보스 효과음 내려받기). 칸 = MidBoss_Archer · MidBoss_Swordsman 인스펙터의 '소리 (2026-12-01)' 묶음(`BossSfx`: 소리 · 음량 · 시작 위치 · 최대 길이), 처치음 = BossController.deathSfx. 재생은 `BossSfxVoice` (MidBossTestBase.cs 아래쪽)
+- [2026-12-01] 빗소리 반복음 `5. Sound/SFX/기계_환경/Rain_Loop.wav` (24초, 이음매 없는 루프, 직접 합성, 폭우 버전). 아직 연결 안 됨 — 쓸 때 AudioSource 의 Loop 를 켜고, 가져오기 설정은 Vorbis 압축 권장
+- [2026-12-02] 소리를 키운 사본 `5. Sound/SFX/보스/Pix_RopeLeatherTension2_Loud.wav` · `Pix_SawBladeRiser_Loud.wav` · `Pix_ComputerProcessing01_Loud.wav` (원본이 너무 작아 음량 칸 최대 1로도 안 들려서 +15 · +13 · +7dB, 리미터로 피크 -1dB). 궁수 sfxDraw · sfxDrawRiser · sfxScopeLock 에 연결. Pixabay 원본은 그대로
+- [2026-12-02] 2S 근접 적 공격 소리 `5. Sound/SFX/전투/Enemy_Spd_Swish.wav` · `Enemy_Atk_Slash.wav` · `Enemy_Impact.wav` (받은 소리의 앞 무음을 잘라 정점을 앞으로). Enemy.attackSfx 칸 — Spd: Swish / Atk: Slash + Impact / Dps: Enemy_Dps_Impact.wav (Impact 를 3반음 낮춘 것)
+- [2026-12-02] 2스테이지 원거리 적 탄 · 포탄 그림 `4. Art/Textures/VFX/Projectile/bullet_2S.png` (받은 그림을 좌우 반전 — 앞이 오른쪽, 기존 bullet.png 와 같은 421×213 · 300ppu). `1.Prefab/Enemy/2S/bullet.prefab` · `missile.prefab` 에 연결. 기존 bullet.png 는 남김
+- [2026-12-02] 2스테이지 문 그림 `4. Art/Textures/Object/Door/door_2S.png` (1장, 고정 그림). 2S 방 7개(Room2S_01~04·06, LobbyRoom_2S, ShopRoom_2S)의 door 인스턴스에서 그림 · 닫힘/열림 그림을 덮어쓰고 열림 애니메이션을 끔. 공용 `1.Prefab/item/EtcOBJ/door.prefab` 의 기본 그림(doorsprit.png 13장)은 그대로
+- [2026-12-02] 1S 원거리 적 발사 소리 `5. Sound/SFX/전투/원거리 발사/Shot_1S_SMG.wav` (받은 SMG 소리에서 한 발 0.28초만 잘라냄, 원본 Shot_1S_SMG_원본.mp3 같은 폴더). 1S_Ran01 · Ran02 의 shootSfx. 이전 Shot_1S_Orb.ogg 는 남김
+- [2026-12-02] 검사 그로기(자세 붕괴) 소리 `5. Sound/SFX/보스/Sword_Breaking.mp3` (받은 파일). MidBoss_Swordsman 의 sfxBreak
+- [2026-12-02] 난무 붉은 선 소리 `5. Sound/SFX/보스/Collide_Fight.mp3` (받은 파일, 5초 중 첫 타격 0.22초만 씀). MidBoss_Swordsman 의 sfxRampageLine 칸에 연결. 아래 Rampage_Dash_Wind.wav 는 이제 안 씀(파일은 남김)
+- [2026-12-01] 난무 붉은 선 바람 소리 `5. Sound/SFX/보스/Rampage_Dash_Wind.wav` (0.34초, 직접 합성). MidBoss_Swordsman 의 sfxRampageLine 칸에 연결 — 선을 하나 남길 때마다 재생
+- [2026-12-01] 화살비 낙하 소리 `5. Sound/SFX/보스/Arrow_Rain_Fall.wav` (1.7초, 직접 합성). MidBoss_Archer 의 sfxRainFall 칸에 연결 — 화살이 닿기 rainSfxLead(0.6초) 전에 재생
+- [2026-12-01] 보스 사망 소리 `5. Sound/SFX/보스/Boss_Death.wav` (3.6초, 직접 합성). 아직 연결 안 됨 — BossController.OnTrueDeath 에 소리 칸을 만들어야 함
+- [2026-12-01] 에너지 모이는 소리 `5. Sound/SFX/스킬/Energy_Charge.wav` (3.8초 한 번 재생, 직접 합성: 2.4초 상승 + 끝 핑 + 에코 꼬리, 반음 6개 낮춘 버전). 아직 연결 안 됨
 
 ## 7. 조명 · 하늘 · 카메라
 
@@ -280,7 +294,8 @@ BossController.OnTrueDeath               보스 처치 → BossSlowMotion(15% + 
 - `AudioManager` — BGM / SFX 통합 관리
 - `CharacterManager` — 캐릭터 A/B 관리 · 사망 → 게임오버 (캐릭터 교체 기능은 쓰지 않을 예정)
 - `CharacterSkills` — 캐릭터 한 명이 보유하는 스킬 2칸(슬롯 0/1). [2026-11-20] 3칸 → 2칸 (키 A·S)
-- `ExhibitionMode` — 전시 모드 — 관람객이 만지는 PC에서 사고를 막는다. (씬에 놓을 필요 없음, 게임이 켜지면 스스로 생김)
+- `DevKeys` — [2026-12-01] 제작자 키 켜기 / 끄기 스위치. 전시 모드에서 Ctrl+Shift+Q 로 바꿈 (에디터 시작값 켜짐 · 빌드 꺼짐, 전시 모드가 아니면 늘 켜짐). 새 테스트 키는 맨 앞에 `if (!DevKeys.On) return;`
+- `ExhibitionMode` — 전시 모드 — 관람객이 만지는 PC에서 사고를 막는다. (씬에 놓을 필요 없음, 게임이 켜지면 스스로 생김) [2026-12-01] Ctrl+Shift+Q = 제작자 키 켜기/끄기, 운영자 종료 = 제작자 키가 켜졌을 때 Ctrl+0 1초
 - `GamePause` — 창(ESC 메뉴, 인벤토리, 노드맵, 게임오버)이 게임 시간을 멈추는 것을 한곳에서 관리한다.
 - `IdleResetWatcher` — 게임 중에 일정 시간(기본 3분) 동안 아무 입력이 없으면 판을 초기화하고 인트로(첫 화면)로 돌아간다.
 - `KeyBindings` — 조작 키 저장소. 키를 읽는 곳은 전부 KeyBindings.Get(동작) 을 쓴다.
@@ -292,7 +307,7 @@ BossController.OnTrueDeath               보스 처치 → BossSlowMotion(15% + 
 - `RunManager` — 이번 판(런) 동안만 유지되는 데이터를 한 곳에서 관리한다.
 - `SceneBGM` — 씬에 하나 배치해서 "이 씬에서 틀 BGM"을 지정하는 컴포넌트.
 - `ScreenshotFreeze` — 스크린샷용 화면 정지 — 창(일시정지 캔버스) 없이 게임 시간만 멈춘다. (씬에 놓을 필요 없음, 게임이 켜지면 스스로 생김)
-- `TestMaster` — 테스트 단축키 (Ctrl + 숫자)
+- `TestMaster` — 테스트 단축키 (Ctrl + 숫자) — [2026-12-01] 제작자 키가 켜졌을 때만
 
 **2.script/UI/**
 - `ImplantPanelUI` — [2026-11-26] 인벤토리 오른쪽 이식 프레임 (세로 8줄). 끌어다 놓기로 이식 · 해제, 키워드 요약 · 변화 미리 보기. 오브젝트는 Editor/ImplantPanelBuilder 가 씬에 만듦.
@@ -310,11 +325,11 @@ BossController.OnTrueDeath               보스 처치 → BossSlowMotion(15% + 
 - `GameMenuController` — ESC 게임 메뉴
 - `GeeksPerkWindow` — GEEKS 2026 특전 창. 로비 프롤로그가 끝나면 무작위 사이버웨어 5개를 주고 알림 (설정 창 '이벤트' 스위치로 끔 · 한 판에 한 번). 창 프리팹 `1.Prefab/UI/Canvas/특전/Resources/GeeksPerkCanvas`
 - `GameOverAugmentCell` — 게임오버 · 엔딩 화면의 '획득한 증강' 칸 하나.
-- `GameOverUI` — 게임오버 화면. CharacterManager.GameOver()가 Show()를 호출해서 활성화하고,
+- `GameOverUI` — 게임오버 화면. CharacterManager.GameOver()가 Show()를 호출해서 활성화하고, [2026-12-02] 큰 패널 그림 = `4. Art/Textures/UI/HUD/Panel_Frame_Sharp.png`(512×1024 · 9분할 140 · 웹에서도 줄어들지 않게 압축 안 함. 다른 화면이 쓰는 `inventori.png` 와 같은 디자인을 선명하게 다시 그린 것), 다시하기 버튼 그림 = `UIKeyBox.png`. 구분선 오른쪽 끝의 진행 줄(Panel/RouteBar)은 `InventoryRouteBar` 컴포넌트를 색 값만 바꿔 씀 — 진행한 방만 노란 칸(`lineDone` · `fillEdgeWhenDone` 옵션, 2026-12-02).
 - `HpUI` — 플레이어 · 보스 체력 바
 - `InteractPrompt` — 상호작용 안내 — 상자·NPC 등에 가까이 가면 그 오브젝트 위에 "[F] 열기" 상자를 띄운다.
 - `IntroIllustrationCycler` — 인트로 화면 캐릭터 일러스트 교차.
-- `IntroLayout` — 인트로 화면 배치를 한곳에서 조절한다 (화면 1920×1080 기준 px).
+- `IntroLayout` — 인트로 화면 배치를 한곳에서 조절한다 (화면 1920×1080 기준 px). [2026-12-02] `measureFromCenter` 를 켜면 타이틀 · 메뉴의 X 를 화면 가운데에서 잰다 (지금 인트로는 가운데 정렬, 켜져 있음).
 - `Inventory` — 인벤토리 데이터. 패시브·일반 아이템을 관리한다.
 - `InventoryKeywordColumn` — 인벤토리 오른쪽 위에 세로로 늘어선 키워드 아이콘 8개. 마우스를 올리면/클릭하면 그 키워드 사이버웨어만 밝게 (키워드 필터, 2026-11-26).
 - `InventoryUI` — 인벤토리 창 컨트롤러.
@@ -335,11 +350,11 @@ BossController.OnTrueDeath               보스 처치 → BossSlowMotion(15% + 
 - `UIButtonJuice` — 버튼(또는 아무 UI 요소)에 붙이면 마우스 오버 시 살짝 확대되고, 클릭 시 펀치 축소되는
 - `UIButtonSound` — (선택) 특정 버튼만 클릭 소리 종류를 직접 고르거나, 전용 소리를 쓰거나, 소리를 끄고 싶을 때 그 버튼 오브젝트에 붙인다.
 - `UIClickSound` — 모든 UI 버튼 클릭 효과음을 한 곳에서 처리하는 자동 생성 오브젝트.
-- `UIEmberParticles` — 화면 밑에서 서서히 올라오는 잔불·불씨 파티클 (UI 전용).
+- `UIEmberParticles` — 화면 밑에서 서서히 올라오는 잔불·불씨 파티클 (UI 전용). [2026-12-02] `glowFalloff`(바닥 붉은 빛이 위로 사라지는 곡선, 기본 1) 추가 — 인트로는 2.2.
 - `UIFadeSlideIn` — 오브젝트가 켜질 때마다(OnEnable) 투명도 0 → 1 로 페이드인하면서 오른쪽에서 왼쪽으로 들어오는 연출.
 - `UILoader` — 게임 시작 시 필요한 UI 캔버스 프리팹들을 한 번씩 생성해두는 스크립트.
 - `UIPanelAnimator` — 패널이 SetActive(true)로 켜질 때마다(=OnEnable) 페이드인 + 살짝 스케일업(예: 0.9 → 1)으로
-- `UIScrollingPattern` — 작은 무늬 그림 한 칸을 화면 전체에 바둑판처럼 반복하고, 천천히 흐르게 한다 (인트로 배경용).
+- `UIScrollingPattern` — 작은 무늬 그림 한 칸을 화면 전체에 바둑판처럼 반복하고, 천천히 흐르게 한다 (인트로 배경용). [2026-12-02] 인트로에서는 이 무늬(Pattern)를 끄고 궤도선으로 바꿈 — 셰이더 `6. Shader/UIOrbitLines.shader`, 재질 `4. Art/Materials/UI/M_IntroOrbit.mat`, 오브젝트 `IntroScreen/Title/OrbitLines`(로고 별 문양 중심). 진하기 · 간격 · 속도는 재질에서 조절.
 - `UISoundSettings` — UI 버튼 클릭 효과음 설정 (프로젝트 전체 공용 1개).
 - `UIUtil` — UI 공용 유틸. 여러 UI 스크립트에서 반복되는 "아이콘 스프라이트 세팅 + null이면 숨김" 패턴과
 - `WeaponShowcaseUI` — 인벤토리 능력치 판의 '현재 무기' 칸 (시안 C4).
@@ -370,10 +385,13 @@ BossController.OnTrueDeath               보스 처치 → BossSlowMotion(15% + 
 - `WeaponData` — 무기 데이터 (배율 · 판정 · 효과음)
 
 **2.script/skill/**
+- `EmberCoreSkill` — [2026-12-01 팀원 작업에서 가져옴] 과열 스킬 '불씨 핵' — 플레이어를 따라다니는 불 구체, 반경 2.2 안 적에게 1초마다 피해 3 + 과열 1, 8초. 프리팹 `1.Prefab/Skill/Skill_EmberCore`(스킬 상점 판매), 이펙트 `1.Prefab/Effect/VFX/FX_EmberCore`, 재질 `4. Art/Materials/VFX/Skill/M_Ember*`, 셰이더 `6. Shader/AdditiveFlow`
+- `EmberRimDrips` — 불씨 핵 범위 구 외곽선에서 쇳물처럼 떨어지는 불티
 - `HoloCloneSkill` — (설명 없음)
 - `PlayerShield` — (설명 없음)
 - `ShieldSkill` — (설명 없음)
 - `Skill` — 스킬 프리팹의 "두뇌" (A방식).
+- `SkillFaceEnemy` — [2026-12-01] 설치형 스킬(점사형 자동 터렛)이 가장 가까운 적 쪽으로 돌아서게 함 (Skill.FaceTo)
 - `SkillSfx` — 스킬 효과음 재생 도우미.
 - `SwordFlurrySkill` — (설명 없음)
 
@@ -384,6 +402,11 @@ BossController.OnTrueDeath               보스 처치 → BossSlowMotion(15% + 
 - `DialoguePortraitSpineSetup` — 대화창·상점 캔버스의 캐릭터 정지 그림 칸에 스파인 대기 동작을 겹쳐 놓는다. (한 번 실행해 프리팹에 저장)
 - `GeeksPerkCanvasBuilder` — (Editor) GEEKS 2026 특전 창 프리팹을 만든다. 유니티 켜질 때 한 번 자동, 메뉴 "EventHorizon/GEEKS 2026 특전 창 만들기"
 - `CoreBreakFxBuilder` — 보스 코어 부서짐 연출 프리팹 2개(FX_CoreBreak_Slash/Pierce) · 재질(4. Art/Materials/VFX/CoreBreak) 생성 + 보스방 BossCore.breakFx 연결. 없으면 한 번 자동 실행
+- `AdminSwitchBaker` — [2026-12-02] SampleScene 의 TestMaster 가 켜져 있는지를 `Etc/Resources/AdminSwitch.txt`("1"/"0")에 기록 (유니티 켜질 때 · 씬 저장 · 플레이 · 빌드 직전, 메뉴 "EventHorizon/관리자 스위치 다시 기록"). 게임은 DevKeys.AdminEnabled 로 읽음 — TestMaster 를 끄면 관리자 기능 전부 꺼짐
+- `MissileFlameBuilder` — [2026-12-02] 2S 유도탄(missile.prefab) 꼬리에 푸른 불꽃 파티클 자식 "BlueFlame" 을 만들어 저장. 없으면 유니티 켜질 때 한 번 자동, 메뉴 "EventHorizon/유도탄 푸른 불꽃 다시 만들기"
+- `NotoFontSetup` — [2026-12-02] Noto Sans KR(Bold · Medium · Regular, `Etc/Font/NotoSansKR-*.ttf`)를 TMP 글꼴 에셋(`NotoSansKR-○○ SDF`)으로 만들고 인트로 메뉴(Bold)와 `GameOverCanvas`(제목 · 소제목 Bold / 기록 숫자 Medium / 본문 Regular)에 입힘. 글꼴 에셋이 없으면 유니티 켜질 때 한 번 자동, 메뉴 "EventHorizon/글꼴/Noto Sans KR 만들고 인트로 · 게임오버에 입히기".
+- `WebGLAudioQuality` — [2026-12-02] 배경 음악(`5. Sound/BGM/Suno`)에 WebGL 전용 품질 70% 설정을 추가해 웹 빌드 크기를 줄임(기본 · PC 설정은 그대로). 웹 설정이 없는 곡이 있으면 유니티 켜질 때 자동, 메뉴 "Build/WebGL 배경 음악 품질 70% 적용 (웹 빌드만)". 참고: `Etc/Font/NotoSansKR-*.ttf` 는 필요한 글자(영문 · 기호 · 상용 한글 2,350자 + 프로젝트에 쓰인 글자)만 남긴 파일 — 원본은 `Desktop/백업/웹빌드_용량최적화_1202/글꼴_원본`.
+- `PanelSpriteSwap` — [2026-12-02] SampleScene 에서 큰 패널 그림 `inventori.png` 를 쓰는 Image 를 `Panel_Frame_Sharp.png`(웹에서도 선명한 같은 디자인)로 바꿈. 씬 파일에 예전 그림이 남아 있을 때만 유니티 켜질 때 한 번 자동, 메뉴 "EventHorizon/패널 그림/SampleScene 의 inventori 를 선명한 그림으로 바꾸기". 게임오버 · 교체 · 상점 · 능력치 강화 창 프리팹은 이미 새 그림을 씀.
 - `DoorStageFix` — 방마다 제각각이던 문을 스테이지에 맞게 통일한다. 유니티가 켜질 때 한 번 자동 실행.
 - `EffectPreviewCapture` — (설명 없음)
 - `Plan1116Setup` — 기획서 반영용 1회성 도구.

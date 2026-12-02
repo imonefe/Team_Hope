@@ -100,6 +100,8 @@ public class UIEmberParticles : MaskableGraphic
     public Color glowColor = new Color(1f, 0.32f, 0.08f, 0.22f);
     [Tooltip("바닥 빛 높이 (화면 높이 비율)")]
     [Range(0f, 1f)] public float glowHeight = 0.22f;
+    [Tooltip("위로 갈수록 사라지는 곡선. 1 = 일정하게(예전과 같음), 2 이상 = 위쪽이 훨씬 천천히 · 부드럽게 사라짐 (윗변이 선처럼 보일 때 올린다)")]
+    [Range(1f, 4f)] public float glowFalloff = 1f;
     [Tooltip("바닥 빛 일렁임 정도")]
     [Range(0f, 1f)] public float glowPulse = 0.3f;
 
@@ -286,12 +288,34 @@ public class UIEmberParticles : MaskableGraphic
             Color top = glowColor; top.a = 0f;
             Vector2 uvC = UseAtlas ? new Vector2(0.5f / AtlasCols, 1f - 0.5f / AtlasRows) : new Vector2(0.5f, 0.5f);   // 모양 가운데(불투명한 곳)만 사용 → 단색
             int s = vh.currentVertCount;
-            vh.AddVert(new Vector3(r.xMin, r.yMin), bottom, uvC);
-            vh.AddVert(new Vector3(r.xMin, r.yMin + r.height * glowHeight), top, uvC);
-            vh.AddVert(new Vector3(r.xMax, r.yMin + r.height * glowHeight), top, uvC);
-            vh.AddVert(new Vector3(r.xMax, r.yMin), bottom, uvC);
-            vh.AddTriangle(s, s + 1, s + 2);
-            vh.AddTriangle(s, s + 2, s + 3);
+            if (glowFalloff <= 1.001f)
+            {
+                vh.AddVert(new Vector3(r.xMin, r.yMin), bottom, uvC);
+                vh.AddVert(new Vector3(r.xMin, r.yMin + r.height * glowHeight), top, uvC);
+                vh.AddVert(new Vector3(r.xMax, r.yMin + r.height * glowHeight), top, uvC);
+                vh.AddVert(new Vector3(r.xMax, r.yMin), bottom, uvC);
+                vh.AddTriangle(s, s + 1, s + 2);
+                vh.AddTriangle(s, s + 2, s + 3);
+            }
+            else
+            {
+                // [2026-12-02] 위쪽이 더 천천히 사라지게: 띠를 여러 줄로 나눠 투명도를 곡선으로 준다 (윗변이 선처럼 보이지 않게)
+                const int Rows = 12;
+                for (int row = 0; row <= Rows; row++)
+                {
+                    float k = row / (float)Rows;                       // 0 = 맨 아래, 1 = 맨 위
+                    Color c = glowColor; c.a = bottom.a * Mathf.Pow(1f - k, glowFalloff);
+                    float y = r.yMin + r.height * glowHeight * k;
+                    vh.AddVert(new Vector3(r.xMin, y), c, uvC);
+                    vh.AddVert(new Vector3(r.xMax, y), c, uvC);
+                    if (row > 0)
+                    {
+                        int b = s + (row - 1) * 2;
+                        vh.AddTriangle(b, b + 2, b + 3);
+                        vh.AddTriangle(b, b + 3, b + 1);
+                    }
+                }
+            }
         }
 
         for (int i = 0; i < particles.Count; i++)

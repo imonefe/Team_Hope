@@ -173,6 +173,72 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef0148e2c1dd4c4ab7e5fe3d62c077e8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  sfxIai:
+    clip: {fileID: 8300000, guid: 8c909e90b324458585bc19da66171a0b, type: 3}
+    volume: 0.87
+    startAt: 0
+    maxTime: 0
+    hitAt: 0
+  sfxLineSlash:
+    clip: {fileID: 8300000, guid: ed6ff3d89c344da7adcb662cd3faf8c7, type: 3}
+    volume: 0.8
+    startAt: 0.64
+    maxTime: 1.1
+    hitAt: 0
+  sfxWave:
+    clip: {fileID: 8300000, guid: 9d0f76c566aa43b59be9ebc19af9b16e, type: 3}
+    volume: 0.81
+    startAt: 0.08
+    maxTime: 1
+    hitAt: 0.255
+  sfxCharge:
+    clip: {fileID: 8300000, guid: a7d8fdad00704fb097b370b32290865b, type: 3}
+    volume: 0.8
+    startAt: 0.04
+    maxTime: 1
+    hitAt: 0.35
+  sfxBreak:
+    clip: {fileID: 8300000, guid: 6a3c9e4d1f5b4c8a0d7e3f2b4c5d6e7f, type: 3}
+    volume: 1
+    startAt: 0.24
+    maxTime: 1.4
+    hitAt: 0
+  sfxParry:
+    clip: {fileID: 8300000, guid: cea472bc4fe34bcba9c5503c4696b9ba, type: 3}
+    volume: 0.42
+    startAt: 0.02
+    maxTime: 0.8
+    hitAt: 0.16
+  sfxCounter:
+    clip: {fileID: 8300000, guid: cbfb7b8758644051a1da3ee367165829, type: 3}
+    volume: 0.86
+    startAt: 0.04
+    maxTime: 1.1
+    hitAt: 0.3
+  sfxRampageLine:
+    clip: {fileID: 8300000, guid: 9c3f2e5a7d4b4a1f8e6d3c2b1a0f9e8d, type: 3}
+    volume: 0.35
+    startAt: 0.02
+    maxTime: 0.22
+    hitAt: 0
+  sfxIaiFinal:
+    clip: {fileID: 8300000, guid: 8c909e90b324458585bc19da66171a0b, type: 3}
+    volume: 1
+    startAt: 0
+    maxTime: 0
+    hitAt: 0
+  sfxIaiFinalBoom:
+    clip: {fileID: 8300000, guid: 12e690b712fc45be83b22fb1d744d218, type: 3}
+    volume: 0.62
+    startAt: 0.14
+    maxTime: 1.4
+    hitAt: 0
+  sfxIaiUnsheath:
+    clip: {fileID: 8300000, guid: cea472bc4fe34bcba9c5503c4696b9ba, type: 3}
+    volume: 0.38
+    startAt: 0.11
+    maxTime: 0.6
+    hitAt: 0
   displayName: "\uCC38\uACA9\uC758 \uAC80\uC0AC"
   cooldownTime: 3
   moveSpeed: 4
@@ -186,6 +252,8 @@ MonoBehaviour:
   deathEffectPrefab: {fileID: 0}
   deathCanvas: {fileID: 0}
   deathDelay: 1.5
+  deathSfx: {fileID: 8300000, guid: 0a23a72fbccb4f1292b9cfd80d653a62, type: 3}
+  deathSfxVolume: 0.62
   countAsBossKill: 0
   minCurrencyDrop: 60
   maxCurrencyDrop: 80
@@ -370,7 +438,7 @@ MonoBehaviour:
   parryFlip: 1
   counterSprite: {fileID: -1574813462, guid: 816b7c46440579540ac5bb90ee009be2, type: 3}
   counterSourceFacesRight: 1
-  rampageChargeTime: 3
+  rampageChargeTime: 4
   rampageBreakRatio: 0.12
   vulnerableTime: 3.5
   vulnerableDamageMul: 1.5

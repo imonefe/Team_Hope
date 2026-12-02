@@ -4074,6 +4074,8 @@ MonoBehaviour:
   deathEffectPrefab: {fileID: 0}
   deathCanvas: {fileID: 0}
   deathDelay: 1.5
+  deathSfx: {fileID: 8300000, guid: 0a23a72fbccb4f1292b9cfd80d653a62, type: 3}
+  deathSfxVolume: 0.62
   countAsBossKill: 1
   minCurrencyDrop: 100
   maxCurrencyDrop: 130

@@ -63,6 +63,9 @@ public class Enemy : MonoBehaviour
     [Tooltip("[2026-11-25] 투사체를 쏠 때 재생할 효과음 (비워 두면 소리 없음)")]
     public AudioClip shootSfx;
     [Range(0f, 1f)] public float shootSfxVolume = 0.5f;
+    [Tooltip("[2026-12-02] 근접 공격 판정이 나올 때 재생할 효과음 (여러 개면 모두 겹쳐서 재생, 비워 두면 소리 없음)")]
+    public AudioClip[] attackSfx = new AudioClip[0];
+    [Range(0f, 1f)] public float attackSfxVolume = 0.6f;
     [Tooltip("[2026-10-20] 플레이어와 높이 차이가 이보다 크면 돌진을 시작하지 않고 계속 따라가기만 함 (위 발판 밑에서 헛돌진 방지)")]
     public float dashMaxHeightDiff = 1.2f;
     [Tooltip("[2026-10-20] 돌진 중 바로 앞이 낭떠러지면 그 자리에서 멈춤")]
@@ -697,6 +700,8 @@ public class Enemy : MonoBehaviour
             if (spawnScale != 1f) obj.transform.localScale *= spawnScale;
             // 돌진 공격 등: 판정이 적을 따라 움직이도록 (월드 크기는 그대로 유지)
             if (hitboxFollowAttacker) obj.transform.SetParent(hitboxPoint, true);
+            if (attackSfx != null)   // [2026-12-02] 공격 소리
+                foreach (AudioClip c in attackSfx) SkillSfx.Play(c, attackSfxVolume, 0.05f, SfxTier.Ambient);
             Hitbox hb = obj.GetComponent<Hitbox>();
             if (hb != null)
             {

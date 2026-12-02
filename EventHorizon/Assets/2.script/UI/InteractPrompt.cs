@@ -11,7 +11,7 @@ using TMPro;
 ///   (PromptLabel 을 재정의한 것만: Box "열기", npcTrigger "대화").
 /// - 모양(배경색·글꼴·글자 크기·색)은 Etc/Resources/InteractPrompt 프리팹의 Panel / Key_Text / Label_Text 에서,
 ///   전체 크기는 uiScale, 오브젝트와의 간격은 gap 에서 바꾼다. 오브젝트별 위치 조정은 각 오브젝트의 Prompt Offset.
-/// - 위치: 오브젝트 그림(SpriteRenderer)의 맨 위 + gap (그림이 없으면 콜라이더 맨 위).
+/// - 위치: 오브젝트 그림에서 실제로 그려진 부분(투명 제외)의 맨 위 + gap (그림이 없으면 콜라이더 맨 위). [2026-12-02]
 /// - 부모 오브젝트의 크기·좌우 반전과 상관없이 같은 크기로 보이도록 크기를 되돌린다.
 /// </summary>
 public class InteractPrompt : MonoBehaviour
@@ -109,24 +109,60 @@ public class InteractPrompt : MonoBehaviour
             Mathf.Approximately(ls.z, 0f) ? uiScale : uiScale / ls.z);
     }
 
+    // [2026-12-02] 그림 사각형(투명 여백 포함)이 아니라 실제로 그려진 부분의 맨 위를 찾는다
+    //   예전: SpriteRenderer.bounds 맨 위 → 여백이 큰 그림은 너무 높게, 그걸 오브젝트마다 Prompt Offset 으로 손봐서 들쭉날쭉했음
+    static readonly System.Collections.Generic.List<Vector2> shapePts = new System.Collections.Generic.List<Vector2>();
+
     bool TryGetTop(Transform root, out Vector3 top)
     {
         bool found = false;
-        Bounds b = default;
+        float maxY = float.NegativeInfinity, minX = float.PositiveInfinity, maxX = float.NegativeInfinity;
+        void Add(Vector3 w)
+        {
+            found = true;
+            if (w.y > maxY) maxY = w.y;
+            if (w.x < minX) minX = w.x;
+            if (w.x > maxX) maxX = w.x;
+        }
+
         foreach (var r in root.GetComponentsInChildren<SpriteRenderer>())
         {
-            if (!r.enabled || r.sprite == null) continue;
-            if (!found) { b = r.bounds; found = true; } else b.Encapsulate(r.bounds);
+            if (!r.enabled || r.sprite == null || !r.gameObject.activeInHierarchy) continue;
+            Sprite s = r.sprite;
+            Matrix4x4 m = r.transform.localToWorldMatrix;
+            float fx = r.flipX ? -1f : 1f, fy = r.flipY ? -1f : 1f;
+            int shapes = s.GetPhysicsShapeCount();   // 투명을 뺀 외곽선 (유니티가 그림에서 자동으로 만듦)
+            if (shapes > 0)
+            {
+                for (int i = 0; i < shapes; i++)
+                {
+                    s.GetPhysicsShape(i, shapePts);
+                    foreach (Vector2 v in shapePts) Add(m.MultiplyPoint3x4(new Vector3(v.x * fx, v.y * fy, 0f)));
+                }
+            }
+            else
+            {
+                foreach (Vector2 v in s.vertices) Add(m.MultiplyPoint3x4(new Vector3(v.x * fx, v.y * fy, 0f)));   // Tight 메쉬면 그려진 모양
+            }
+        }
+        // Spine 같은 메쉬 그림 (글자 메쉬는 뺌)
+        foreach (var mr in root.GetComponentsInChildren<MeshRenderer>())
+        {
+            if (!mr.enabled || !mr.gameObject.activeInHierarchy || mr.GetComponent<TMP_Text>() != null) continue;
+            Bounds mb = mr.bounds;
+            if (mb.size.sqrMagnitude < 0.0001f) continue;
+            Add(new Vector3(mb.min.x, mb.max.y, 0f)); Add(new Vector3(mb.max.x, mb.max.y, 0f));
         }
         if (!found)
         {
             foreach (var c in root.GetComponentsInChildren<Collider2D>())
             {
                 if (!c.enabled || c.isTrigger) continue;
-                if (!found) { b = c.bounds; found = true; } else b.Encapsulate(c.bounds);
+                Bounds cb = c.bounds;
+                Add(new Vector3(cb.min.x, cb.max.y, 0f)); Add(new Vector3(cb.max.x, cb.max.y, 0f));
             }
         }
-        top = found ? new Vector3(b.center.x, b.max.y, root.position.z) : Vector3.zero;
+        top = found ? new Vector3((minX + maxX) * 0.5f, maxY, root.position.z) : Vector3.zero;
         return found;
     }
 }

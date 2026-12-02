@@ -11,7 +11,7 @@
 public class ScreenshotFreeze : MonoBehaviour
 {
     public const bool Enabled = true;
-    const KeyCode FreezeKey = KeyCode.F9;   // [2026-11-24] F8 → F9 (증강 시험 방 키와 겹침)
+    const KeyCode FreezeKey = KeyCode.F12;   // [2026-11-24] F8 → F9 (증강 시험 방 키와 겹침) · [2026-12-01] F9 → F12 (금고리 조절 패널 F9 와 겹침)
 
     static ScreenshotFreeze instance;
     bool frozen;
@@ -28,6 +28,7 @@ public class ScreenshotFreeze : MonoBehaviour
     void Update()
     {
         if (!Input.GetKeyDown(FreezeKey)) return;
+        if (!frozen && !DevKeys.On) return;   // [2026-12-01] 제작자 키가 켜져 있을 때만 멈춤 (풀기는 언제나)
 
         frozen = !frozen;
         if (frozen) GamePause.Push(this);

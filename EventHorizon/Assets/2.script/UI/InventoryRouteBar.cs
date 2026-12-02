@@ -6,6 +6,7 @@ using UnityEngine.UI;
 /// [2026-11-26 v2 · 시안 1-B] 인벤토리 맨 위 진행 줄 — 이번 스테이지(StageFlow 의 지금 그룹) 방들을 마름모로.
 ///  지나온 방 = 회색으로 채움, 지금 방 = 금색, 남은 방 = 빈 마름모 (전투 회색 · 중간보스/보스 붉은 테 · 상점 푸른 테).
 ///  견본 Node(자식 Edge · Fill) · Line 은 편집기에서 만든 것 (꺼 둠). 열릴 때마다 다시 그린다.
+///  [2026-12-02] 게임오버 화면(GameOverCanvas/…/Panel/RouteBar)도 이 컴포넌트를 쓴다 — 색 값만 다르게 넣어 '진행한 방만 노란 칸'으로 보인다.
 /// </summary>
 public class InventoryRouteBar : MonoBehaviour
 {
@@ -19,6 +20,11 @@ public class InventoryRouteBar : MonoBehaviour
     public Color doneColor = new Color(0.341f, 0.322f, 0.298f, 1f);    // 57524C
     public Color emptyFill = new Color(0.07f, 0.07f, 0.07f, 1f);
     public Color lineTodo = new Color(0.91f, 0.9f, 0.88f, 0.18f);
+    // [2026-12-02] 게임오버 화면용 옵션 (기본값은 예전과 같은 모습)
+    [Tooltip("지나온 구간의 선 색 (기본 = 지나온 방 색과 같은 값)")]
+    public Color lineDone = new Color(0.341f, 0.322f, 0.298f, 1f);
+    [Tooltip("켜면 지나온 방의 테두리도 채움 색(doneColor)으로 칠한다 — 색 구분 없이 '진행한 방만 채운' 모습")]
+    public bool fillEdgeWhenDone = false;
 
     readonly List<GameObject> made = new List<GameObject>();
 
@@ -49,7 +55,7 @@ public class InventoryRouteBar : MonoBehaviour
             var e = run[i];
             bool now = i == cur, done = i < cur;
             float s = e.kind == StageKind.Boss ? bossSize : e.kind == StageKind.MidBoss ? midBossSize : combatSize;
-            Color edge = now ? nowColor : (e.kind == StageKind.Boss || e.kind == StageKind.MidBoss) ? bossEdge : e.kind == StageKind.Shop ? shopEdge : combatEdge;
+            Color edge = now ? nowColor : (done && fillEdgeWhenDone) ? doneColor : (e.kind == StageKind.Boss || e.kind == StageKind.MidBoss) ? bossEdge : e.kind == StageKind.Shop ? shopEdge : combatEdge;
             var n = Instantiate(nodeTemplate, nodeTemplate.parent);
             n.gameObject.SetActive(true);
             n.name = "Node_" + (e.label ?? e.id);
@@ -65,7 +71,7 @@ public class InventoryRouteBar : MonoBehaviour
             {
                 var l = Instantiate(lineTemplate, lineTemplate.parent);
                 l.gameObject.SetActive(true);
-                l.GetComponent<Image>().color = done ? doneColor : lineTodo;
+                l.GetComponent<Image>().color = done ? lineDone : lineTodo;
                 made.Add(l.gameObject);
             }
         }

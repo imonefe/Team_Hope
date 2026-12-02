@@ -129,7 +129,7 @@ MonoBehaviour:
   attackDashDecelTime: 0.2
   dashSfx: {fileID: 8300000, guid: 1e69affa522343a3926a2da59bcd5207, type: 3}
   shootSfx: {fileID: 8300000, guid: f60ffc024a9f42cc986e1fe933d82653, type: 3}
-  shootSfxVolume: 0.5
+  shootSfxVolume: 0.53
   dashMaxHeightDiff: 1.2
   dashStopAtLedge: 1
   attackVariations: 1

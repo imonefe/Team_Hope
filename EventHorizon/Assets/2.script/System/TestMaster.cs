@@ -4,6 +4,11 @@ using System.Collections.Generic;
 
 public class TestMaster : MonoBehaviour
 {
+    /// <summary>[2026-12-02] 지금 씬에 있는 TestMaster (꺼진 컴포넌트도 포함, 꺼진 오브젝트는 제외). 관리자 스위치(DevKeys.AdminEnabled)가 씀</summary>
+    public static TestMaster Live { get; private set; }
+    void Awake() { Live = this; }
+    void OnDestroy() { if (Live == this) Live = null; }
+
     public MonsterSpawner[] spawners;
     public Stats playerStats;
 
@@ -29,6 +34,7 @@ public class TestMaster : MonoBehaviour
     {
         // [2026-11-24] Ctrl 을 누른 채로만 작동 — 숫자 1·2·3 은 증강 고르기 키와 겹치고,
         // 전시장에서 관람객이 숫자를 눌러 게임이 초기화(5)되거나 적이 지워지는(3) 일을 막음
+        if (!DevKeys.On) return;   // [2026-12-01] 제작자 키가 켜져 있을 때만 (Ctrl+Shift+Q)
         if (!(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))) return;
 
         // 1번: 몬스터 스폰

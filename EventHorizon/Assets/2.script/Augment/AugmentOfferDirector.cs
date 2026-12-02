@@ -80,7 +80,7 @@ public class AugmentOfferDirector : MonoBehaviour
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
     void Update()
     {
-        if (augmentTestRoom != null && Input.GetKeyDown(testRoomKey) && !GamePause.IsPaused && RoomManager.Instance != null)
+        if (augmentTestRoom != null && DevKeys.On && Input.GetKeyDown(testRoomKey) && !GamePause.IsPaused && RoomManager.Instance != null)   // [2026-12-01] 제작자 키
             RoomManager.Instance.LoadRoom(augmentTestRoom);
     }
 #endif

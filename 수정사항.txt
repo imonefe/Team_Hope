@@ -708,3 +708,255 @@
    지도 열기 중 바로 방을 불러와 포탈이 지워짐 → 밝아지는 첫 프레임 뒤 전환이 멈춤
  - Portal.cs OpenMapWithFade: 전환을 TransitionCanvas 에서 돌리게 변경 (방 불러오기 LoadRoomWithFade 와 같은 방식)
    백업: 백업\20261201_transition_fade\
+
+[2026-12-01] 제작자 키 켜기/끄기 (Ctrl+Shift+Q) + 운영자 종료 키 (Ctrl+0)
+ - 새 스크립트 2.script/System/DevKeys.cs: 제작자 키 스위치. 전시 모드에서 Ctrl+Shift+Q 로 켜고 끔 (에디터 시작값 켜짐 · 빌드 꺼짐, 전시 모드가 아니면 늘 켜짐)
+ - ExhibitionMode.cs: Ctrl+Shift+Q 2초 = 종료 → 누를 때마다 제작자 키 켜기/끄기 + 화면 안내. 운영자 종료 = 제작자 키가 켜졌을 때 Ctrl+0 (키패드 0 포함) 1초
+ - 제작자 키가 켜졌을 때만 작동: TestMaster(Ctrl+1~6) · AugmentOfferDirector(F8 모듈 시험 방) · ScreenshotFreeze(F9 멈춤, 풀기는 언제나) · Room1SGoldRingFx(F9 조절 패널 · 화면 구석 버튼)
+   백업: 백업\20261201_devkeys\
+ - PROJECT_MAP.md: 오늘 추가한 파일(불씨 핵 · 중간보스 이펙트 · SkillFaceEnemy · DevKeys · 2S 타일 시트) 반영 (백업 같은 폴더)
+
+[2026-12-01] 스크린샷 멈춤 키 F9 → F12 (ScreenshotFreeze.cs, 금고리 조절 패널 F9 와 겹치던 것도 해소). 제작자 키 안내 문구 · DevKeys 주석도 맞춤
+   백업: 백업\20261201_devkeys\ScreenshotFreeze_F9.cs
+
+[2026-12-01] 빗소리 반복음 추가: 5. Sound/SFX/기계_환경/Rain_Loop.wav (24초 · 스테레오 · 44.1kHz, 직접 합성 — 끝과 처음이 이어지게 만들어 이음매 없음). 아직 게임 어디에도 연결하지 않음
+ - [2026-12-01] Rain_Loop.wav 를 폭우 버전으로 교체 (같은 파일 덮어씀): 낮은 웅웅 · 두꺼운 몸통 강화, 굵은 빗방울 약 5배, 바람에 몰아치는 세기 변화, 음량 약 6.5dB 큼
+
+[2026-12-01] 에너지 모이는 소리 추가: 5. Sound/SFX/스킬/Energy_Charge.wav (2.9초 · 스테레오, 직접 합성 — 2.4초 동안 음이 올라가며 모이고 금속 핑으로 끝남). 아직 연결 안 됨
+ - [2026-12-01] Energy_Charge.wav 음높이 반음 6개 낮춤 (같은 파일 덮어씀, 길이 2.9초 그대로)
+ - [2026-12-01] Energy_Charge.wav 후반에 에코(0.13초 간격, 좌우 번갈아) · 떨림(음높이 ±3.5% + 크기) 추가, 에코 꼬리 때문에 길이 2.9초 → 3.8초 (모이는 구간 2.4초는 그대로)
+
+[2026-12-01] 보스 사망 소리 추가: 5. Sound/SFX/보스/Boss_Death.wav (3.6초 · 스테레오, 직접 합성 — 쿵 + 금속 파열 + 꺼져 가는 동력음 + 잔해 + 공간 울림). 아직 연결 안 됨 (BossController 에 소리 칸이 없음)
+
+[2026-12-01] 보스 · 중간보스 효과음 연결 (픽사베이 재생목록의 16개 — '사운드 추가 필요 목록' 문서 기준)
+ - 새 에디터 도구 Assets/Editor/BossSfxDownloader.cs: 에디터가 켜질 때 없는 파일을 한 번 받아 옴 (메뉴 EventHorizon ▸ 보스 효과음 내려받기 (픽사베이)).
+   받는 곳 5. Sound/SFX/보스/Pixabay/Pix_*.mp3 (16개), 파일마다 정해 둔 guid 로 .meta 를 같이 만들어 프리팹 칸과 바로 이어짐. 다 받은 뒤엔 지워도 됨
+ - MidBossTestBase.cs: 소리 칸 BossSfx(소리 · 음량 · 시작 위치 · 최대 길이) + 재생 오브젝트 BossSfxVoice + PlaySfx / StopSfx
+ - ArcherMidBoss.cs: 소리 칸 8개(활시위 당김 2 · 스코프 조준 · 스코프 폭발 · 횡 일격 · 화살비 · 도탄 포탈 · 화살 튕김)와 재생 12곳. 당김 라이저는 놓는 순간에 정점이 오게 시작 위치 자동 계산, 조준음은 마지막 조준선이 터지면 끊김
+ - SwordsmanMidBoss.cs: 소리 칸 7개(발도 베기 · 일직선 참격 · 검기 · 난무 차징 · 난무 파훼 · 패리 · 반격)와 재생 8곳
+ - BossController.cs: deathSfx · deathSfxVolume 추가, 처치(각본 패배 포함) 순간 재생 — MidBoss_Archer · MidBoss_Swordsman · 2boss · Boss1_IntroCutscene 에 VibrateTimeEffect4 연결
+ - MidBoss_Archer · MidBoss_Swordsman 프리팹: 소리 칸에 파일 · 음량 · 시작 위치 · 최대 길이 입력
+   백업: 백업\20261201_boss_sfx\
+
+[2026-12-01] 보스 효과음 ↔ 애니메이션 싱크 1차 조정 (백업: Desktop\백업\20261201_boss_sfx_sync)
+- 원인: 소리 파일의 타격 지점이 파일 시작보다 늦게 나오는데 사건 순간에 처음부터 틀었음 / 일부는 트는 시점이 그림의 핵심 순간과 달랐음
+- MidBossTestBase.cs: BossSfx 에 hitAt(파일 안 타격 위치) 추가, BossSfxVoice.PlayAt(칸, 몇 초 뒤) 추가 (늦춰 틀기 · 중간부터 틀기 · 0.015초 페이드 인), PlaySfxAt 추가
+- SwordsmanMidBoss.cs: 검기(준비 동작 시작에 틀어 발사 그림에 타격) · 패리(칼날 드러나는 그림) · 반격(실제로 베는 순간) · 난무 차징(칼 뽑는 그림)으로 시점 변경. 자세 붕괴 · 패턴 종료 때 늦춰 튼 소리 취소
+- ArcherMidBoss.cs: 라이저 정점을 '멈춤 + 놓는 그림까지 남은 시간'에 맞춤, drawRiserPeakTime 3.74 → 3.725
+- BossController.cs: deathSfxStartAt(0.36) 추가 — 처치음 앞 여백 건너뜀 (재생을 BossSfxVoice 로 변경)
+- MidBoss_Archer.prefab: 조준 0.06 / 폭발 0.14 / 횡 검기 0.085 / 화살비 1.15(최대 2.2초) / 도탄 튕김 0.48(최대 0.4초) 부터 재생
+- MidBoss_Swordsman.prefab: 일직선 참격 0.64 / 자세 붕괴 0.06 부터, 검기 · 차징 · 패리 · 반격에 hitAt 0.255 / 0.35 / 0.16 / 0.30
+- 확인: 파형 측정값으로 맞춤 (귀로 들은 것 아님). 유니티 컴파일은 에디터 창을 열어야 확인 가능
+
+[2026-12-01] 보스 효과음 싱크 2차 (백업: Desktop\백업\20261201_boss_sfx_sync2)
+- ArcherMidBoss.cs: 화살비 소리를 낙하 rainSfxLead(0.5초) 전에 먼저 재생 / 포탈 설치음을 ricoPortalSfxDelay(0.2초) 늦춤
+- SwordsmanMidBoss.cs: sfxRampageLine 추가 — 난무에서 붉은 선을 남길 때마다 바람 소리 (SwishSwooshWoosh51 재사용, 0.25초만)
+- MidBoss_Archer.prefab: 화살비 시작 위치 1.15 → 1.0, 최대 2.2 → 2.7초 / MidBoss_Swordsman.prefab: sfxRampageLine 값 입력
+- 확인: 파형 측정값 기준 (귀로 들은 것 아님), 컴파일은 유니티 창에서 확인 필요
+
+[2026-12-01] 화살비 낙하 전용 소리 추가
+- 새 파일: Assets\5. Sound\SFX\보스\Arrow_Rain_Fall.wav (1.7초, 직접 합성 — 내려가는 휘파람 바람 소리 여러 개가 점점 촘촘해짐)
+- ArcherMidBoss.cs: sfxRainFall 칸 추가, 화살이 닿기 rainSfxLead(0.5 → 0.6초) 전에 재생. 기존 화살비 소리(sfxRain)는 다시 낙하 시작 순간에 재생
+- MidBoss_Archer.prefab: sfxRainFall 연결(음량 0.75, 타격 위치 0.6), sfxRain 시작 1.15 / 최대 2.2초로 되돌림
+- PROJECT_MAP.md 갱신. 확인: 파형 수치만 봄 (귀로 들은 것 아님)
+
+[2026-12-01] Arrow_Rain_Fall.wav 에 강한 페이드 인 (1초에 걸쳐 가파르게 커짐) — 파일 교체
+- 소리가 커지는 지점이 1초로 밀려서, 재생 시점을 화살이 닿기 0.6 → 1.0초 전으로 앞당김 (ArcherMidBoss.rainSfxLead 1.0, 프리팹 sfxRainFall 타격 위치 1.0)
+
+[2026-12-01] 난무 붉은 선 전용 바람 소리 추가
+- 새 파일: Assets\5. Sound\SFX\보스\Rampage_Dash_Wind.wav (0.34초, 직접 합성 — 스치며 높아졌다 낮아지는 바람, 0.07초에 정점)
+- MidBoss_Swordsman.prefab: sfxRampageLine 을 재사용 소리(SwishSwooshWoosh51) → 이 파일로 교체, 음량 0.55 (이전 프리팹: 백업\20261201_boss_sfx_sync2\MidBoss_Swordsman_재사용소리.prefab)
+- PROJECT_MAP.md 갱신. 확인: 파형 수치만 봄 (귀로 들은 것 아님)
+
+[2026-12-01] Rampage_Dash_Wind.wav 를 더 얇고 높게 다시 만듦 (파일 교체, 0.30초)
+- 음 높이 0.9~4.5kHz → 2.4~8.4kHz, 대역을 좁히고 묵직한 저음 층 제거. 프리팹 값은 그대로
+
+[2026-12-01] Rampage_Dash_Wind.wav 를 처음 버전과 '얇고 높게' 버전의 중간으로 다시 만듦 (파일 교체, 0.32초)
+- 음 높이 1.5~6.2kHz, 저음 층은 처음의 절반 이하로 약하게. 프리팹 값은 그대로
+
+[2026-12-01] Rampage_Dash_Wind.wav 를 더 얇게 · 잡음을 줄여 다시 만듦 (파일 교체, 0.32초)
+- 높이는 그대로(1.5~6.2kHz), 소리 폭을 아주 좁히고 깨끗한 휘파람 음을 심으로 넣음. 저음 층 · 900Hz 아래 제거. 프리팹 값은 그대로
+
+[2026-12-01] Rampage_Dash_Wind.wav 를 '중간' 버전으로 되돌려 확정 (1.5~6.2kHz, 0.32초, 약한 저음 층)
+
+[2026-12-02] 2스테이지 문 그림 교체 (백업: Desktop\백업\20261202_door2s)
+- 새 파일: Assets\4. Art\Textures\Object\Door\door_2S.png (받은 그림 그대로, 2048×2048, 설정은 1S 문 door.png 와 같게)
+- Room2S_01 · 02 · 03 · 04 · 06, LobbyRoom_2S, ShopRoom_2S: 문(door) 인스턴스의 그림 · 닫힘 그림 · 열림 그림을 door_2S 로 덮어씀, 열림 애니메이션 끔 (그림이 1장이라 열리는 동작 없음)
+- 공용 door.prefab · 1S 방 · 튜토리얼 · 중간보스 방은 변경 없음. 코드 변경 없음
+- PROJECT_MAP.md 갱신. 확인: 프리팹 값만 확인, 유니티 화면에서는 아직 못 봄
+
+[2026-12-02] 검사 난무 소리 겹침 수정 + 붉은 선 소리 교체 (백업: Desktop\백업\20261202_rampage_sfx)
+- 원인: 난무 마지막에 8줄이 같은 순간에 베면서 SpawnLineSlash 가 줄마다 참격 소리를 틀어 같은 소리 8개가 겹침
+- SwordsmanMidBoss.cs: SpawnLineSlash 의 참격 소리를 0.05초 안에는 한 번만 재생 (lineSlashSfxAt)
+- 새 파일: Assets\5. Sound\SFX\보스\Collide_Fight.mp3 (받은 파일)
+- MidBoss_Swordsman.prefab: sfxRampageLine 을 Rampage_Dash_Wind → Collide_Fight 로 교체 (음량 0.35, 0.02초부터 0.22초만). Rampage_Dash_Wind.wav 파일은 남겨 둠
+- PROJECT_MAP.md 갱신. 확인: 파형 수치만 봄 (귀로 들은 것 아님), 컴파일은 유니티 창에서 확인 필요
+
+[2026-12-02] 검사 발도 마지막 타 소리 강화 (백업: Desktop\백업\20261202_iai_final_sfx)
+- SwordsmanMidBoss.cs: PlayIaiSfx(마지막 타 여부) 추가, 소리 칸 sfxIaiFinal · sfxIaiFinalBoom 추가. 베는 곳 2군데가 이 함수를 씀
+- MidBoss_Swordsman.prefab: sfxIaiFinal = SwordClash 음량 1.0 / sfxIaiFinalBoom = ExplosionUnderSnow 음량 0.55 (0.14초부터 1.4초) — 새 파일 없음
+- 1 · 2타는 그대로 (음량 0.7). 확인: 귀로 들은 것 아님, 컴파일은 유니티 창에서 확인 필요
+
+[2026-12-02] 받은 소리 3개 적용 (백업: Desktop\백업\20261202_sfx_3건)
+1. 발도: 받은 칼 뽑는 소리는 기존 Pix_FantasySwordUnsheath02.mp3 와 같은 파일이라 새로 넣지 않음. SwordsmanMidBoss.cs 에 sfxIaiUnsheath 칸 추가, 매 타 베기 소리에 겹침 (음량 0.6, 0.11초부터 0.6초 — 타격이 베는 순간에 오게)
+2. 1S 원거리 적: 새 파일 Assets\5. Sound\SFX\전투\원거리 발사\Shot_1S_SMG.wav (받은 SMG 소리에서 첫 한 발 0.28초만 잘라 끝을 짧게 줄임) + 원본 Shot_1S_SMG_원본.mp3. 1S_Ran01 · 1S_Ran02 shootSfx 를 Shot_1S_Orb.ogg → Shot_1S_SMG.wav 로 교체 (음량 0.5 그대로)
+3. 검사 그로기: 새 파일 Assets\5. Sound\SFX\보스\Sword_Breaking.mp3. MidBoss_Swordsman sfxBreak 를 Glass Breaking → 이 파일로 교체 (음량 0.8, 앞 무음 건너뛰어 0.24초부터 1.4초)
+- PROJECT_MAP.md 갱신. 확인: 파형 수치만 봄 (귀로 들은 것 아님), 컴파일은 유니티 창에서 확인 필요
+
+[2026-12-02] 발도 1 · 2타 소리 높이 조절 (백업: Desktop\백업\20261202_iai_pitch)
+- MidBossTestBase.cs: BossSfx 에 pitch 칸 추가 (기본 1 = 기존 소리 그대로), BossSfxVoice.Play 에 높이 인자 추가, PlayAt 이 높이에 맞춰 타격 시점 계산, PlaySfxPitch 추가
+- ArcherMidBoss.cs: 소리 재생이 pitch 칸을 따르게 (값은 1 이라 변화 없음)
+- SwordsmanMidBoss.cs: iaiPitch12 칸 추가 (기본 1.15) — 1 · 2타의 칼 소리 · 칼 뽑는 소리를 이 배율로 높여 재생, 3타는 원래 높이
+- 프리팹 값 변경 없음 (스크립트 기본값 1.15 가 들어감). 확인: 귀로 들은 것 아님, 컴파일은 유니티 창에서 확인 필요
+
+[2026-12-02] 검사 난무 차징(난무 전 대기) 시간 3 → 4초 (MidBoss_Swordsman.prefab rampageChargeTime, 백업: Desktop\백업\20261202_rampage_wait)
+- 차징 그림은 마지막 그림에서 1초 더 머묾. 끊어야 하는 피해량(최대 체력 12%)은 그대로라 플레이어가 끊을 시간이 1초 늘어남
+
+[2026-12-02] 2스테이지 문 — 바닥에 박혀 보이던 것 수정 + 20% 확대 (백업: Desktop\백업\20261202_door2s_pivot)
+- 원인: 문 기준점은 바닥 높이에 있는데 door_2S.png 피벗이 가운데라 그림 아래 절반이 바닥 밑으로 내려감
+- door_2S.png.meta: 피벗 가운데 → 아래 가운데 (0.5, 0)
+- 2S 방 7개 door 인스턴스: 그림(door_c) 크기 0.2539 → 0.3047 (×1.2), 들어가는 판정(BoxCollider2D) 중심 (0, 2.27) → (-0.07, 2.42), 크기 (4.29, 4.58) → (3.5, 4.84) — 바닥부터 문 그림 꼭대기까지, 문틀 너비에 맞춤
+- 문 위치 값 · 1S 문 · 공용 door.prefab 은 그대로
+
+[2026-12-02] 2S 로비 · 상점 NPC 상호작용 안 되던 것 수정 (백업: Desktop\백업\20261202_shopnpc_window)
+- 원인: ShopNpcTrigger 는 연결된 상점 창(window)이 없으면 상호작용을 막는데, 2S 상점 NPC 3명의 window 칸이 비어 있었음
+  · ShopRoom_2S: 처음(커밋 13e3bd52)부터 비어 있었음
+  · LobbyRoom_2S: 커밋 때는 연결돼 있었는데 오늘 02:40 무렵 유니티에서 프리팹이 다시 저장되며 연결이 끊김 (같은 저장에서 타일맵 값도 전부 다시 쓰임)
+- 두 프리팹: 아이템 · 스킬 · 능력치 강화 NPC 의 window 를 같은 방 안의 ItemShopCanvas · SkillShopCanvas · StatUpgradeCanvas 창에 다시 연결
+
+[2026-12-02] 상호작용 안내([F] ...) 위치 통일 (백업: Desktop\백업\20261202_prompt_pos)
+- 원인: 안내를 그림 사각형(투명 여백 포함)의 맨 위에 띄워서 여백 큰 그림은 너무 높았고, 그걸 오브젝트마다 promptOffset(-0.15 ~ +0.8)으로 손봐서 들쭉날쭉했음
+- InteractPrompt.cs TryGetTop: 그림의 투명을 뺀 외곽선(물리 모양, 없으면 메쉬 꼭짓점)에서 가장 높은 점 + gap(0.3)에 띄움. Spine 같은 메쉬 그림도 포함, 가로는 그려진 부분의 가운데
+- NPC 그림 3장(영복idle02 · 백이연idle · 용병idle) 메쉬 종류 FullRect → Tight (투명 여백을 빼고 그림 — 겉모습 변화 없음)
+- LobbyRoom · LobbyRoom_2S · ShopRoom_1S · ShopRoom_2S: 손으로 맞춘 promptOffset 높이 10곳 → 0
+- 확인: 유니티에서 아직 못 봄, 컴파일 확인 필요
+
+[2026-12-02] 2스테이지 탄 · 포탄 그림 교체 (백업: Desktop\백업\20261202_bullet2s)
+- 새 파일: Assets\4. Art\Textures\VFX\Projectile\bullet_2S.png — 받은 그림을 좌우 반전 (기존 탄은 앞이 오른쪽이라 날아가는 방향을 맞춤). 크기 421×213 · 300ppu · 가운데 기준으로 기존과 같음
+- 1.Prefab\Enemy\2S\bullet.prefab · missile.prefab: 그림을 bullet.png(투사체_0) → bullet_2S 로 교체. 판정 크기 · 배율은 그대로
+- 기존 bullet.png 는 남김. PROJECT_MAP.md 갱신. 확인: 유니티에서 아직 못 봄
+
+[2026-12-02] 2S 유도탄 꼬리 푸른 불꽃 파티클 (백업: Desktop\백업\20261202_missile_flame)
+- 새 파일: Assets\Editor\MissileFlameBuilder.cs — missile.prefab 에 자식 BlueFlame(파티클)이 없으면 유니티가 켜질 때 한 번 만들어 프리팹에 저장. 메뉴 EventHorizon ▸ 유도탄 푸른 불꽃 다시 만들기
+- 파티클: 탄 꼬리에서 뒤로 뿜음, 월드 좌표(날아간 길에 꼬리가 남음), 수명 0.15~0.3초, 크기 줄어듦, 흰빛 하늘색 → 파랑 → 투명, 재질 M2_dot_add(기존), 탄 바로 뒤에 그림
+- 새 이미지 없음. PROJECT_MAP.md 갱신
+
+[2026-12-02] 2S 유도탄(포탄) 타일맵 통과 (백업: Desktop\백업\20261202_missile_passground)
+- ProjectileBase.cs: passThroughGround 칸 추가 (기본 끔) — 켜면 ground 레이어(벽 · 바닥 타일맵)에 닿아도 사라지지 않음
+- missile.prefab: passThroughGround 켬. 일반 탄(bullet.prefab) · 1S 탄 · 플레이어 투사체는 그대로
+- 확인: 탄 콜라이더가 트리거라 물리적으로 부딪히지 않음 — 사라지게 하던 코드만 막으면 통과. 유도탄은 수명(lifetime 4초)이 끝나면 사라짐
+
+[2026-12-02] 2S 유도탄 수명 + 2S 근접 적 공격 소리 (백업: Desktop\백업\20261202_enemy_attack_sfx, 받은 원본 소리도 여기)
+- missile.prefab: lifetime 3 → 6초
+- Enemy.cs: attackSfx(여러 개면 겹쳐 재생) · attackSfxVolume(0.6) 칸 추가, 근접 공격 판정이 나오는 순간(SpawnHitbox) 재생
+- 새 파일 (5. Sound\SFX\전투): Enemy_Spd_Swish.wav(swish 0.58초부터 0.6초) · Enemy_Atk_Slash.wav(칼 베기 0.12초부터 0.6초) · Enemy_Impact.wav(타격음 0.07초부터 1.6초) — 소리 정점이 공격 판정 순간에 오게 앞 무음을 자름
+- Enemy_Spd: Swish / Enemy_Atk: Slash + Impact / Enemy_Dps: Impact
+- PROJECT_MAP.md 갱신. 확인: 파형 수치만 봄 (귀로 들은 것 아님), 컴파일은 유니티 창에서 확인 필요
+- [추가] Enemy_Dps 공격 소리를 3반음 낮춤: 새 파일 5. Sound\SFX\전투\Enemy_Dps_Impact.wav (Enemy_Impact 를 낮춘 것, 길이 1.6 → 1.9초). Enemy_Dps 만 이 파일로 교체, Enemy_Atk 는 그대로
+
+[2026-12-02] 효과음 크기 균형 (UX 기준) (백업: Desktop\백업\20261202_sfx_balance)
+- 방법: 소리 37개의 실제 크기(라우드니스, 0.4초 최대)를 재고 × 음량 칸으로 비교. 기준 = 플레이어 칼 타격(-11)
+  보스 큰 순간 -9 / 플레이어 피격 -11~13 / 보스 공격 -12 / 보스 경고음 -14~17 / 적 처치 -18 / 일반 적 공격 · 발사 -17~20 / 지속음 -22
+- 너무 작던 궁수 경고음 3개: 키운 사본 파일(+15 · +13 · +7dB)로 교체 — 시위 당김 -30 → -17, 라이저 -30 → -17, 조준음 -29 → -22
+- 궁수: 스코프 폭발 0.7→0.62, 횡 검기 0.7→0.88, 화살비 0.8→1, 포탈 0.55→0.45, 도탄 튕김 0.6→0.5
+- 검사: 발도 1·2타 0.7→0.87, 일직선 참격 0.7→0.8, 검기 0.7→0.81, 반격 0.7→0.86, 그로기 0.8→1, 패리 0.6→0.42, 발도 3타 폭발 0.55→0.62, 칼뽑기 겹침 0.6→0.38
+- 보스 처치(4개 보스): 0.8→0.62
+- 2S 근접 적: Atk 0.6→0.71 (타격음 파일 Enemy_Impact.wav 자체를 -5.2dB), Dps 0.6→0.41, Spd 0.6→1
+- 원거리 발사: 1S 0.5→0.65, 2S Ranged01 0.5→0.74, Ranged02 0.5→0.53
+- GameSfx: 플레이어 피격 0.7→1, 적 처치 0.55→0.85
+- 손대지 않음: 적 돌진(음량 칸 없음, -13으로 조금 큼), UI 소리, 플레이어 소리, BGM
+- 확인: 측정 수치 기준 (귀로 들은 것 아님)
+
+[2026-12-02] Ctrl+Shift+Q → 메뉴에 게임 종료 버튼 보이기 / 숨기기 (백업: Desktop\백업\20261202_quit_button)
+- ExhibitionMode.cs: 전시 모드가 숨기던 "게임 종료" 버튼(인트로 메뉴 · 게임 중 메뉴)을 Ctrl+Shift+Q 로 제작자 키가 켜져 있는 동안 다시 보이게 함. 숨긴 버튼을 기억했다가 다시 켬, 1초마다 새로 생긴 메뉴도 상태에 맞춤
+- 켜져 있으면 종료 요청(버튼 · Alt+F4)을 허용, 꺼지면 다시 막음
+- Ctrl+0 1초 종료 삭제. 안내 문구 변경. DevKeys.cs 주석 수정
+- 새 버튼은 만들지 않음 (원래 있던 버튼을 숨김 / 보임). 에디터에서는 제작자 키가 처음부터 켜져 있어 종료 버튼도 보임 — 빌드는 꺼진 채 시작
+- [추가] 게임 중 메뉴(GameMenuCanvas)의 "스테이지 선택" 버튼(OnClick = OpenStageSettings)도 제작자 키가 꺼져 있으면 숨기고 켜면 보이게 — ExhibitionMode.DevOnlyButtonMethods 에 추가. 안내 문구도 수정
+
+[2026-12-02] TestMaster = 관리자 기능 전체 스위치 (백업: Desktop\백업\20261202_admin_switch)
+- 끄는 법: SampleScene 의 TestMaster 컴포넌트(또는 그 오브젝트)를 끄고 씬 저장
+- 꺼지면 (일반 배포): 제작자 키(Ctrl+1~6 · F8 · F9 · F12) · Ctrl+Shift+Q 없음, 게임 종료 버튼 보임 · 종료 허용, 스테이지 선택 버튼 숨김, 인트로 설정 초기화 안 함
+- 켜지면 (전시): 지금과 같음 — Ctrl+Shift+Q 로 제작자 키 · 종료 버튼 · 스테이지 선택 버튼을 켜고 끔
+- DevKeys.cs: AdminEnabled 추가 (게임 씬에서는 TestMaster 를 직접, 인트로 등에서는 Resources/AdminSwitch.txt). On 이 AdminEnabled 를 따름
+- TestMaster.cs: Live (지금 씬의 TestMaster) 추가
+- ExhibitionMode.cs: 버튼별 보임 규칙(게임 종료 / 스테이지 선택), 종료 허용 규칙, 설정 초기화 · Ctrl+Shift+Q 를 관리자일 때만
+- 새 파일: Assets\Editor\AdminSwitchBaker.cs, Assets\Etc\Resources\AdminSwitch.txt (지금 값 1 = 켜짐)
+- PROJECT_MAP.md 갱신. 확인: 컴파일 · 동작은 유니티에서 확인 필요
+- [추가] 인트로 설정 초기화에서 소리 크기(전체 · 배경음 · 효과음)는 제외 — ExhibitionMode.ResetSettingsIfChanged 가 소리 크기를 비교하지 않고, 초기화 뒤 원래 소리 크기로 되돌림. 화면 흔들림 · 해상도 · 표시 옵션 · 조작 키는 지금처럼 초기화
+
+[2026-12-02] 인트로를 시안(가운데 정렬 · 배경 "지금" · 궤도선 진하게)과 같게 맞춤 (백업: Desktop\백업\인트로_가운데정렬_1202 — 작업 전 intro.unity · IntroLayout.cs)
+- 1차 적용은 실제 씬 구성(남색 배경 · 한글 굵은 메뉴 · 상자 선택 표시)을 유지해 시안과 달랐음 → 시안 기준으로 다시 맞춤. 아래는 최종 상태
+- IntroLayout.cs: measureFromCenter 추가 (켜면 타이틀 · 메뉴의 X 를 화면 가운데에서 잼). intro 씬에서 켬 — 타이틀 (-450, 252), 메뉴 (-235, 540)
+- 새 파일: Assets\6. Shader\UIOrbitLines.shader, Assets\4. Art\Materials\UI\M_IntroOrbit.mat (그림 파일 없이 계산으로 그리는 궤도선. 선 진하기 0.9 = 시안의 "무늬 진하게", 점 밝기 2.7)
+- intro.unity 궤도선: Title 첫 자식 OrbitLines (로고 별 문양 중심 (144.9, -22.7), 4400×4400)
+- intro.unity 카메라: 배경 남색(기본값) → 검정, Clear Flags = Solid Color
+- intro.unity 잔불(Embers): 켬, Canvas → IntroScreen 의 Darken 바로 뒤로 이동(Darken 에 가려지지 않게). 모양 재 조각→둥근 점, 채도 0→1, 밝기 0.7→1, 크기 22~46→14~32, 최대 36→48개, 아래쪽 붉은 기운 켬(높이 0.35, 알파 0.14)
+- intro.unity 타이틀: 부제(TitleSub "이벤트 호라이즌") 끔, 금색 선 가운데 (261.5, -198) · 높이 9→6 · 알파 0.9→1
+- intro.unity 메뉴: 버튼 기준점 가운데 · 470×96 · 간격 120→104. 큰 글자를 한글(게임 시작 / 설정 / 크레딧 / 나가기, HiKR 46)에서 영어(START / SETTINGS / CREDIT / EXIT, KoPub 돋움 Medium 40, 자간 16, 가운데 정렬)로 바꿈. 영어 보조 글자(Sub) 끔
+- intro.unity 버튼 색: 평소 회색(0.62)→미색(0.953, 0.937, 0.886), 올림 · 선택 → 금색(1, 0.902, 0.659), 누름 (0.851, 0.69, 0.38)
+- intro.unity 선택 표시(DECO) 끔. ButtonHighlightDeco 의 startOffset (-30,0)→(0,0), textOffset (10,0)→(0,0)
+- intro.unity 끔(삭제 아님): Pattern(육각 무늬), IllustrationArea(캐릭터 일러스트), TitleSub, DECO, 버튼별 Sub
+- 새 이미지 · 글꼴 소스 없음 (시안의 Oswald 글꼴은 프로젝트에 없어 KoPub 돋움 Medium 으로 대신함)
+- PROJECT_MAP.md 갱신. 확인: 실제 그림 파일로 합성한 예상 화면(백업 폴더의 미리보기_예상화면_2.png)과 시안을 나란히 비교. 컴파일 · 실제 화면은 유니티에서 확인 필요
+- [추가 09:55] 딱딱해 보이는 문제 + 선택 표시 복구 (백업: 같은 폴더의 intro_0953_사용자저장본.unity · UIEmberParticles.cs · UIOrbitLines_1차.shader)
+  - UIOrbitLines.shader: 선 가장자리를 화면 픽셀 크기에 맞춰 부드럽게(_Feather 0.9), 선 주변 번짐(_Soft 0.2 · _SoftWidth 6), 토막 끝이 서서히 사라짐(_EndFade 90), 선형 색 공간에서 투명도를 눈에 보이는 밝기 기준으로 보정, 금색 점에 옅은 빛 추가
+  - UIEmberParticles.cs: glowFalloff 추가 (기본 1 = 예전과 동일. 2 이상이면 붉은 기운 위쪽이 천천히 사라짐). intro 씬만 2.2 — 사용자가 저장한 높이 0.38 · 알파 0.043 은 그대로
+  - intro.unity 선택 표시(DECO) 다시 켬: 높이 96, 띠(Image (3))를 반으로 나눠 좌우 대칭(왼쪽 반은 좌우 뒤집음, Image (4) 추가) · 띠 알파 0.4, 오른쪽 막대(BarR) 추가
+  - 확인: 유니티가 꺼진 상태에서 파일만 수정. 컴파일 · 실제 화면은 유니티에서 확인 필요
+
+[2026-12-02] Noto Sans KR 글꼴 추가 — 인트로 메뉴 · 게임오버 화면
+- 새 파일: Assets\Etc\Font\NotoSansKR-Bold.ttf · NotoSansKR-Medium.ttf · NotoSansKR-Regular.ttf (사용자 제공, SIL Open Font License)
+- 새 파일: Assets\Editor\NotoFontSetup.cs — 유니티가 켜질 때 글꼴 에셋(NotoSansKR-○○ SDF.asset)이 없으면 1회 자동 실행. 메뉴 EventHorizon ▸ 글꼴 ▸ Noto Sans KR 만들고 인트로 · 게임오버에 입히기
+  - TMP 글꼴 에셋 3개 생성 (64pt · 여백 7 · SDF · 2048×2048 · 동적, 빌드 시 동적 데이터 비움). 줄 높이 · 기준선은 KoPub 돋움과 같은 비율(위 0.88 · 아래 -0.24 · 줄 높이 1.25)로 맞춤
+  - intro.unity: Menu 버튼 4개의 큰 글자(Text (TMP)) KoPub 돋움 Medium → Noto Sans KR Bold
+  - GameOverCanvas.prefab: Title · RetryButton/Text · StatsLabel · AugmentHeaderText · SubtitleText · RecordLabel → Bold / BossesKilledText · AugmentCountText · CurrencyText · EnemiesKilledText · StageText · PlayTimeText → Medium / KeywordLineText · StatsText · Stars → Regular
+- 손대지 않음: 인트로 크레딧 창, 꺼 둔 글자(TitleSub · 버튼 Sub), 글자 크기 · 색 · 자간
+- 확인: 스크립트는 TMP 3.0.7 소스와 대조해 작성. 실행 결과(에셋 생성 · 글꼴 교체)는 유니티에서 확인 필요 — 콘솔에 "[NotoFontSetup] 완료" 가 떠야 함
+
+[2026-12-02] 게임오버 "다시하기" 버튼이 흰 상자로 나오던 문제 (백업: Desktop\백업\게임오버_다시하기버튼_1202)
+- 원인: 버튼 Image 가 가리키던 그림(4. Art/UI/Frame/HP_bar.png 의 조각)이 예전 커밋 "로비 리디자인 00.02.00"에서 삭제되어 빈 참조 → 흰 상자 + 흰 글자라 글자도 안 보였음 (글꼴 교체와 무관, 그 전부터 있던 문제)
+- GameOverCanvas.prefab RetryButton: Image 그림을 설정 창 버튼과 같은 UIKeyBox.png(어두운 상자 + 얇은 테두리, 9분할)로 연결. 버튼 평소 색 흰색 → 0.62(설정 창 버튼과 같음, 올리면 밝아짐)
+- 새 이미지 소스 없음. 확인: 파일 값만 확인, 실제 화면은 유니티에서 확인 필요
+
+[2026-12-02] 게임오버 큰 패널 그림이 흐릿한 문제 — 새 그림으로 교체 (백업: Desktop\백업\게임오버_다시하기버튼_1202\GameOverCanvas_패널교체전.prefab)
+- 원인: 패널이 쓰던 inventori.png(1613×1934)가 웹(WebGL) 가져오기 설정에서 최대 1024 + Crunch 압축이라 절반 크기로 줄었다가 다시 늘어나 선이 뭉개짐. 그림 원본 자체는 선명함 (단순 업스케일로는 해결되지 않는 문제)
+- 새 파일: Assets\4. Art\Textures\UI\HUD\Panel_Frame_Sharp.png (512×1024, 9분할 테두리 140 — inventori.png 와 같은 디자인을 측정해서 다시 그림: 어두운 면 + 둥근 빛 + 머리띠 + 모서리로 갈수록 옅어지며 밖으로 뻗는 선). 웹 설정: 최대 1024 · 압축 안 함 (약 2MB)
+- GameOverCanvas.prefab Panel: 그림을 inventori.png → Panel_Frame_Sharp.png 로 교체 (크기 · 9분할 방식 그대로)
+- 손대지 않음: inventori.png 와 그것을 쓰는 다른 화면(ItemSwapCanvas · ShopCanvas_Base · StatUpgradeCanvas · SampleScene)
+- PROJECT_MAP.md 갱신. 확인: 9분할로 1800×1000 에 늘린 모습을 합성해 전후 비교. 실제 화면은 유니티에서 확인 필요
+
+[2026-12-02] inventori.png 를 쓰던 나머지 화면도 Panel_Frame_Sharp.png 로 교체 (백업: Desktop\백업\패널그림교체_1202 — 프리팹 3개 · SampleScene.unity)
+- 프리팹(파일에서 직접 교체, 각 1곳): ItemSwapCanvas(Panel/Window) · ShopCanvas_Base(Window) · StatUpgradeCanvas(Window) — 모두 9분할(Sliced)이라 크기 · 테두리 굵기 그대로
+- SampleScene: 유니티가 켜져 있어 파일을 직접 고치지 않고 새 스크립트 Assets\Editor\PanelSpriteSwap.cs 가 처리 — 씬 파일에 예전 그림이 남아 있으면 유니티 켜질 때 한 번 자동 실행(메뉴 EventHorizon ▸ 패널 그림 ▸ …). 대상 14곳: Canvers/InventoryPanel 아래 Back/Art 7개(9분할, 보이는 것) + 꺼져 있는 부모 Image 7개(OldCard · NewCard · KeywordPanel · OutPanel · NewPanel · StatusPanel · InventoryTab)
+- 손대지 않음: inventori.png 파일 자체(남겨 둠), _Test/VolumetricTest 씬(시험용, 빌드에 안 들어감)
+- 확인: 프리팹은 파일 값 확인. SampleScene 은 유니티 콘솔에 "[PanelSpriteSwap] 완료 — … 14개" 가 떠야 함
+
+[2026-12-02] 게임오버 제목 줄 정리 (백업: Desktop\백업\게임오버_제목줄정리_1202)
+- GameOverCanvas.prefab Divider: y -234 → -222 (GAME OVER 글자 아래 여백 약 41 → 약 30, 글자 위 여백과 같게. 스크린샷에서 잰 값 기준)
+- GameOverCanvas.prefab SubtitleText("○번째 스테이지에서 멈췄다 · 시간") 오브젝트 끔 — 게임 클리어 때의 "모든 스테이지를 해결했다" 줄도 같은 오브젝트라 함께 안 보임. 플레이 시간은 기록 칸에 그대로 있음
+- GameOverCanvas.prefab GameOverUI.noAugmentText: "얻은 모듈이 없다." → 빈 값 (머리글 "얻은 모듈"은 유지)
+- PanelSpriteSwap.cs: 플레이 중이라 건너뛴 경우 플레이를 끝냈을 때 다시 시도하도록 보완 (SampleScene 의 예전 패널 그림 14곳이 아직 안 바뀌어 있었음)
+- 시안만 제작(적용 안 함): 구분선을 인벤토리 진행 줄(InventoryRouteBar)로 바꾸는 안 A · B · C
+- 확인: 파일 값만 확인, 실제 화면은 유니티에서 확인 필요
+- [추가 10:36] 게임오버 구분선이 패널 테두리 밖으로 삐져나오던 것 정리 (백업: 같은 폴더의 GameOverCanvas_선정리전.prefab)
+  - Divider: x 90 · 폭 1620 → x 133 · 폭 1548 (양쪽 테두리 선 안쪽에 딱 맞음. 예전에는 양쪽으로 약 40씩 밖으로 나감)
+  - ColumnDivider: 높이 620 → 613 (아래 테두리 선 밖으로 약 4 나가던 것)
+  - 패널 그림 모서리에서 밖으로 뻗는 선은 원래 그림의 디자인이라 그대로 둠
+
+[2026-12-02] 게임오버 구분선 오른쪽 끝에 진행 줄 추가 — 시안 B · 노란 칸 규칙 (백업: Desktop\백업\게임오버_진행줄_1202)
+- InventoryRouteBar.cs: lineDone(지나온 구간 선 색) · fillEdgeWhenDone(지나온 방 테두리도 채움 색) 추가. 기본값은 예전과 같아 인벤토리 진행 줄은 변화 없음
+- GameOverCanvas.prefab: Panel 아래 RouteBar 추가 (SampleScene 인벤토리의 RouteBar · Node(Edge · Fill) · Line 구조를 복사). 위치 (1645, -223) · 오른쪽 가운데 정렬 · 구분선 위
+  - 색: 테두리 전부 회색(0.557, 0.541, 0.518), 지나온 방 + 쓰러진 방 = 노란 칸(0.89, 0.76, 0.494), 남은 방 = 빈 칸. 칸 사이 선은 투명(구분선이 대신함)
+  - 크기: 전투 14 · 중간보스 20 · 보스 25. 표시 범위는 인벤토리와 같이 쓰러진 스테이지의 방만
+- 확인: 파일 값만 확인. 컴파일 · 실제 화면은 유니티에서 확인 필요
+
+[2026-12-02] 웹 빌드 용량 줄이기 — docs.data.unityweb 106.5MB(깃허브 한도 100MB 초과) 대응 (백업: Desktop\백업\웹빌드_용량최적화_1202)
+- 원인: 지난 커밋 빌드는 96.4MB. 오늘 추가한 Noto Sans KR 글꼴 3개(개당 6.2MB, 압축 후 합계 약 9.2MB)가 대부분
+- Assets\Etc\Font\NotoSansKR-Bold · Medium · Regular.ttf: 필요한 글자만 남긴 파일로 교체 (6.2MB → 1.05MB, 압축 후 0.37MB). 원본은 백업 폴더의 글꼴_원본
+  - 남긴 글자 4,090자: 영문 · 숫자 · 기호 · 한글 자모 + 표준 상용 한글 2,350자 + 프로젝트(씬 · 프리팹 · 스크립트 · 데이터)에서 실제로 쓰인 글자 전부
+  - 뺀 글자: 한자 8,653자 · 가나 · 드문 한글 → 나오면 TMP 대체 글꼴(KoPub 돋움 Medium)로 표시됨
+  - 글자 번호(글리프 ID) · 줄 높이 값은 원본과 같게 유지 → 이미 만든 글꼴 에셋(NotoSansKR-○○ SDF)과 그대로 맞음
+- 새 파일: Assets\Editor\WebGLAudioQuality.cs — 배경 음악(5. Sound\BGM\Suno 9곡)에 WebGL 전용 설정(품질 100% → 70%)을 추가. 유니티 켜질 때 자동 1회, 메뉴 Build ▸ WebGL 배경 음악 품질 70% 적용. 기본 · PC 설정은 그대로
+- 손대지 않음: 압축 안 된 큰 그림 3장(mid_knight_hit · doorsprit · Girl — 대부분 투명이라 압축 후 2.6MB, 파일 크기 효과 작음), 다른 글꼴(GoshinGothic 13.5MB 등 — 수정 허용 여부 확인 필요)
+- 예상: 글꼴 -8.1MB, 음악 약 -9~10MB(추정) → 약 88~90MB. 확인: 글꼴 파일은 값 확인. 음악 설정과 실제 빌드 크기는 유니티에서 다시 빌드해 확인 필요. 음악 품질 차이는 귀로 확인하지 못함

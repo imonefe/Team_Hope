@@ -458,6 +458,7 @@ public class ArcherMidBoss : MidBossController
         if (isUnder) { transform.position += Vector3.up * underDepth; rigid.position = transform.position; }   // 땅속에서 죽으면 바닥 위로
         SetUnderground(false);
         ShowVisual(idleVisual);
+        StopSfx(scopeLockVoice); scopeLockVoice = null;   // [2026-12-01]
         base.OnTrueDeath();
     }
 
@@ -494,6 +495,7 @@ public class ArcherMidBoss : MidBossController
             default: yield return SafePattern(PushPattern(), "밀쳐내기"); break;
         }
         holdShotV = false; holdShotH = false;   // [2026-12-01] 시위 멈춤이 남지 않게
+        scopeLockCount = 0; StopSfx(scopeLockVoice); scopeLockVoice = null;   // [2026-12-01] 조준음이 남지 않게
         ShowVisual(idleVisual);
     }
 
@@ -543,6 +545,7 @@ public class ArcherMidBoss : MidBossController
         if (seq == null) yield break;
         ShowVisual(seq.gameObject);
         seq.Play();
+        PlaySfx(sfxDraw);   // [2026-12-01] 활시위 당김
         float guard = 0f;
         while (seq.CurrentFrame < releaseFrame && !seq.Finished && guard < 5f)
         {
@@ -553,12 +556,45 @@ public class ArcherMidBoss : MidBossController
 
     // [2026-11-30] 놓기 직전 그림(releaseFrame - 1)에서 hold 초 멈췄다가 놓는 그림까지 재생
     bool holdShotV, holdShotH;   // [2026-11-30]
+
+    [Header("[ 소리 (2026-12-01) ]")]
+    [Tooltip("활시위 당김 — 당기기 시작할 때")]
+    public BossSfx sfxDraw = new BossSfx();
+    [Tooltip("활시위 당김 — 당긴 채 멈춘 동안 올라가는 소리. 놓는 순간에 정점이 오도록 시작 위치를 자동으로 맞춤")]
+    public BossSfx sfxDrawRiser = new BossSfx();
+    [Tooltip("위 소리 파일에서 정점이 나오는 시간(초)")]
+    public float drawRiserPeakTime = 3.725f;
+    [Tooltip("스코프 조준선이 떠 있는 동안 (폭발하면 끊김)")]
+    public BossSfx sfxScopeLock = new BossSfx();
+    [Tooltip("스코프 폭발")]
+    public BossSfx sfxScopeBlast = new BossSfx();
+    [Tooltip("횡 일격 검기 발사")]
+    public BossSfx sfxLineWave = new BossSfx();
+    [Tooltip("화살비 (화살이 떨어지기 시작할 때 한 번)")]
+    public BossSfx sfxRain = new BossSfx();
+    [Tooltip("도탄 포탈 설치 (포탈마다)")]
+    public BossSfx sfxRicoPortal = new BossSfx();
+    [Tooltip("포탈 설치음을 포탈이 생긴 뒤 이 시간(초)만큼 늦춰 재생")]
+    public float ricoPortalSfxDelay = 0.2f;
+    [Tooltip("화살비 소리를 화살이 떨어지기 이 시간(초) 전에 먼저 재생")]
+    public float rainSfxLead = 1.0f;
+    [Tooltip("화살비가 바닥에 닿기 전, 떨어지는 소리 (직접 만든 Arrow_Rain_Fall)")]
+    public BossSfx sfxRainFall = new BossSfx();
+    [Tooltip("도탄 화살이 포탈을 지날 때 · 보스가 쳐낼 때")]
+    public BossSfx sfxRicoBounce = new BossSfx();
+    AudioSource scopeLockVoice; int scopeLockCount;
+    // 소리 칸 재생 (검사 쪽 MidBossTestBase 와 같은 방식 — 궁수는 그 부모를 쓰지 않아서 여기 따로 둠)
+    AudioSource PlaySfx(BossSfx s) { return s == null ? null : BossSfxVoice.Play(s.clip, s.volume, s.startAt, s.maxTime, 0f, s.pitch); }
+    AudioSource PlaySfx(BossSfx s, float startAt, float maxTime) { return s == null ? null : BossSfxVoice.Play(s.clip, s.volume, startAt, maxTime, 0f, s.pitch); }
+    AudioSource PlaySfxAt(BossSfx s, float eventIn) { return BossSfxVoice.PlayAt(s, eventIn); }   // [2026-12-01]
+    void StopSfx(AudioSource src, float fade = 0.1f) { BossSfxVoice.Stop(src, fade); }
     IEnumerator PlayShotHoldRelease(SpriteFrameSequence seq, int releaseFrame, float hold)
     {
         holdShotV = false; holdShotH = false;   // [2026-11-30] 이전 패턴이 멈춘 채 끊겼어도 풀고 시작
         if (seq == null) yield break;
         ShowVisual(seq.gameObject);
         seq.Play();
+        PlaySfx(sfxDraw);   // [2026-12-01] 활시위 당김
         float guard = 0f;
         while (seq.CurrentFrame < releaseFrame - 1 && !seq.Finished && guard < 5f)
         {
@@ -567,7 +603,11 @@ public class ArcherMidBoss : MidBossController
         }
         if (hold > 0f && (seq == shotV || seq == shotH))
         {
+            float tail = Mathf.Clamp(seq.TimeUntilFrame(releaseFrame) - seq.TimeUntilFrame(releaseFrame - 1), 0f, 0.5f);   // [2026-12-01] 멈춤이 풀린 뒤 놓는 그림까지 남은 시간
             if (seq == shotV) holdShotV = true; else holdShotH = true;
+            // [2026-12-01] 멈춘 동안 올라가는 소리 — 놓는 순간(hold 초 뒤)에 정점이 오게 시작 위치를 거꾸로 계산
+            float toRelease = hold + tail;   // 실제로 시위를 놓는 그림까지
+            PlaySfx(sfxDrawRiser, Mathf.Max(0f, drawRiserPeakTime - toRelease), toRelease + 0.15f);
             yield return PausableWait(hold);
             holdShotV = false; holdShotH = false;   // [2026-11-30] 횡도
         }
@@ -687,6 +727,7 @@ public class ArcherMidBoss : MidBossController
         bool useMark = scopeMarkPrefab != null;
         GameObject scope = Make(useMark ? scopeMarkPrefab : scopePrefab, RandomAroundPlayer(portal), Quaternion.identity);   // [2026-11-19] 플레이어 주변 일정 거리 랜덤 위치에서 등장
         SpriteRenderer sr = (!useMark && scope != null) ? scope.GetComponentInChildren<SpriteRenderer>() : null;
+        if (scope != null) { scopeLockCount++; if (scopeLockVoice == null) scopeLockVoice = PlaySfx(sfxScopeLock); }   // [2026-12-01] 조준음 (여러 개가 떠도 하나만)
         if (sr != null) sr.color = scopeColor;
         ParticleSystem[] ps = (useMark && scope != null) ? scope.GetComponentsInChildren<ParticleSystem>() : new ParticleSystem[0];
         if (useMark && scope != null && scopeMarkRingRadius > 0f)
@@ -792,6 +833,9 @@ public class ArcherMidBoss : MidBossController
             if (blast != null && scopeBlastBaseRadius > 0f)
                 blast.transform.localScale = scopeBlastFx.transform.localScale * (scopeStrikeRadius / scopeBlastBaseRadius);
         }
+        PlaySfx(sfxScopeBlast);   // [2026-12-01] 폭발음
+        scopeLockCount = Mathf.Max(0, scopeLockCount - 1);
+        if (scopeLockCount == 0) { StopSfx(scopeLockVoice); scopeLockVoice = null; }   // 마지막 조준선이 터지면 조준음 끊음
         HitPlayerCircle(spot, scopeStrikeRadius, scopeDamage, 0, 4f, 4f);   // 조준선 자리 반지름 scopeStrikeRadius 원 안이면 피해
         // [2026-11-28] 피해 순간: 고리 · 십자선은 멈춘 곳부터 끝까지 재생(디졸브), 숨겨 둔 입자 · 빛은 처음부터 다시 터짐 → 다 끝나면 지움
         if (useMark && scopeMarkPlayOnHit && scope != null)
@@ -981,7 +1025,12 @@ public class ArcherMidBoss : MidBossController
 
         yield return WaitSeqEnd(shotV);
         ShowVisual(idleVisual);
-        yield return PausableWait(Mathf.Max(0f, rainWarnTime - 0.3f));
+        // [2026-12-01] 화살이 떨어지기 rainSfxLead 초 전에 소리를 먼저 틀어, 날아오는 소리가 낙하보다 앞서 들리게
+        float rainWait = Mathf.Max(0f, rainWarnTime - 0.3f), rainLead = Mathf.Clamp(rainSfxLead, 0f, rainWait);
+        yield return PausableWait(rainWait - rainLead);
+        PlaySfxAt(sfxRainFall, rainLead);   // 떨어지는 소리 (전용) — 화살이 닿기 시작할 때 가장 촘촘해지게
+        yield return PausableWait(rainLead);
+        PlaySfx(sfxRain);   // 화살이 쏟아지는 소리
 
         // 화살비 — 위험 구간 안 무작위 x 에서 천장 위부터 바닥까지 (그림), 판정은 위험 구간 전체
         int n = Mathf.Max(1, rainArrowCount);
@@ -1043,6 +1092,7 @@ public class ArcherMidBoss : MidBossController
         Vector3 dir = (to - from).normalized;
         float len = Vector3.Distance(from, to);
         float ang = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+        PlaySfx(sfxLineWave);   // [2026-12-01] 검기 발사음
         GameObject streak = streakWaveFx != null
             ? SpawnStreakWave(from, ang, dir.x < 0f)                 // [2026-11-30] 검기 모양 투사체
             : Make(streakPrefab, from, Quaternion.Euler(0, 0, ang));
@@ -1260,14 +1310,14 @@ public class ArcherMidBoss : MidBossController
         yield return MoveArrowTo(arrow, () => entry, ricoRelaySpeed, 0.15f, RicoArrowHitRadius());
         ShowVisual(idleVisual);
         if (arrow == null) { CleanupWarn(segs); ClosePortal(entryPortal, crackPortal); foreach (var g in pairPortals) ClosePortal(g, crackPortal); yield break; }
-        Make(sparkFx, entry, Quaternion.identity, 0.6f);
+        Make(sparkFx, entry, Quaternion.identity, 0.6f); PlaySfx(sfxRicoBounce);   // [2026-12-01] 포탈 통과음
 
         // 쌍마다: 시작 포탈로 순간이동 → 끝 포탈까지 날아감 → 그 쌍의 선·포탈 정리
         for (int i = 0; i < pairN; i++)
         {
             TeleportArrow(arrow, starts[i]);
             SetArrowAngle(arrow, ends[i] - starts[i]);
-            Make(sparkFx, starts[i], Quaternion.identity, 0.6f);
+            Make(sparkFx, starts[i], Quaternion.identity, 0.6f); PlaySfx(sfxRicoBounce);   // [2026-12-01]
             int k = i;
             yield return MoveArrowTo(arrow, () => ends[k], ricoRelaySpeed, 0.15f, RicoArrowHitRadius());
             if (arrow == null) break;
@@ -1280,7 +1330,7 @@ public class ArcherMidBoss : MidBossController
 
         // ⑥ 마지막 쌍 끝 → E 에서 나와 보스에게 돌아옴
         TeleportArrow(arrow, entry);
-        Make(sparkFx, entry, Quaternion.identity, 0.6f);
+        Make(sparkFx, entry, Quaternion.identity, 0.6f); PlaySfx(sfxRicoBounce);   // [2026-12-01] 포탈 통과음
         yield return MoveArrowTo(arrow, () => transform.position + Vector3.up * bowOffsetH.y, ricoRelaySpeed, batDistance, RicoArrowHitRadius());
         ClosePortal(entryPortal, crackPortal);
         CleanupWarn(segs);
@@ -1290,6 +1340,7 @@ public class ArcherMidBoss : MidBossController
         ShowParry(arrow.transform.position.x >= transform.position.x ? 1 : -1);
         Make(ricoImpactFx != null ? ricoImpactFx : sparkFx, arrow.transform.position, Quaternion.identity, 1f);
         Vector2 toPlayer = player != null ? ((Vector2)(PlayerCenter() - arrow.transform.position)).normalized : new Vector2(lockedDir, 0f);
+        PlaySfx(sfxRicoBounce);   // [2026-12-01] 보스가 화살을 쳐냄
         Coroutine fly = StartCoroutine(MoveArrowUntilWall(arrow, toPlayer, batSpeed, 4f));
         yield return PausableWait(batPoseTime);
         ShowVisual(idleVisual);
@@ -1412,6 +1463,7 @@ public class ArcherMidBoss : MidBossController
     GameObject SpawnRicoPortal(Vector3 pos, Vector3 look, bool crack)
     {
         Vector2 d = look - pos;
+        if (sfxRicoPortal != null) BossSfxVoice.Play(sfxRicoPortal.clip, sfxRicoPortal.volume, sfxRicoPortal.startAt, sfxRicoPortal.maxTime, ricoPortalSfxDelay, sfxRicoPortal.pitch);   // [2026-12-01] 포탈 설치음 (조금 늦춰서)
         GameObject g = Make(crack ? ricoPortalPrefab : portalPrefab, pos, Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg));
         if (crack && g != null)
         {

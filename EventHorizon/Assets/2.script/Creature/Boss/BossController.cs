@@ -45,6 +45,11 @@ public abstract class BossController : MonoBehaviour
     public GameObject deathCanvas;
     [Tooltip("사망 연출 후 오브젝트 제거까지 대기 시간")]
     public float deathDelay = 1.5f;
+    [Tooltip("[2026-12-01] 처치 순간 소리 (비우면 없음)")]
+    public AudioClip deathSfx;
+    [Range(0f, 1f)] public float deathSfxVolume = 0.8f;
+    [Tooltip("[2026-12-01] 처치음을 이 시간(초)부터 재생 — 소리 앞의 여백을 건너뛰어 처치 순간에 바로 들리게")]
+    public float deathSfxStartAt = 0.36f;
 
     [Header("[ 처치 집계 ]")]
     [Tooltip("죽었을 때 '보스 처치 수'에 넣을지. 중간보스는 끔 (2026-11-17 추가)")]
@@ -494,6 +499,7 @@ public abstract class BossController : MonoBehaviour
         if (animator != null) animator.speed = 1f;   // [2026-11-17] 애니메이터 없음 대비
 
         OnDied?.Invoke();
+        BossSfxVoice.Play(deathSfx, deathSfxVolume, deathSfxStartAt, 0f);   // [2026-12-01] 처치음
 
         // 보스 처치 수 집계 + 재화 드랍(일반 적보다 많이)
         // [2026-11-17] 중간보스는 보스 처치 수에 넣지 않도록 끌 수 있게 (countAsBossKill)
@@ -530,6 +536,7 @@ public abstract class BossController : MonoBehaviour
         if (animator != null) animator.speed = 1f;
 
         OnDied?.Invoke();
+        BossSfxVoice.Play(deathSfx, deathSfxVolume, deathSfxStartAt, 0f);   // [2026-12-01] 처치음 (각본 패배도 같은 소리)
         if (countAsBossKill) RunManager.Instance?.RegisterBossKilled();
         RunManager.Instance?.DropRandomCurrency(transform.position, minCurrencyDrop, maxCurrencyDrop);
         int shards = countAsBossKill ? bossShardDrop : midBossShardDrop;

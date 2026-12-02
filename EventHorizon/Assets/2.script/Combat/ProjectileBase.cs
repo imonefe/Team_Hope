@@ -22,6 +22,9 @@ public abstract class ProjectileBase : MonoBehaviour
     [Tooltip("[2026-11-21] 대시 중인 플레이어에 닿으면 피해 없이 사라짐 (원거리 적 에너지 구체)")]
     public bool destroyOnDashContact = false;
 
+    [Tooltip("[2026-12-02] 켜면 벽 · 바닥(타일맵)에 닿아도 사라지지 않고 통과해 날아감")]
+    public bool passThroughGround = false;
+
     protected Rigidbody2D rigid;
     protected bool hit = false;
 
@@ -79,7 +82,7 @@ public abstract class ProjectileBase : MonoBehaviour
         if (Hitbox.IsHitboxCollider(other)) return;
 
         // [2026-10-10 추가] 벽·바닥(ground)에 닿으면 소멸 (한쪽 통과 발판 platform은 통과)
-        if (other.gameObject.layer == LayerMask.NameToLayer("ground"))
+        if (!passThroughGround && other.gameObject.layer == LayerMask.NameToLayer("ground"))   // [2026-12-02] 통과 켠 탄은 벽 · 바닥을 지나감
         {
             hit = true;
             if (hitEffectPrefab != null)

@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: GameSfx
   m_EditorClassIdentifier: 
   playerHurt: {fileID: 8300000, guid: 5b24f9d32593498ea7d010da0122deed, type: 3}
-  playerHurtVolume: 0.7
+  playerHurtVolume: 1
   enemySpawn: {fileID: 8300000, guid: 675610fe12e04d3db9f478ce1c8c9571, type: 3}
   enemySpawnVolume: 0.45
   enemyDeath: {fileID: 8300000, guid: 6b9212439c574682b19eb9fcb867739a, type: 3}
-  enemyDeathVolume: 0.55
+  enemyDeathVolume: 0.85
   augmentSelect: {fileID: 8300000, guid: 3324f45b88d24d03863825eb28cb7e2d, type: 3}
   augmentSelectVolume: 0.7
   windowOpen: {fileID: 8300000, guid: ab4c61e870f94d36b76c2e68eebab264, type: 3}

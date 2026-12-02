@@ -67,6 +67,16 @@ public abstract class MidBossTestBase : MidBossController
         live.Clear();
     }
 
+    // ───────────────────────── 소리 [2026-12-01] ─────────────────────────
+    /// <summary>소리 칸을 재생. startAt 부터 틀고 maxTime 이 지나면 짧게 줄이며 끊음 (0 = 끝까지). 돌려받은 것을 StopSfx 에 넘기면 중간에 끊을 수 있음</summary>
+    protected AudioSource PlaySfx(BossSfx s) { return s == null ? null : BossSfxVoice.Play(s.clip, s.volume, s.startAt, s.maxTime, 0f, s.pitch); }
+    /// <summary>[2026-12-02] 칸의 높이에 pitchMul 을 곱해 재생</summary>
+    protected AudioSource PlaySfxPitch(BossSfx s, float pitchMul) { return s == null ? null : BossSfxVoice.Play(s.clip, s.volume, s.startAt, s.maxTime, 0f, s.pitch * pitchMul); }
+    protected AudioSource PlaySfx(BossSfx s, float startAt, float maxTime) { return s == null ? null : BossSfxVoice.Play(s.clip, s.volume, startAt, maxTime, 0f, s.pitch); }
+    /// <summary>[2026-12-01] eventIn 초 뒤의 그림에 소리의 타격 지점(hitAt)이 오도록 재생</summary>
+    protected AudioSource PlaySfxAt(BossSfx s, float eventIn) { return BossSfxVoice.PlayAt(s, eventIn); }
+    protected void StopSfx(AudioSource src, float fade = 0.1f) { BossSfxVoice.Stop(src, fade); }
+
     // ───────────────────────── 그림 ─────────────────────────
     protected void SetLabel(string text) { SetLabel(text, Color.white); }
     protected void SetLabel(string text, Color color)
@@ -322,5 +332,106 @@ public abstract class MidBossTestBase : MidBossController
             if (!IsWorldPaused) t += Time.deltaTime;
             yield return null;
         }
+    }
+}
+
+/// <summary>[2026-12-01] 보스 소리 칸 — 인스펙터에서 소리 · 음량 · 시작 위치 · 최대 길이를 정한다</summary>
+[System.Serializable]
+public class BossSfx
+{
+    public AudioClip clip;
+    [Range(0f, 1f)] public float volume = 0.8f;
+    [Tooltip("이 시간(초)부터 재생 — 소리 앞의 무음을 건너뜀")]
+    public float startAt = 0f;
+    [Tooltip("이 시간(초)이 지나면 끊음. 0 이면 끝까지")]
+    public float maxTime = 0f;
+    [Tooltip("[2026-12-01] 소리 파일 안에서 타격(가장 센 순간)이 나오는 시간(초). 그림의 핵심 순간에 이 지점이 오도록 맞춰 틀 때 씀. 0 이면 안 씀")]
+    public float hitAt = 0f;
+    [Tooltip("[2026-12-02] 소리 높이 (1 = 원래, 1보다 크면 높고 빠르게, 작으면 낮고 느리게)")]
+    [Range(0.5f, 2f)] public float pitch = 1f;
+}
+
+/// <summary>[2026-12-01] 보스 소리 한 개를 재생하는 임시 오브젝트 (다 끝나면 스스로 지워짐). 보스가 지워져도 소리는 끝까지 남
+/// 화면 기준(2D) · 설정 창의 효과음 크기를 따름 · 시간 배율(슬로모션 · 일시정지)과 상관없이 실제 시간으로 끊음</summary>
+public class BossSfxVoice : MonoBehaviour
+{
+    AudioSource src;
+    float baseVol, stopAt = -1f, fade = 0.12f, born, maxTime, delay, fadeIn, sinceStart;
+    bool started;
+
+    public static AudioSource Play(AudioClip clip, float volume, float startAt, float maxTime) { return Play(clip, volume, startAt, maxTime, 0f); }
+
+    /// <summary>[2026-12-01] eventIn 초 뒤에 hitAt 지점이 들리도록 재생 — 앞부분이 그보다 길면 중간부터, 짧으면 늦춰서 튼다</summary>
+    public static AudioSource PlayAt(BossSfx s, float eventIn)
+    {
+        if (s == null || s.clip == null) return null;
+        float pit = s.pitch > 0.01f ? s.pitch : 1f;
+        float pre = Mathf.Max(0f, s.hitAt - s.startAt) / pit;   // 파일 안 시간을 실제 시간으로
+        if (eventIn >= pre) return Play(s.clip, s.volume, s.startAt, s.maxTime, eventIn - pre, pit);
+        return Play(s.clip, s.volume, Mathf.Max(s.startAt, s.hitAt - Mathf.Max(0f, eventIn) * pit), s.maxTime, 0f, pit);
+    }
+
+    public static AudioSource Play(AudioClip clip, float volume, float startAt, float maxTime, float delay) { return Play(clip, volume, startAt, maxTime, delay, 1f); }
+
+    /// <summary>[2026-12-02] 소리 높이(pitch)까지 정해서 재생</summary>
+    public static AudioSource Play(AudioClip clip, float volume, float startAt, float maxTime, float delay, float pitch)
+    {
+        if (clip == null) return null;
+        var go = new GameObject("BossSfx_" + clip.name);
+        var v = go.AddComponent<BossSfxVoice>();
+        v.src = go.AddComponent<AudioSource>();
+        v.src.playOnAwake = false;
+        v.src.spatialBlend = 0f;
+        v.src.clip = clip;
+        v.src.pitch = Mathf.Clamp(pitch, 0.5f, 2f);   // [2026-12-02]
+        v.baseVol = Mathf.Clamp01(volume) * GameSettings.SfxVolume;
+        v.src.volume = v.baseVol;
+        bool mid = startAt > 0f && startAt < clip.length - 0.02f;
+        if (mid) { v.src.time = startAt; v.fadeIn = 0.015f; v.src.volume = 0f; }   // 중간부터 틀 때 '틱' 소리가 나지 않게 아주 짧게 키움
+        v.maxTime = maxTime;
+        v.delay = Mathf.Max(0f, delay);
+        v.born = Time.unscaledTime;
+        if (v.delay <= 0f) v.Begin();
+        return v.src;
+    }
+
+    void Begin()
+    {
+        started = true; sinceStart = 0f;
+        src.Play();
+        born = Time.unscaledTime;
+        if (maxTime > 0f && stopAt < 0f) stopAt = born + maxTime;
+    }
+
+    public static void Stop(AudioSource s, float fadeTime)
+    {
+        if (s == null) return;
+        var v = s.GetComponent<BossSfxVoice>();
+        if (v == null) { s.Stop(); return; }
+        if (!v.started) { Destroy(v.gameObject); return; }   // 아직 틀기 전이면 그냥 취소
+        v.fade = Mathf.Max(0.01f, fadeTime);
+        v.stopAt = Time.unscaledTime + v.fade;
+    }
+
+    void Update()
+    {
+        if (src == null) { Destroy(gameObject); return; }
+        if (!started)
+        {
+            delay -= Time.deltaTime;   // 게임 시간으로 셈 (일시정지 · 슬로모션 동안은 그림도 멈추므로 같이 멈춤)
+            if (delay > 0f) return;
+            Begin();
+        }
+        float now = Time.unscaledTime;
+        float vol = baseVol;
+        if (fadeIn > 0f) { sinceStart += Time.unscaledDeltaTime; vol *= Mathf.Clamp01(sinceStart / fadeIn); }
+        if (stopAt > 0f)
+        {
+            float remain = stopAt - now;
+            if (remain <= 0f) { Destroy(gameObject); return; }
+            if (remain < fade) vol *= remain / fade;
+        }
+        src.volume = vol;
+        if (!src.isPlaying && now - born > 0.2f) Destroy(gameObject);
     }
 }

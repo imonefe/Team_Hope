@@ -221,7 +221,7 @@ public class Room1SGoldRingFx : MonoBehaviour
     void Update()
     {
         if (!Application.isPlaying || SkipPreviewCopyDuringPlay()) return;
-        try { if (Input.GetKeyDown(panelKey)) panelOpen = !panelOpen; }
+        try { if (DevKeys.On && Input.GetKeyDown(panelKey)) panelOpen = !panelOpen; }   // [2026-12-01] 제작자 키
         catch { /* In a project that uses only the new Input System, just give up the panel key */ }
     }
 
@@ -715,6 +715,7 @@ public class Room1SGoldRingFx : MonoBehaviour
     {
         if (!Application.isPlaying || SkipPreviewCopyDuringPlay()) return;
         if (!Application.isEditor && !Debug.isDebugBuild) return;
+        if (!DevKeys.On) return;   // [2026-12-01] 제작자 키가 꺼져 있으면 패널 · 버튼 숨김
 
         float sc = Mathf.Clamp(panelScale * Screen.height / 1080f, 0.7f, 2.5f);
         Matrix4x4 old = GUI.matrix;
