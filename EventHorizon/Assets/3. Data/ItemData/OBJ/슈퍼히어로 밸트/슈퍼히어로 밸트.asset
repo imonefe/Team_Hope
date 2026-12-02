@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3bab5a1b86ed2fe4ba8d5e9dbfbf9e25, type: 3}
   m_Name: 슈퍼히어로 밸트
   m_EditorClassIdentifier: 
-  itemName: 슈퍼히어로 밸트
+  itemName: "\uC288\uD37C\uD788\uC5B4\uB85C \uBCA8\uD2B8"
   description: 착용하면 신체가 강화되는 슈퍼히어로풍 벨트.
   icon: {fileID: -753785491, guid: 74c002325bfceac45ae1dbd64e70dd57, type: 3}
   itemType: 0

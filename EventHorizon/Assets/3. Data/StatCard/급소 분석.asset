@@ -21,7 +21,7 @@ MonoBehaviour:
     def: 0
     spd: 0
     pauseDuration: 0
-    critChance: 0.06
+    critChance: 0.09
     critMultiplier: 0
     atkPercent: 0
     defPercent: 0

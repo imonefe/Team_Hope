@@ -85,7 +85,8 @@ public class GameMenuController : MonoBehaviour
         // (예전 SelectOnFirstArrow 는 첫 선택만 해 주고 이동은 유니티 기본 내비게이션에 맡겼음)
         KeyboardMenuNav.Attach(gameObject,
             () => (creditsPanel != null && creditsPanel.activeInHierarchy) ? creditsPanel.transform
-                  : pausePanel != null ? pausePanel.transform : null,
+                  // [2026-12-02] 버튼이 PausePanel 밖(Image (1) 아래)으로 옮겨져 키보드 조작이 안 되던 문제 — 패널 안에 버튼이 없으면 창 전체에서 찾음
+                  : pausePanel != null && pausePanel.GetComponentInChildren<UnityEngine.UI.Button>(true) != null ? pausePanel.transform : transform,
             () => closing || SettingsWindow.IsOpen || StageSettingsWindow.BlocksEscape,   // [2026-11-29] 스테이지 설정 창이 위에 떠 있으면 뒤 메뉴 버튼이 같이 눌리지 않게
             () => firstSelected);
     }

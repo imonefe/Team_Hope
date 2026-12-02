@@ -104,6 +104,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Enemyeye: 6.18
   attackRange: 1.82
+  lineAttackMargin: 0.2
   chaseHoldTime: 0.5
   knockbackForce: 3
   knockbackDuration: 0.5
@@ -127,12 +128,14 @@ MonoBehaviour:
   hitboxFollowAttacker: 0
   attackDashDecelTime: 0.2
   dashSfx: {fileID: 8300000, guid: 1e69affa522343a3926a2da59bcd5207, type: 3}
-  dashMaxHeightDiff: 1.2
-  dashStopAtLedge: 1
-  attackVariations: 1
+  shootSfx: {fileID: 0}
+  shootSfxVolume: 0.5
   attackSfx:
   - {fileID: 8300000, guid: e1f2a3b4c5d64e7f8a9b0c1d2e3f4a54, type: 3}
   attackSfxVolume: 0.41
+  dashMaxHeightDiff: 1.2
+  dashStopAtLedge: 1
+  attackVariations: 1
   isGrounded: 0
   spawnIdleTime: 0.5
   NextMove: 1
@@ -170,6 +173,8 @@ MonoBehaviour:
   maxCritChance: 0.6
   advantage: 2
   healEffectPrefab: {fileID: 0}
+  healSfx: {fileID: 0}
+  healSfxVolume: 0.6
 --- !u!114 &7516261775715725256
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -253,7 +258,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0, y: 0.3}
+  m_Offset: {x: 0, y: 0.30977878}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -264,7 +269,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 1.29, y: 2}
+  m_Size: {x: 1.29, y: 1.9804423}
   m_EdgeRadius: 0
 --- !u!1 &7463759649162420568
 GameObject:

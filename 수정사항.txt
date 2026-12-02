@@ -960,3 +960,104 @@
 - 새 파일: Assets\Editor\WebGLAudioQuality.cs — 배경 음악(5. Sound\BGM\Suno 9곡)에 WebGL 전용 설정(품질 100% → 70%)을 추가. 유니티 켜질 때 자동 1회, 메뉴 Build ▸ WebGL 배경 음악 품질 70% 적용. 기본 · PC 설정은 그대로
 - 손대지 않음: 압축 안 된 큰 그림 3장(mid_knight_hit · doorsprit · Girl — 대부분 투명이라 압축 후 2.6MB, 파일 크기 효과 작음), 다른 글꼴(GoshinGothic 13.5MB 등 — 수정 허용 여부 확인 필요)
 - 예상: 글꼴 -8.1MB, 음악 약 -9~10MB(추정) → 약 88~90MB. 확인: 글꼴 파일은 값 확인. 음악 설정과 실제 빌드 크기는 유니티에서 다시 빌드해 확인 필요. 음악 품질 차이는 귀로 확인하지 못함
+
+[2026-12-02] 모듈 · 스탯 카드 수치와 설명 정리 — 'EventHorizon 모듈·스탯 카드 수정안' 문서 중 수치 · 설명 항목 (백업: Desktop\백업\모듈수치정리_1202)
+- 수치 (코드 + 설명 같이)
+  - 박제된 천재(92퍼센트): 떠올림 최대 12 → 6, 1개당 공격력 +2% → +3%, 2차 효과 6개 → 3개 (등 뒤 빛 조각 · 고리 연출 기준도 3개). 시연 분량(방 정리 8~9번)에서 채울 수 있게
+  - 반응속도 모듈(연격 카운터): 연격 1개당 공격 속도 {2/3/4}% → {1/1.5/2}%
+  - 가열 블레이드(검무): 과열 {1/2/3} → {1/1/2} (피해는 그대로)
+  - 조각난 데이터(기억 갈고리): 대시 관통 피해 {10/30/50}% → {40/60/80}%
+  - 영웅의 쉼터(잠깐의 휴식): 제자리 회복 초당 {3/4/5}% → {2/2.5/3}%
+  - 현상 재생기: 잔상이 다시 하는 공격 피해 50% → 80%
+  - 고친 코드: AugmentRuntime.cs · AugmentRuntime.Advanced.cs · AugmentRuntime.Keyword5.cs (숫자만, 동작 규칙은 그대로)
+- 스탯 카드 (3. Data\StatCard): 광폭화 공격력 18 → 14% · 과열 회로 27 → 22% · 살상 규약 22 → 30% · 유리 대포 40 → 45% · 조준 보정 치명타 확률 4 → 6% · 급소 분석 6 → 9% · 경량화 이동속도 2.5 → 5% · 얇은 장갑 4.5 → 7% · 반사 신경 4 → 8% · 비대 근육 최대 체력 40 → 35%, 이동속도 -6 → -12%
+  - 정밀 타격은 그대로 (치명타 배율 2배 기준으로 다시 계산하면 수정안과 기대 피해가 거의 같음)
+- 설명 (코드 동작에 맞춰 문구만): 급조된 장기 · 보조 두뇌 · 스텔스 우의(폭발은 연출이고 피해는 잔상이 닿을 때) · 긴급 나노봇 주입기 · 데이터 주입기(추가 피해 = 공격력 50%) · 마음의 양식 · AI 테스트 칩 · 고급 투시경(대시 속도 +80%) · 통신장비 YHS-927(헤네시 → 내 쪽, 초당 1.2m) · 애완 비서 CYJ-717(20% 확률, 제한 칸에 6초에 한 번 추가)
+  - '보스 제외' → '보스·중간보스 제외' (코드의 보스 판정에 중간보스도 들어감): 통신장비 YHS-927 · 진솔한 대화수단 · 마음의 양식
+  - 맞춤법: 고성능 랜즈 → 고성능 렌즈, 표적 보정랜즈 → 표적 보정 렌즈, 슈퍼히어로 밸트 → 슈퍼히어로 벨트 (화면에 나오는 이름 · 설명만. 파일 이름은 그대로)
+- 확인: 파일 값만 확인. 컴파일 · 실제 화면 · 손맛은 유니티에서 확인 필요
+
+[2026-12-02] 원거리 적 레이저 누락 수정 · 다음 스테이지 카드 미출현 확인용 로그 (백업: Desktop\백업\카드_레이저_1202)
+- 문제: 2스테이지 총잡이(Enemy_Ranged02)가 가끔 붉은 조준선 없이 총을 쏨
+  - 원인: 조준선은 공격 클립 0초의 EnemyLockDirection 신호로 켜지는데, Enemy.controller 의 '걷기 → 공격(Atk01)' 전환이 공격 모션을 16% 지점(약 0.18초)부터 재생 → 걷다가 공격하면 0초 신호를 건너뛰고 0.83초 발사 신호만 실행됨
+  - 수정: 4. Art\Character\Enemy\Stage2\ranged02\S2_ranged02_Atk.anim 의 EnemyLockDirection 신호 0초 → 0.25초 (걷다가 쏴도 발사 0.58초 전에 조준선이 뜸). 전환 설정(16%)은 근접 적도 같이 써서 그대로 둠
+- 문제: 다음 스테이지에 들어갔을 때 카드가 안 나옴 — 코드 · 방 프리팹 조건으로는 원인을 못 찾음
+  - AugmentOfferDirector.cs: 방에 들어설 때 보상 창을 주지 않은 이유, 5초 넘게 못 열 때 막고 있는 것(컷신 · 대화 · 상점 등), 창을 열었는지를 콘솔에 '[모듈 보상]' 으로 남김
+  - MapManager.cs: 문 선택 카드를 못 열고 예전 노드 지도로 넘어갈 때 이유를 남김
+  - 게임 동작은 바뀌지 않음 (로그만 추가)
+- 확인: 파일 값만 확인. 조준선 · 로그는 유니티에서 확인 필요
+
+[2026-12-02] 2스테이지 유도탄 — 대시로 닿으면 피해 없이 파괴 (백업: Desktop\백업\유도탄_대시파괴_1202)
+- 1.Prefab\Enemy\2S\missile.prefab: destroyOnDashContact 끔 → 켬. 1스테이지 원거리 적 에너지 구체와 같은 기존 기능(ProjectileBase)을 켠 것이라 코드 변경 없음
+- 확인: 파일 값만 확인. 실제 동작은 유니티에서 확인 필요
+
+[2026-12-02] 2스테이지 직선 탄 대시 파괴 · 유도탄 폭발 연출 · 그리는 순서 정리 (백업: Desktop\백업\유도탄_대시파괴_1202, Desktop\백업\2S_그리는순서_1202)
+- 1.Prefab\Enemy\2S\bullet.prefab (Enemy_Ranged02 직선 탄): destroyOnDashContact 켬 → 대시로 닿으면 피해 없이 사라짐
+- bullet.prefab · missile.prefab: 맞을 때 효과(hitEffectPrefab) 비어 있던 것 → FX_RicoImpact (1스테이지 에너지 구체 · 모듈 폭발과 같은 효과). 대시 파괴 · 벽 · 플레이어에 맞을 때 터지는 연출이 나옴
+- 그리는 순서 (2D 카메라는 직교 · 같은 순서 + 같은 z 면 앞뒤가 매 프레임 바뀌어 깜빡임)
+  - Enemy_Atk 몸통 4000 → 4001 (플레이어 4000 과 같아 겹치면 깜빡였음. 다른 2S 적과 같은 값)
+  - LobbyRoom_2S · ShopRoom_2S 의 Tilemap_BG 1002 → 1001 (함정 타일맵 1002 와 같았음)
+  - Enemy.cs: Start 추가 — 적이 생길 때 z 를 -0.001 ~ -0.064 로 하나씩 다르게 줌 (적끼리 겹칠 때 깜빡임 방지, 1스테이지 적도 적용). 2D 물리 · 판정은 z 를 쓰지 않음
+  - 정리된 순서: 배경 타일 1001 < 함정 1002 < 발판 1003 < 바닥 1004 < 문 2000 < 조준 레이저 3500 < 플레이어 4000 < 적 몸통 4001 < 적 투사체 4004~4005
+- 확인: 파일 값만 확인. 실제 화면은 유니티에서 확인 필요
+
+[2026-12-02] 일시정지 · 게임오버 창 키보드 조작 안 되던 문제 (백업: Desktop\백업\메뉴_키보드조작_1202)
+- 일시정지(GameMenuCanvas): 키보드 조작(KeyboardMenuNav)은 붙어 있었으나 버튼을 찾는 곳이 PausePanel 인데 실제 버튼 5개는 옆의 Image (1) 아래에 있어 버튼을 하나도 못 찾았음
+  - GameMenuController.cs: PausePanel 안에 버튼이 없으면 창 전체에서 버튼을 찾게 함 (프리팹은 그대로)
+- 게임오버(GameOverCanvas): 키보드 조작이 아예 없었음
+  - GameOverUI.cs: KeyboardMenuNav 붙임 (↑/↓, 엔터 · 스페이스 · F). 창이 뜨고 0.6초(keyboardSelectDelay) 뒤 '다시하기'를 선택 상태로 → 죽는 순간 누르던 키에 바로 눌리지 않음
+- 확인: 파일만 확인. 컴파일 · 실제 조작은 유니티에서 확인 필요
+
+[2026-12-02] 카드 등장음 추가 (백업: Desktop\백업\카드등장음_1202)
+- 새 파일: Assets\5. Sound\SFX\UI\Card_Appear.ogg — 수노 휙 소리(2.04초) 중 0.10~1.18초만 잘라 앞 0.01초 · 끝 0.3초 페이드, 피크 -1dB(원본 0dB로 꽉 차 있었음)
+- GameSfx.cs: cardAppear · cardAppearVolume(0.6) 칸과 CardAppear() 추가. GameSfx.asset 에 연결
+- AugmentOfferWindow.cs PlayIntro: 카드 한 장이 내려오기 시작할 때마다 CardAppear (모듈 · 스탯 · 문 선택 카드 공통). 소리의 가장 큰 곳(시작 0.33초 뒤)이 카드가 거의 내려앉는 때와 맞음. 등장 연출을 건너뛰면 한 번만 남
+- 확인: 파일만 확인. 소리는 들어 보지 못함. 컴파일 · 실제 재생은 유니티에서 확인 필요
+
+[2026-12-02] 2스테이지 전투방 5곳에 배경(모델 · 조명 · 날씨 · 대기 · 셰이더) 적용 (백업: Desktop\백업\2S배경적용_1202)
+- 출처: 받은 EventHorizon_Room2S_02 / Room2S_03 _EN_20261202.unitypackage 의 방 프리팹 (F 쪽 작업본)
+- 옮긴 것 (값 그대로, 파일ID 그대로): 원경 · 중경 · 근경 FBX (Background · Midground · Foreground, 위치 · 재질 등 덮어쓴 값 포함), LightShafts, 램프(Lamp_she3), 케이블 불꽃(Sparks_Cable), 바닥 판(Plane, 03), 박스 · 오브젝트 메쉬 · 불꽃 줄(02), 방 맨 위의 Room2SWeather · Room2SAtmosphere 설정. 방 조명(RoomLighting) 값도 받은 프리팹 값으로 바꿈
+- 안 옮긴 것: 타일맵(Grid), PlayerSpawner, endpont · 문, 몬스터 생성기(2sSp_*), SpawnTrigger, LowHealthVolume(저체력 화면 효과, 02 의 여분 3개 포함) — 지금 방의 것 그대로
+- 적용: Room2S_01 ← 03, Room2S_02 ← 02, Room2S_03 ← 03, Room2S_04 ← 02, Room2S_06 ← 03 (같은 이름끼리 + 나머지는 교차). 01 · 04 · 06 은 지형이 달라 배경 위치가 어긋날 수 있음
+- 새 파일 97개 (받은 GUID 그대로): 2.script/Lighting/Room2SAtmosphere · Room2SBrightness · Room2SCableSparks · Room2SLampBeam.cs, 2.script/Weather/Room2SWeather · Room2SWeatherProfile · Room2SWeatherSurfaces.cs, Editor/KoLabelDrawer · Room2SWeatherEditor.cs, 1.Prefab/Room/2S/Atmosphere (셰이더 5 · 재질 4), 1.Prefab/Room/2S/model (FBX 3), 6. Shader/GlitchBillboard, 4. Art 의 Room2S 재질 · 텍스처, MT/Stage1Map (재질 11 · 텍스처 55)
+- 덮어쓰지 않은 것: RoomLighting.cs · SpotLightDust.cs (받은 것과 코드는 같고 주석 · 글자만 다름), 타일 에셋 25개(타일맵용), 받은 방 프리팹 자체
+- 확인: 모든 참조(GUID · 파일ID)가 프로젝트 안에서 찾아지는 것까지 확인. 컴파일 · 실제 화면은 유니티에서 확인 필요
+
+[2026-12-02] 다음 스테이지 카드 안 나오던 원인 수정
+- 원인 (콘솔 [모듈 보상] 로그로 확인): SampleScene 의 RoomManager.startRoomPrefab 이 Room2S_01 로 들어가 있어, Room2S_01 에 들어가면 '시작 방'으로 판정 → 모듈 · 스탯 카드 건너뜀 + 로비 음악 + 퍼즈 게이지 초기화 판정까지 로비로 처리
+- RoomManager.cs: 스테이지 구성으로 진행 중이면 startRoomPrefab 으로 시작 방을 판정하지 않음 (IsStartPrefab). 씬 값은 그대로
+
+[2026-12-02] 카드 등장음 제거 · 2스테이지 배경 환경이 한 번씩은 다르게 나오게 (백업: Desktop\백업\카드음제거_배경교차_1202)
+- AugmentOfferWindow.cs: 카드 등장음 호출 줄 뺌 (주석으로 남김). GameSfx.asset 의 cardAppear 칸 비움. Card_Appear.ogg 파일과 GameSfx.CardAppear() 는 남아 있음 (안 쓰임)
+- MapManager.cs: PickRoomVaried · EnvKey 추가 — 같은 스테이지에서 이미 나온 배경 환경(방의 Room2SWeather 고정 날씨: 잠금 날씨 또는 고정 '현재 날씨')이 있으면, 아직 안 나온 환경의 방이 남아 있는 한 그중에서 뽑음
+  - 2S: 맑음 = Room2S_02 · 04, 이슬비(잠금) = Room2S_01 · 03 · 06 → 전투 3칸 중 첫 두 칸이 반드시 서로 다른 환경
+  - 날씨 없는 방 · 날씨가 랜덤/이어받기인 방은 규칙에서 빠지고 예전처럼 뽑음 (1S 방들은 영향 없음)
+- 참고: 3. Data/MapData/2S/CombatMap 목록 5번째 칸이 없는 파일(Room2S_05 로 보임)을 가리킴 — 원래도 건너뛰어져서 그대로 둠
+- 확인: 파일만 확인. 컴파일 · 실제 진행은 유니티에서 확인 필요
+
+[2026-12-02 저녁] 깃 빌드 최적화 2차 — docs.data.unityweb 121.2MB (깃허브 한도 100MB 초과) (백업: Desktop\백업\깃빌드최적화_1202_2\meta)
+- 원인: 2S 배경을 넣으며 들어온 MT/Stage1Map 텍스처 55장(빌드에서 20.9MB, 압축된 형식이라 빌드 압축으로 거의 안 줄어듦) + 간판 텍스처. 그리고 오전에 넣은 WebGLAudioQuality 가 "9곡 적용" 로그만 남기고 실제 설정(meta)은 저장되지 않아 배경 음악 31.8MB 가 그대로였음
+- 모두 WebGL 전용 설정만 바꿈 (에디터 · PC 화면과 설정은 그대로)
+  - MT/Stage1Map/Textures 55장: Crunch 압축 켬(품질 50). BaseColor · Normal 은 최대 1024 그대로, AO · Height · MetallicSmoothness 는 512
+  - Sign_FacilityInfo · Sign_Sector07: 최대 2048 → 1024
+  - 배경 음악 9곡(5. Sound/BGM/Suno/*_Loop.ogg): .meta 에 WebGL 전용 설정을 직접 넣음, 품질 100% → 60%
+- 예상: 약 121MB → 88~90MB (추정). 다시 빌드해서 확인 필요. 음질 차이는 들어 보지 못함
+- 확인할 것: 배경 음악 하나의 인스펙터 WebGL 탭에 Override 가 켜져 있고 Quality 60 인지 (안 켜져 있으면 meta 형식이 맞지 않은 것)
+
+[2026-12-02 밤] 깃 빌드 최적화 3차 — 121MB 빌드 파일을 직접 풀어서 원인 확인 (백업: Desktop\백업\깃빌드최적화_1202_3)
+- 확인 결과 (docs.data.unityweb 안 데이터 134MB): 배경음악 34.8MB · 텍스처 55.8MB · 폰트 원본 16.6MB · 메쉬 3.9MB
+  - 2차에서 넣은 배경음악 60% 설정은 meta 에 들어 있으나, 지난 빌드는 유니티가 설정을 읽기 전에 끝나 반영 안 됨 ("player data was not rebuilt")
+  - 'WebGL 텍스처 최적화' 도구가 빌드 직전에 노멀맵을 무압축 1024 로 되돌려 2S 배경 노멀맵 13장(8.4MB)이 그대로였음
+  - 플레이어 시트(hammercombo 등)는 Player_Atlas 로 압축돼 들어가 있어 문제 아님 (도구 보고서 오판)
+- mid_knight_hit.png: 오른쪽에 투명 17px 추가 6927→6944 (웹에서 4096x2416 으로 줄어 4의 배수 → 압축 가능). 스프라이트 칸 좌표 그대로
+- Girl.png: 오른쪽에 투명 8px 추가 3184→3192 (웹 1204x2048). 중심 피벗이 0.1% 정도 옮겨짐
+- doorsprit.png: 밉맵 끔 (2의 거듭제곱이 아닌 그림 + 밉맵이면 웹에서 압축 불가). PC 에서도 밉맵 꺼짐
+- Editor/WebGLTextureOptimizer.cs: 노멀맵 웹 설정 무압축 1024 → Crunch 품질 50 · 최대 512, 일반 텍스처(3D 등) Crunch 품질 70 → 50
+- 안 건드림: 한글 동적 폰트(빼면 글자 깨짐), 간판 텍스처(받은 배경 그대로 유지)
+- 예상 약 90MB 전후 (추정). 빌드 후 확인 필요. 음질 · 노멀맵 화질 차이는 확인 못 함
+
+[2026-12-02 밤] 깃 빌드 최적화 4차 — 3차 후 109.6MB (텍스처 55.8 → 44.4MB 로 줄었으나 아직 100MB 초과) (백업: Desktop\백업\깃빌드최적화_1202_4)
+- 새 빌드 파일 분석: 배경음악이 그대로 34.8MB. 웹 빌드는 음악을 AAC 로 다시 만드는데, WebGL 전용 음질 설정은 유니티가 받지 않음(오디오에 WebGL 탭 설정이 적용되지 않음) → 기본 음질(품질 100% = 약 192kbps)로 들어가고 있었음. 효과음(품질 70%)은 약 160kbps 로 들어가는 것 확인
+- 배경음악 9곡(5. Sound/BGM/Suno/*_Loop.ogg): 기본 설정의 품질 100% → 30% (웹에서 약 120kbps 예상). PC 빌드 음질도 같이 내려감. 쓸모없는 WebGL 칸 설정은 남겨 둠(영향 없음)
+- Etc/Ultra Skybox Fog/Textures/rustig_koppie_4k.hdr: 웹 최대 크기 1024 → 256 (빌드에서 4MB 차지하던 하늘 큐브맵. 2D 화면이라 반사·주변광용)
+- 예상 약 94~97MB (음질 → 용량 비율은 추정). 음질 차이는 들어 보지 못함

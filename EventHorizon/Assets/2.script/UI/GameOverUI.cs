@@ -76,6 +76,21 @@ public class GameOverUI : MonoBehaviour
         UIButtonJuice.Attach(retryButton);
         if (GetComponent<UIPanelAnimator>() == null)
             gameObject.AddComponent<UIPanelAnimator>();
+
+        // [2026-12-02] 키보드 조작 — 인트로 · 일시정지 메뉴와 같은 공용 컴포넌트 (↑/↓ 고르기, 엔터 · 스페이스 · F 결정)
+        KeyboardMenuNav.Attach(gameObject, () => transform, () => false, () => retryButton != null ? retryButton.gameObject : null);
+    }
+
+    [Tooltip("[2026-12-02] 창이 뜬 뒤 '다시하기'를 키보드 선택 상태로 만들기까지 (실제 시간 초) — 죽는 순간 누르던 키에 바로 눌리지 않게")]
+    public float keyboardSelectDelay = 0.6f;
+
+    System.Collections.IEnumerator SelectRetryLater()
+    {
+        if (UnityEngine.EventSystems.EventSystem.current != null) UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
+        yield return new WaitForSecondsRealtime(keyboardSelectDelay);
+        var es = UnityEngine.EventSystems.EventSystem.current;
+        if (es != null && retryButton != null && retryButton.isActiveAndEnabled && es.currentSelectedGameObject == null)
+            es.SetSelectedGameObject(retryButton.gameObject);
     }
 
     /// <summary>게임오버 시 CharacterManager.GameOver()에서 호출. finalStats는 마지막으로 죽은 캐릭터의 Stats.</summary>
@@ -84,6 +99,7 @@ public class GameOverUI : MonoBehaviour
         if (titleText != null && gameOverTitle != null) titleText.text = gameOverTitle;   // [2026-11-21]
         gameObject.SetActive(true);
         GamePause.Push(GamePause.GameOver);
+        StartCoroutine(SelectRetryLater());   // [2026-12-02] 키보드로 바로 다시하기
 
         float playTime = RunManager.Instance != null ? RunManager.Instance.GetPlayTime() : 0f;
         int enemies = RunManager.Instance != null ? RunManager.Instance.EnemiesKilled : 0;

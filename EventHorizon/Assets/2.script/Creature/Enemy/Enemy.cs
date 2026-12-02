@@ -185,6 +185,16 @@ public class Enemy : MonoBehaviour
     Stats stats;
     Transform player;
 
+    // [2026-12-02] 겹친 적끼리 깜빡이던 문제(Z 클리핑) — 적 스프라이트는 정렬 순서가 같고 z도 전부 0이라
+    //  직교 카메라가 앞뒤를 매 프레임 다르게 그렸다. 적이 생길 때 z를 0.001씩 다르게 줘서 앞뒤를 고정한다 (2D 물리 · 판정은 z를 쓰지 않음)
+    static int depthSeq;
+    void Start()
+    {
+        Vector3 p = transform.position;
+        p.z = -0.001f * (1 + depthSeq++ % 64);
+        transform.position = p;
+    }
+
     void Awake()
     {
         rigid = GetComponent<Rigidbody2D>();

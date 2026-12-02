@@ -55,8 +55,14 @@ public class RoomManager : MonoBehaviour
     // [2026-11-07] 로비 판정: 게임 시작 방이거나, 허수아비(TrainingDummy)가 놓인 방
     bool IsLobbyRoom(GameObject roomPrefab)
     {
-        return roomPrefab == startRoomPrefab || roomPrefab.GetComponentInChildren<TrainingDummy>(true) != null;
+        return IsStartPrefab(roomPrefab) || roomPrefab.GetComponentInChildren<TrainingDummy>(true) != null;
     }
+
+    // [2026-12-02] 씬의 startRoomPrefab 이 Room2S_01(전투방)로 들어가 있어, 스테이지 구성대로 진행하는 판에서 Room2S_01 에 들어가면
+    //  '시작 방'으로 판정돼 모듈 · 스탯 카드가 안 나오고(AugmentOfferDirector) 로비 음악이 나왔다.
+    //  스테이지 구성으로 진행 중이면 시작 방은 구성의 첫 칸이 정하므로 startRoomPrefab 으로 판정하지 않는다
+    bool IsStartPrefab(GameObject roomPrefab)
+        => roomPrefab == startRoomPrefab && !(MapManager.Instance != null && MapManager.Instance.PlanActive);
 
     public void LoadRoom(GameObject roomPrefab)
     {
@@ -125,7 +131,7 @@ public class RoomManager : MonoBehaviour
             testMaster.RefreshSpawners();
         }
 
-        OnRoomLoaded?.Invoke(room, roomPrefab == startRoomPrefab);   // [2026-10-18 추가]
+        OnRoomLoaded?.Invoke(room, IsStartPrefab(roomPrefab));   // [2026-10-18 추가] [2026-12-02] 스테이지 구성 진행 중엔 false
     }
 
     // 맵 전환 시 호출 — 이전 맵에서 스폰된 것들 중 게임 시작부터 있던 영구 오브젝트가 아닌 건 전부 삭제.

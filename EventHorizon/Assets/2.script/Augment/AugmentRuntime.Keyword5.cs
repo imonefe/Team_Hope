@@ -102,7 +102,7 @@ public partial class AugmentRuntime
         lastFinisher = Time.time; Proc("검무");
         // [2026-11-27] 불처럼 보이게: 불꽃 혀 · 불티 · 연기가 뒤로 남는 새 검기 (메뉴 EventHorizon/이펙트 v2 만들기). 없으면 예전 메쉬 검기
         string waveFx = Resources.Load<GameObject>("KeywordFx/KW2_Heat_Wave") != null ? "KW2_Heat_Wave" : "KW_Dance_SwordWave";
-        StartCoroutine(SwordWave(PCenter, tag.facing, 6f, ByLevel(lvDance, 1.0f, 1.5f, 2.0f), (int)ByLevel(lvDance, 1, 2, 3), waveFx, OverheatColor));
+        StartCoroutine(SwordWave(PCenter, tag.facing, 6f, ByLevel(lvDance, 1.0f, 1.5f, 2.0f), (int)ByLevel(lvDance, 1, 1, 2), waveFx, OverheatColor));   // [2026-12-02] 과열 1/2/3 → 1/1/2 (피해와 과열이 같이 올라 3레벨이 너무 셌음)
     }
 
     IEnumerator SwordWave(Vector3 from, int dir, float length, float ratio, int heat, string fx, Color sparkColor)

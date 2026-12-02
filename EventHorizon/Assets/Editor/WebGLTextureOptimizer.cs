@@ -192,9 +192,9 @@ public static class WebGLTextureOptimizer
                 n.format = TextureImporterFormat.Automatic;
                 n.textureCompression = TextureImporterCompression.Compressed;
                 if (isSpine) { n.maxTextureSize = Mathf.Min(4096, Mathf.NextPowerOfTwo(Mathf.Max(w, h))); n.crunchedCompression = true; n.compressionQuality = 90; }
-                else if (tt == TextureImporterType.NormalMap) { n.maxTextureSize = Mathf.Min(ti.maxTextureSize, 1024); n.crunchedCompression = false; }
+                else if (tt == TextureImporterType.NormalMap) { n.maxTextureSize = Mathf.Min(ti.maxTextureSize, 512); n.crunchedCompression = true; n.compressionQuality = 50; }   // [12-02] 2S 배경 노멀맵 13장이 무압축 1024 로 8.4MB → Crunch + 512
                 else if (isSprite) { n.maxTextureSize = Mathf.Min(ti.maxTextureSize, 4096); n.crunchedCompression = true; n.compressionQuality = 80; }
-                else { n.maxTextureSize = Mathf.Min(ti.maxTextureSize, 1024); n.crunchedCompression = true; n.compressionQuality = 70; }
+                else { n.maxTextureSize = Mathf.Min(ti.maxTextureSize, 1024); n.crunchedCompression = true; n.compressionQuality = 50; }   // [12-02] 70 → 50 (웹 용량)
                 p.newWeb = n;            // 같으면 맨 끝에서 지움
                 target = n;
             }

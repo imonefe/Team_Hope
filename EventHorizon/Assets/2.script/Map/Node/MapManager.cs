@@ -660,7 +660,8 @@ public class MapManager : PersistentSingleton<MapManager>
     bool OpenDoorChoice(StagePlan.Entry next)
     {
         var w = AugmentOfferDirector.Instance != null ? AugmentOfferDirector.Instance.window : null;
-        if (w == null || w.IsOpen) return false;
+        // [2026-12-02] '다음 스테이지에서 카드가 안 나옴' 확인용 로그 (동작은 그대로)
+        if (w == null || w.IsOpen) { Debug.Log("[모듈 보상] 문 선택 카드 못 엶: " + (w == null ? "창 없음 (AugmentOfferDirector 없음)" : "창이 이미 열려 있음") + " → 예전 노드 지도로"); return false; }
         int index = StageFlow.Current + 1;
         bool combat = next.kind == StageKind.Combat;
         bool stage2 = next.group == "2S";
@@ -741,6 +742,31 @@ public class MapManager : PersistentSingleton<MapManager>
     }
 
     // 문 선택 뒤 그 칸의 방으로 들어간다 (SelectButtonRoutine 의 스테이지 구성 부분과 같은 처리)
+    // [2026-12-02] 같은 스테이지 안에서 배경 환경(2S 방의 날씨 — 맑음 · 이슬비 등)이 무조건 한 번씩은 다르게 나오게:
+    //  이번 스테이지에 이미 나온 환경이 있으면, 아직 안 나온 환경의 방이 남아 있는 한 그 방들 중에서 뽑는다.
+    //  (2S 전투 3칸이면 첫 두 칸이 반드시 서로 다른 환경) 날씨가 고정이 아닌 방 · 날씨가 없는 방은 이 규칙에서 빠지고 예전처럼 뽑는다
+    GameObject PickRoomVaried(MapRoomData data)
+    {
+        var seen = new HashSet<string>();
+        foreach (var p in usedRoomPrefabs) { string k = EnvKey(p); if (k != null) seen.Add(k); }
+        if (seen.Count > 0 && data.roomPrefabs != null)
+        {
+            var fresh = data.roomPrefabs.FindAll(p => p != null && !usedRoomPrefabs.Contains(p) && EnvKey(p) != null && !seen.Contains(EnvKey(p)));
+            if (fresh.Count > 0) return fresh[Random.Range(0, fresh.Count)];
+        }
+        return data.GetRoom(usedRoomPrefabs);
+    }
+
+    /// <summary>방 프리팹의 배경 환경 (고정 날씨). 날씨가 없거나 방마다 랜덤이면 null</summary>
+    static string EnvKey(GameObject roomPrefab)
+    {
+        var w = roomPrefab != null ? roomPrefab.GetComponent<Room2SWeather>() : null;
+        if (w == null) return null;
+        if (w.roomLock != Room2SWeatherLock.None) return Room2SWeatherLockInfo.TypeOf(w.roomLock).ToString();
+        if (w.continueFromPrevious || w.startMode != Room2SWeatherStart.Fixed) return null;
+        return w.weather.ToString();
+    }
+
     IEnumerator EnterPlannedRoutine(int index, StagePlan.Entry entry)
     {
         selecting = true;
@@ -751,7 +777,7 @@ public class MapManager : PersistentSingleton<MapManager>
             CurrentStageIndex = GroupOrder(entry.group);
             usedRoomPrefabs.Clear();
         }
-        GameObject prefab = entry.roomData != null ? entry.roomData.GetRoom(usedRoomPrefabs) : null;
+        GameObject prefab = entry.roomData != null ? PickRoomVaried(entry.roomData) : null;   // [2026-12-02] 배경 환경이 겹치지 않게
         if (prefab != null) usedRoomPrefabs.Add(prefab);
         StageFlow.SetCurrent(index);
         if (prefab == null)

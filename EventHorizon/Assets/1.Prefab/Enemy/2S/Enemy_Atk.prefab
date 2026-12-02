@@ -106,7 +106,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 4000
+  m_SortingOrder: 4001
   m_Sprite: {fileID: 2118147390, guid: ee0f883a07d437144bd392ab050169ff, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -257,31 +257,52 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Enemyeye: 3.48
   attackRange: 1.66
+  lineAttackMargin: 0.2
+  chaseHoldTime: 0.5
   knockbackForce: 4
   knockbackDuration: 0.5
+  stayOnPlatform: 1
   hitFlashTime: 0.1
   flashMaterial: {fileID: 2100000, guid: 27766ac43c36d4f487e09e491baf06fb, type: 2}
+  playHitAnimation: 1
+  hitArmor: 0
+  hitArmorOnlyWhileAttacking: 0
   hitboxPrefab: {fileID: 7527073567594890566, guid: 7dabf13fa1b2d6c4ca49a3b466fcd62e, type: 3}
-  spawnScale: 1.2
   hitboxPoint: {fileID: 9190522370186140883}
-  iceShardPrefab: {fileID: 5244563724159452596, guid: d0d75d2c8c8188443bd5e37e879fcb65, type: 3}
   projectilePrefab: {fileID: 0}
+  spawnScale: 1.2
   attackEffectPrefab: {fileID: 0}
   attackEffectPoint: {fileID: 0}
   effectFlipByFacing: 1
-  attackVariations: 1
+  attackDash: 0
+  attackDashSpeed: 6
+  attackDashDistance: 1.5
+  attackDashDelay: 0
+  hitboxFollowAttacker: 0
+  attackDashDecelTime: 0.2
+  dashSfx: {fileID: 0}
+  shootSfx: {fileID: 0}
+  shootSfxVolume: 0.5
   attackSfx:
   - {fileID: 8300000, guid: e1f2a3b4c5d64e7f8a9b0c1d2e3f4a52, type: 3}
   - {fileID: 8300000, guid: e1f2a3b4c5d64e7f8a9b0c1d2e3f4a53, type: 3}
   attackSfxVolume: 0.71
+  dashMaxHeightDiff: 1.2
+  dashStopAtLedge: 1
+  attackVariations: 1
   isGrounded: 0
   spawnIdleTime: 0.5
   NextMove: 1
   laserRenderer: {fileID: 0}
   laserLength: 10
   laserColor: {r: 1, g: 0, b: 0, a: 0.8}
+  aimHoldAfterAttack: 0
   attackCooldown: 3
   attackDuration: 0.8
+  attackEndTimeout: 2
+  aimAtPlayer: 1
+  maxAimAngle: 45
+  attackExitTime: 0.8125
 --- !u!114 &6795846513839313806
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -299,11 +320,15 @@ MonoBehaviour:
   Atk: 13.5
   Def: 3
   spd: 1
-  Focus: 0
+  itemSpeedBonusRatio: 0.5
+  PauseDuration: 0
   critChance: 0
   critMultiplier: 2
-  healEffectPrefab: {fileID: 0}
+  maxCritChance: 0.6
   advantage: 3
+  healEffectPrefab: {fileID: 0}
+  healSfx: {fileID: 0}
+  healSfxVolume: 0.6
 --- !u!114 &8175435897950332893
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -316,9 +341,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 790d5f4938a10fd418fb38b1cac664ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  lastHitDir: 0
   hitParticlePrefab: {fileID: 7003526924982483664, guid: 3488b4805fc720c468db1550b5bea590, type: 3}
   randomOffset: 0.8
-  deathEffectPrefab: {fileID: 3904326371425299336, guid: 33c6ca78d2a0379439dbb91839997618, type: 3}
+  enemyDeathEffectPrefab: {fileID: 3904326371425299336, guid: 33c6ca78d2a0379439dbb91839997618, type: 3}
+  minCurrencyDrop: 8
+  maxCurrencyDrop: 16
+  shardDropChance: 0.08
+  elite: 0
+  eliteShardDropChance: 0.3
+  minShardDrop: 1
+  maxShardDrop: 1
   invincibleTime: 0
 --- !u!50 &7399741341257212592
 Rigidbody2D:
@@ -379,7 +412,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0.03, y: 0.11}
+  m_Offset: {x: 0.042550385, y: 0.14346802}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -390,5 +423,5 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 1.25, y: 1.6}
+  m_Size: {x: 1.3866614, y: 1.6278915}
   m_EdgeRadius: 0

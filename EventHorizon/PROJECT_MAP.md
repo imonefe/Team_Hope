@@ -83,6 +83,7 @@ BossController.OnTrueDeath               보스 처치 → BossSlowMotion(15% + 
 - [2026-12-01] 보스 · 중간보스 효과음: `5. Sound/SFX/보스/Pixabay/Pix_*.mp3` 16개 (픽사베이, `Editor/BossSfxDownloader` 가 에디터 시작 때 받아 옴 · 메뉴 EventHorizon ▸ 보스 효과음 내려받기). 칸 = MidBoss_Archer · MidBoss_Swordsman 인스펙터의 '소리 (2026-12-01)' 묶음(`BossSfx`: 소리 · 음량 · 시작 위치 · 최대 길이), 처치음 = BossController.deathSfx. 재생은 `BossSfxVoice` (MidBossTestBase.cs 아래쪽)
 - [2026-12-01] 빗소리 반복음 `5. Sound/SFX/기계_환경/Rain_Loop.wav` (24초, 이음매 없는 루프, 직접 합성, 폭우 버전). 아직 연결 안 됨 — 쓸 때 AudioSource 의 Loop 를 켜고, 가져오기 설정은 Vorbis 압축 권장
 - [2026-12-02] 소리를 키운 사본 `5. Sound/SFX/보스/Pix_RopeLeatherTension2_Loud.wav` · `Pix_SawBladeRiser_Loud.wav` · `Pix_ComputerProcessing01_Loud.wav` (원본이 너무 작아 음량 칸 최대 1로도 안 들려서 +15 · +13 · +7dB, 리미터로 피크 -1dB). 궁수 sfxDraw · sfxDrawRiser · sfxScopeLock 에 연결. Pixabay 원본은 그대로
+- [2026-12-02] 카드 등장음 `5. Sound/SFX/UI/Card_Appear.ogg` — 같은 날 요청으로 연결을 뺌 (GameSfx.asset cardAppear 비움, AugmentOfferWindow 호출 줄 주석). 파일 · GameSfx.CardAppear() 는 남아 있음
 - [2026-12-02] 2S 근접 적 공격 소리 `5. Sound/SFX/전투/Enemy_Spd_Swish.wav` · `Enemy_Atk_Slash.wav` · `Enemy_Impact.wav` (받은 소리의 앞 무음을 잘라 정점을 앞으로). Enemy.attackSfx 칸 — Spd: Swish / Atk: Slash + Impact / Dps: Enemy_Dps_Impact.wav (Impact 를 3반음 낮춘 것)
 - [2026-12-02] 2스테이지 원거리 적 탄 · 포탄 그림 `4. Art/Textures/VFX/Projectile/bullet_2S.png` (받은 그림을 좌우 반전 — 앞이 오른쪽, 기존 bullet.png 와 같은 421×213 · 300ppu). `1.Prefab/Enemy/2S/bullet.prefab` · `missile.prefab` 에 연결. 기존 bullet.png 는 남김
 - [2026-12-02] 2스테이지 문 그림 `4. Art/Textures/Object/Door/door_2S.png` (1장, 고정 그림). 2S 방 7개(Room2S_01~04·06, LobbyRoom_2S, ShopRoom_2S)의 door 인스턴스에서 그림 · 닫힘/열림 그림을 덮어쓰고 열림 애니메이션을 끔. 공용 `1.Prefab/item/EtcOBJ/door.prefab` 의 기본 그림(doorsprit.png 13장)은 그대로
@@ -460,3 +461,10 @@ BossController.OnTrueDeath               보스 처치 → BossSlowMotion(15% + 
 - `Editor/EffectStyleCapture` — 대표 이펙트 22종을 6시점씩 캡처 (메뉴 EventHorizon/이펙트 스타일 캡처, 또는 프로젝트 루트 fx_style.trigger). 결과: 바탕화면 백업/_fx_style/
 
 > [2026-11-28] 상단 메뉴 EventHorizon/ 의 일회용 에디터 도구 36개는 프로젝트 밖 `Claude outputs/에디터도구_보관_20261128/` 로 옮김 (위 표의 *Builder · *Setup · 캡처 도구 중 해당 메뉴를 쓰던 것들). 다시 필요하면 .txt 를 떼고 Assets/Editor 로 되돌리면 된다.
+
+## [2026-12-02] 2스테이지 배경 시스템 (F 작업본에서 가져옴)
+- 2S 전투방(Room2S_01 · 02 · 03 · 04 · 06) 맨 위: Room · RoomLighting · `Room2SWeather`(2.script/Weather, 날씨 · 비 · 젖은 바닥, 프로필 Room2SWeatherProfile · 표면 Room2SWeatherSurfaces, 인스펙터 Editor/Room2SWeatherEditor) · `Room2SAtmosphere`(2.script/Lighting, 안개 · 빛줄기 · 실루엣, 칸 이름은 [KoLabel] → Editor/KoLabelDrawer)
+- 배경 모델: `1.Prefab/Room/2S/model/` Background · Midground · Foreground.fbx (재질 `MT/Stage1Map/Materials`), 대기 셰이더 · 재질 `1.Prefab/Room/2S/Atmosphere/`
+- 소품: Room2SCableSparks(케이블 불꽃) · Room2SLampBeam(램프 빛) · Room2SBrightness, 간판 `6. Shader/GlitchBillboard`, 불꽃 재질 `4. Art/Materials/VFX/Room2S`
+- 배경 출처: 02 → Room2S_02 · 04 / 03 → Room2S_01 · 03 · 06
+- 방 고르기: MapManager.PickRoomVaried — 같은 스테이지에서 배경 환경(고정 날씨)이 한 번씩은 다르게 나오게 (2S 맑음 02·04 / 이슬비 01·03·06)

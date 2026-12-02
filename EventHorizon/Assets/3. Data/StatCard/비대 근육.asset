@@ -25,8 +25,8 @@ MonoBehaviour:
     critMultiplier: 0
     atkPercent: 0
     defPercent: 0
-    spdPercent: -0.06
+    spdPercent: -0.12
     pauseDurationPercent: 0
-    hpPercent: 0.4
+    hpPercent: 0.35
   flavor: "\uADFC\uC12C\uC720\uB97C \uACB9\uACB9\uC774 \uC313\uC558\uB2E4. \uBB34\uAC70\uC6CC\uC9C4
     \uB9CC\uD07C \uC27D\uAC8C \uC4F0\uB7EC\uC9C0\uC9C0 \uC54A\uB294\uB2E4."

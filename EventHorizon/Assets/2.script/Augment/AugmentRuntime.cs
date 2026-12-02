@@ -487,7 +487,7 @@ public partial class AugmentRuntime : MonoBehaviour
         }
         else { comboArc.positionCount = 0; comboArcBack.positionCount = 0; backupArc.positionCount = 0; }
 
-        // 떠올림: 등 뒤 작은 빛 조각 (최대 12, 6개부터 빛남)
+        // 떠올림: 등 뒤 작은 빛 조각 (최대 6, 3개부터 빛남) [2026-12-02] 12 · 6 → 6 · 3
         while (recallShards.Count < recall)
         {
             var r = new GameObject("Recall").AddComponent<SpriteRenderer>();
@@ -505,7 +505,7 @@ public partial class AugmentRuntime : MonoBehaviour
             float ang = Mathf.Lerp(110f, 250f, recall > 1 ? i / (float)(recall - 1) : 0.5f) * Mathf.Deg2Rad;
             Vector3 back = new Vector3(-PFacing * 0.35f, 0.3f, 0.4f);
             r.transform.position = PCenter + back + new Vector3(Mathf.Cos(ang) * 0.75f * PFacing, Mathf.Sin(ang) * 0.75f, 0f) * -1f;
-            bool glow = recall >= 6;
+            bool glow = recall >= 3;
             float p = glow ? 0.8f + 0.2f * Mathf.Sin(Time.time * 4f + i) : 0.55f;
             r.color = new Color(0.85f, 0.9f, 1f, p);
             r.transform.localScale = Vector3.one * (glow ? 0.28f : 0.2f);
@@ -542,7 +542,7 @@ public partial class AugmentRuntime : MonoBehaviour
             if (comboTimer <= 0f) BreakCombo();
         }
         // 연격 카운터 · 연격 5개 · 조준 고정
-        float spd = 1f + (L("연격 카운터") > 0 ? combo * ByLevel(L("연격 카운터"), 0.02f, 0.03f, 0.04f) : 0f);
+        float spd = 1f + (L("연격 카운터") > 0 ? combo * ByLevel(L("연격 카운터"), 0.01f, 0.015f, 0.02f) : 0f);   // [2026-12-02] 2/3/4% → 1/1.5/2% (연격 10개에 최대 +20%)
         if (Kw(AugmentKeyword.Combo) >= AugmentRules.Stage3) spd += 0.25f;                   // [2026-11-25] 연격 5: 공격 속도 + 25% (상시)
         if (Kw(AugmentKeyword.Combo) >= AugmentRules.Stage3 && combo >= 10) spd += 0.30f;
         CombatEvents.AttackSpeedMultiplier = spd;
@@ -1039,7 +1039,7 @@ public partial class AugmentRuntime : MonoBehaviour
         {
             hookReady = Time.time + 1.5f; Proc("기억 갈고리");    // [2026-11-22] 대시마다 데이터를 써 버리지 않게 1.5초에 한 번
             pierceUntil = Time.time + 0.3f;
-            pierceRatio = ByLevel(lvHook, 0.10f, 0.30f, 0.50f);
+            pierceRatio = ByLevel(lvHook, 0.40f, 0.60f, 0.80f);   // [2026-12-02] 10/30/50% → 40/60/80% (데이터를 쓰는데 피해가 너무 작았음)
             pierced.Clear();
             using (QuietIf("기억 갈고리")) AugmentFx.GhostTrail(psprite, CTeal, 0.3f, 0.025f, 0.2f, 0.7f);
         }

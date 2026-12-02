@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3bab5a1b86ed2fe4ba8d5e9dbfbf9e25, type: 3}
   m_Name: 고성능 랜즈
   m_EditorClassIdentifier: 
-  itemName: 고성능 랜즈
-  description: 처리 정보량이 크게 늘어나는 고성능 안구 랜즈.
+  itemName: "\uACE0\uC131\uB2A5 \uB80C\uC988"
+  description: 처리 정보량이 크게 늘어나는 고성능 안구 렌즈.
   icon: {fileID: -187135759, guid: 74c002325bfceac45ae1dbd64e70dd57, type: 3}
   itemType: 0
   tier: 1

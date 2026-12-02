@@ -22,4 +22,6 @@ MonoBehaviour:
   augmentSelectVolume: 0.7
   windowOpen: {fileID: 8300000, guid: ab4c61e870f94d36b76c2e68eebab264, type: 3}
   windowOpenVolume: 0.6
+  cardAppear: {fileID: 0}
+  cardAppearVolume: 0.6
   sameSoundGap: 0.08

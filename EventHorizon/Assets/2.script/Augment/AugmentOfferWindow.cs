@@ -329,6 +329,7 @@ public class AugmentOfferWindow : ShopWindow
             // [2026-11-24 변경] 내려오는 동시에 투명 0 → 1, 제자리에 닿는 순간 100%가 되도록 같은 시간 · 같은 곡선
             introSeq.Insert(at, g.DOFade(1f, cardFadeTime).SetEase(Ease.OutCubic));
             introSeq.Insert(at, c.root.DOAnchorPos(c.basePos, cardFadeTime).SetEase(Ease.OutCubic));
+            // [2026-12-02] 카드 등장음은 넣었다가 뺌 (요청). 다시 쓰려면 introSeq.InsertCallback(at, GameSfx.CardAppear);
         }
         introSeq.OnComplete(FinishIntro);
     }

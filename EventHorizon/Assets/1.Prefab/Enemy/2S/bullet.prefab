@@ -178,4 +178,5 @@ MonoBehaviour:
   ownerLayer: Enemy
   knockbackX: 5
   knockbackY: 2
-  hitEffectPrefab: {fileID: 0}
+  hitEffectPrefab: {fileID: 6604183357208890112, guid: acbe7c2b946c49c3a316e026064631fd, type: 3}
+  destroyOnDashContact: 1

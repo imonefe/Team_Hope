@@ -13,7 +13,7 @@ using UnityEngine;
 public partial class AugmentRuntime
 {
     // ── 상태 ──
-    int recall;                                  // 떠올림 (92퍼센트, 최대 12)
+    int recall;                                  // 떠올림 (92퍼센트, 최대 6) [2026-12-02] 12 → 6
     int savedCombo; float backupReadyAt;         // 스택 백업
     bool bladeCharged; float bladePulse;         // 박자 칼날
     bool meleeBoost, rangedSlash;                // 빼앗은 기술
@@ -156,7 +156,7 @@ public partial class AugmentRuntime
     float AdvancedOutgoing(Health target, bool crit, bool exec)
     {
         float m = 0f;
-        if (recall > 0) m += recall * 0.02f;                                         // 92퍼센트: 떠올림당 공격력 +2%
+        if (recall > 0) m += recall * 0.03f;                                         // 92퍼센트: 떠올림당 공격력 +3% [2026-12-02] 2% → 3%
         if (Has("마지막 한 줄") && IsBoss(target))
         {
             var st = target.GetComponent<Stats>();
@@ -887,9 +887,9 @@ public partial class AugmentRuntime
         }
         if (restRing != null) restRing.Show(false);
 
-        // 92퍼센트 (떠올림 6개부터): 퍼즈 중 남긴 잔상의 20%가 5초 동안 남아 내 공격을 따라 함
+        // 92퍼센트 (떠올림 3개부터, [2026-12-02] 6 → 3): 퍼즈 중 남긴 잔상의 20%가 5초 동안 남아 내 공격을 따라 함
         int lv92 = L("92퍼센트");
-        if (lv92 > 0 && recall >= 6 && pausePoses.Count > 0)
+        if (lv92 > 0 && recall >= 3 && pausePoses.Count > 0)
         {
             int n = Mathf.Clamp(Mathf.RoundToInt(pausePoses.Count * 0.2f), 1, 6);
             float ratio = ByLevel(lv92, 0.6f, 0.8f, 1.0f);
@@ -1053,11 +1053,11 @@ public partial class AugmentRuntime
 
     void AdvancedOnRoomCleared(Room room)
     {
-        // 92퍼센트: 방 정리마다 떠올림 +1 (최대 12)
-        if (Has("92퍼센트") && recall < 12)
+        // 92퍼센트: 방 정리마다 떠올림 +1 (최대 6) [2026-12-02] 시연 분량(방 정리 8~9번)에서 채울 수 있게 12 → 6
+        if (Has("92퍼센트") && recall < 6)
         {
             recall++;
-            if (pc != null) { AugmentFx.Ring(PCenter, new Color(0.85f, 0.9f, 1f), 1.6f, 0.4f, 0.08f); if (recall == 6) AugmentFx.Ring(PCenter, CStasis, 3f, 0.6f, 0.12f, 2); }
+            if (pc != null) { AugmentFx.Ring(PCenter, new Color(0.85f, 0.9f, 1f), 1.6f, 0.4f, 0.08f); if (recall == 3) AugmentFx.Ring(PCenter, CStasis, 3f, 0.6f, 0.12f, 2); }
         }
         // [2026-11-21] 잠깐의 휴식: 방 정리 때 퍼즈 게이지가 오르던 것은 뺌
     }
@@ -1133,7 +1133,7 @@ public partial class AugmentRuntime
         }
         else if (barrierRing != null) { Destroy(barrierRing.gameObject); barrierRing = null; }
 
-        // 현상 재생: 휘두르는 동안의 그림 기록 → 일정 시간마다 그 자리에서 잔상이 같은 동작 + 실제 판정(피해 50%)
+        // 현상 재생: 휘두르는 동안의 그림 기록 → 일정 시간마다 그 자리에서 잔상이 같은 동작 + 실제 판정(피해 80%, [2026-12-02] 50% → 80%)
         if (Time.time < recordUntil && psprite != null) replayFrames.Add(new KeyValuePair<float, Sprite>(Time.time - recordStart, psprite.sprite));
         int lvReplay = L("현상 재생");
         if (lvReplay > 0 && !paused)
@@ -1162,13 +1162,13 @@ public partial class AugmentRuntime
             {
                 Proc("잠깐의 휴식");
                 restStill = 0f;
-                HealPlayer(Mathf.Max(1, Mathf.RoundToInt(pstats.maxHp * ByLevel(lvRest, 0.03f, 0.04f, 0.05f))), HealGreen);
+                HealPlayer(Mathf.Max(1, Mathf.RoundToInt(pstats.maxHp * ByLevel(lvRest, 0.02f, 0.025f, 0.03f))), HealGreen);   // [2026-12-02] 3/4/5% → 2/2.5/3%
                 AugmentFx.Ring(PFeet, HealGreen, 1.3f, 0.3f, 0.08f, 1, 0.35f);
             }
         }
 
         // 92퍼센트: 퍼즈 중 동선 기록 (퍼즈 잔상 간격과 비슷하게)
-        if (paused && recall >= 6 && Has("92퍼센트") && psprite != null && Time.unscaledTime >= poseNext && pausePoses.Count < 60)
+        if (paused && recall >= 3 && Has("92퍼센트") && psprite != null && Time.unscaledTime >= poseNext && pausePoses.Count < 60)
         {
             poseNext = Time.unscaledTime + 0.2f;
             pausePoses.Add(new Pose { pos = psprite.transform.position, sprite = psprite.sprite, scale = psprite.transform.lossyScale, flip = psprite.flipX });
@@ -1206,7 +1206,7 @@ public partial class AugmentRuntime
         var r = g.Renderer;
         r.transform.localScale = pose.scale; r.flipX = pose.flip;
         if (frames.Count == 0 && pose.sprite != null) r.sprite = pose.sprite;
-        SpawnFromTemplate(replayTemplate, pose.pos + replayOffset, 0.5f, replayFacing);   // 실제 판정 (피해 50%)
+        SpawnFromTemplate(replayTemplate, pose.pos + replayOffset, 0.8f, replayFacing);   // 실제 판정 (피해 80%) [2026-12-02] 50% → 80%
         float t = 0f; int fi = 0;
         float total = frames.Count > 0 ? frames[frames.Count - 1].Key : 0f;
         while (t <= total && g != null)

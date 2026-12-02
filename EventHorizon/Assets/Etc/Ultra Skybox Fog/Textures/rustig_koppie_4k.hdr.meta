@@ -53,7 +53,7 @@ TextureImporter:
   textureType: 3
   buildTargetSettings:
   - buildTarget: WebGL
-    maxTextureSize: 1024
+    maxTextureSize: 256
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 1

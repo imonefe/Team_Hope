@@ -100,13 +100,16 @@ public class AugmentOfferDirector : MonoBehaviour
     void HandleRoomLoaded(Room room, bool isStart)
     {
         var reward = RoomReward.Take();   // [2026-11-26] 문 선택에서 고른 보상 (어느 방이든 한 번 읽으면 사이버웨어로 돌아감)
-        if (!offerOnCombatRoom || isStart || room == null) return;
-        if (room.isBossRoom) return;
-        if (room.GetComponent<MidBossRoomRoster>() != null) return;
-        if (room.GetComponentInChildren<TutorialController>(true) != null) return;
-        if (room.GetComponentInChildren<MonsterSpawner>(true) == null) return;
-        if (!offeredRooms.Add(room.gameObject)) return;
+        // [2026-12-02] '다음 스테이지에서 카드가 안 나옴' 확인용 — 창을 주지 않는 이유를 콘솔에 남김 (동작은 그대로)
+        string rn = room != null ? room.name : "(없음)";
+        if (!offerOnCombatRoom || isStart || room == null) { Log(rn + " 건너뜀: 시작 방이거나 전투방 보상 꺼짐"); return; }
+        if (room.isBossRoom) { Log(rn + " 건너뜀: 보스 방"); return; }
+        if (room.GetComponent<MidBossRoomRoster>() != null) { Log(rn + " 건너뜀: 중간보스 방"); return; }
+        if (room.GetComponentInChildren<TutorialController>(true) != null) { Log(rn + " 건너뜀: 튜토리얼 방"); return; }
+        if (room.GetComponentInChildren<MonsterSpawner>(true) == null) { Log(rn + " 건너뜀: 몬스터 생성기 없음"); return; }
+        if (!offeredRooms.Add(room.gameObject)) { Log(rn + " 건너뜀: 이미 준 방"); return; }
         offeredRooms.RemoveWhere(r => r == null);
+        Log(rn + " 보상 예약: " + reward + (runner != null ? " (앞 차례 대기 중)" : ""));
         Enqueue(reward == RoomRewardKind.Stat ? Req.Stat : Req.Room);
     }
 
@@ -133,13 +136,31 @@ public class AugmentOfferDirector : MonoBehaviour
                 yield return new WaitForSecondsRealtime(bossOfferDelay);
             }
             else yield return new WaitForSecondsRealtime(roomOfferDelay);
-            while (!Free()) yield return null;
-            if (window == null) break;
+            float waitFrom = Time.realtimeSinceStartup; bool warned = false;
+            while (!Free())
+            {
+                if (!warned && Time.realtimeSinceStartup - waitFrom > 5f) { warned = true; Log("5초째 창을 못 엶 — " + BlockReason()); }
+                yield return null;
+            }
+            if (window == null) { Log("창(window) 연결 없음 — 보상 취소"); break; }
             waitingWindow = req == Req.Stat ? StatCardOffer.Open(window) : window.Offer(boss);
+            Log(req + " 창 " + (waitingWindow ? "열림" : "못 엶 (후보 없음 또는 창이 이미 열려 있음)"));
             while (waitingWindow && window != null && window.IsOpen) yield return null;
             waitingWindow = false;
         }
         runner = null;
+    }
+
+    static void Log(string m) => Debug.Log("[모듈 보상] " + m);
+
+    static string BlockReason()
+    {
+        if (GamePause.IsPaused) return "일시정지 중";
+        if (BossSlowMotion.IsPlaying) return "보스 처치 슬로우 중";
+        if (CutsceneSequencer.IsAnyPlaying) return "컷신 재생 중으로 표시됨";
+        if (NPC.AnyTalking) return "NPC 대화 중으로 표시됨";
+        if (ShopWindow.BlocksEscape) return "상점 창 열림";
+        return "알 수 없음";
     }
 
     static bool Free()
