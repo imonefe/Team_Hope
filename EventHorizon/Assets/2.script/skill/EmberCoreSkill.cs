@@ -263,7 +263,7 @@ public class EmberCoreSkill : MonoBehaviour, ISkillMaxDamage
             var st = AugmentRuntime.StatusOf(h);
             Vector3 at = st != null ? st.Center : h.transform.position;
             // 넉백 0 — 1초마다 밀리지 않게
-            Hitbox.DealDirectHit(h, dmg, stats, dir, 0f, 0f, at, null, null, "EmberCore", true, false);   // [2026-11-28] 화면 흔들림 없음
+            CombatEvents.HitFxOverride = AttackFxTheme.Overheat; try { Hitbox.DealDirectHit(h, dmg, stats, dir, 0f, 0f, at, null, null, "EmberCore", true, false); } finally { CombatEvents.HitFxOverride = null; }   // [2026-11-28] 화면 흔들림 없음
             if (st != null && !h.IsDead && overheatPerTick > 0) st.AddOverheat(overheatPerTick);
             if (hitSparks) AugmentFx.Sparks(at, sparkColor, 5, 2.5f, 0.3f);
         }

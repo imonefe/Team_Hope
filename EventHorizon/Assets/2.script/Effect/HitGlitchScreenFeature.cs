@@ -50,6 +50,8 @@ public class HitGlitchScreenFeature : ScriptableRendererFeature
     {
         if (material == null && pauseMaterial == null && lowHpMaterial == null && menuBlurMaterial == null && slashMaterial == null) return;
         if (renderingData.cameraData.cameraType != CameraType.Game) return;
+        // [2026-11-30] 화면 크기가 0 이면(창 최소화 등) 텍스처를 만들 수 없으므로 건너뜀
+        if (renderingData.cameraData.cameraTargetDescriptor.width < 2 || renderingData.cameraData.cameraTargetDescriptor.height < 2) return;
         if (renderingData.cameraData.camera != GetTargetCamera()) return;
 
         if (material != null) LastSeenFrame = Time.frameCount;

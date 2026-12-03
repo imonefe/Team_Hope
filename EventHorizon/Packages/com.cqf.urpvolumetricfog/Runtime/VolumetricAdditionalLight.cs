@@ -17,8 +17,10 @@ public sealed class VolumetricAdditionalLight : MonoBehaviour
 	[Tooltip("Higher values will make fog affected by this light to appear brighter.")]
 	[Range(0.0f, 16.0f)]
 	[SerializeField] private float scattering = 1.0f;
-	[Tooltip("Sets a falloff radius for this light. A higher value reduces noise towards the origin of the light.")]
-	[Range(0.0f, 1.0f)]
+	// [2026-11-29] 최대값을 1 → 64 로 늘림. 반지름은 "월드 거리(미터)" 단위라서 1 이면 빛 시작점 바로 앞 1칸만 막아 줌 -> 멀리 놓인 스포트라이트의 시작점이
+	//   화면 위쪽에 걸릴 때 밝은 덩어리가 프레임마다 깜빡이는 걸 못 막았음. 값을 크게 주면 빛 시작점에서 그 거리까지 안개 빛을 서서히 줄여 깜빡임이 사라짐.
+	[Tooltip("Sets a falloff radius (in world units) for this light. A higher value reduces noise towards the origin of the light. [2026-11-29] range widened to 64: far-away spot lights whose origin shows at the screen edge need a larger value (about 10~30) to stop the bright origin blob from flickering.")]
+	[Range(0.0f, 64.0f)]
 	[SerializeField] private float radius = 0.2f;
 
 	#endregion
@@ -40,7 +42,7 @@ public sealed class VolumetricAdditionalLight : MonoBehaviour
 	public float Radius
 	{
 		get { return radius; }
-		set { radius = Mathf.Clamp01(value); }
+		set { radius = Mathf.Clamp(value, 0.0f, 64.0f); }   // [2026-11-29] 상한 1 → 64
 	}
 
 	#endregion

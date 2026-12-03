@@ -1496,6 +1496,17 @@ public class Room2SAtmosphere : MonoBehaviour
         keyLight.transform.rotation = Quaternion.Euler(keyEuler);
     }
 
+    // [2026-12-03] F7 패널 "안개 값 복사 (텍스트)" · "전광판 · 근경 안개 값 복사" 로 복사한 글을 그대로 붙여넣기
+    [ContextMenu("클립보드의 안개 값 붙여넣기 (텍스트)")]
+    void PasteTextFromClipboard()
+    {
+#if UNITY_EDITOR
+        TextValuePaste.PasteFromClipboardEditor(this, "Room2SAtmosphere 안개 값");
+#else
+        string sk; TextValuePaste.Apply(this, GUIUtility.systemCopyBuffer, out sk);
+#endif
+    }
+
     // ───────────────────────────────────────────── 편집 보조
     void OnDrawGizmosSelected()
     {

@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_TitleBlackHole
+  m_Shader: {fileID: 4800000, guid: 2c328df73012ab547adc953433f19791, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Brightness: 1
+    - _DiskIn: 2.3
+    - _DiskOut: 7.5
+    - _Doppler: 0.55
+    - _FlowSpeed: 0.6
+    - _Horizon: 1.9
+    - _LensBright: 0.8
+    - _StarBright: 0.35
+    - _Tilt: 0.16
+    m_Colors:
+    - _DiskColor: {r: 2.2, g: 1.45, b: 0.65, a: 1}
+    - _HotColor: {r: 3.2, g: 2.9, b: 2.4, a: 1}
+    - _RingColor: {r: 2.6, g: 2.3, b: 1.9, a: 1}
+    - _Size: {r: 22, g: 14, b: 0, a: 0}
+  m_BuildTextureStacks: []

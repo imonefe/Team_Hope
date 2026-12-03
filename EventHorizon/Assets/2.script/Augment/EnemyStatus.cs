@@ -18,10 +18,20 @@ using UnityEngine;
 public class EnemyStatus : MonoBehaviour
 {
     public int overheat, fracture;
+    /// <summary>[2026-12-03] 요구 기반 자원 할당 (강탈 · 홀로 분신이 부여). 혼자서는 효과 없음 — 과열 · 균열이 부여되는 순간 그 스택으로 바뀜. 시간이 지나도 안 사라짐</summary>
+    public int demand;
     float overheatTimer, fractureTimer, tickTimer;
     public float lastProbe = -99f;          // 균열 탐침 재사용 대기
     public int hitCounter;                  // 잠재우기 (세 번째 맞힘)
     public bool lastHitWasExecute;          // 마지막으로 맞을 때 처형 대상이었는지
+    /// <summary>[2026-12-03] 스킬 '심판의 천칭': 이 시각까지 체력과 상관없이 처형 대상 (AugmentRuntime.IsExecuteTarget)</summary>
+    public float forcedExecuteUntil;
+    public bool ForcedExecute => Time.time < forcedExecuteUntil;
+    /// <summary>[2026-12-03] '죄 사함 받으라': 이 시각까지 받는 피해 + 50% (AugmentRuntime.Outgoing). 상태 띠에 처형 아이콘 + 남은 초</summary>
+    public float absolvedUntil;
+    public bool Absolved => Time.time < absolvedUntil;
+    public const float AbsolveDamageBonus = 0.5f;
+    int absolveShown;
     public float explodeImmuneUntil;        // 과열 폭발 연쇄 방지
     public float shieldBreakReadyAt;        // 백자 열람: 방패 무효 재사용 (같은 적 8초)
     public bool weakPoint;                  // 약점 스캔: 균열이 사라지지 않고 최대 증가
@@ -69,6 +79,7 @@ public class EnemyStatus : MonoBehaviour
     {
         if (n <= 0 || health == null || health.IsDead) return;
         if (AugmentRuntime.Instance != null) n = AugmentRuntime.Instance.OverheatGainFor(this, n);   // 붕괴 탄두: 균열 최대면 2배
+        if (demand > 0) { n += demand; ConvertDemand(demand, AugmentKeyword.Overheat); }   // [2026-12-03] 요구 기반 자원 할당 → 전부 과열로
         int before = overheat;
         overheat += n;
         overheatTimer = AugmentRuntime.OverheatDuration;
@@ -82,6 +93,18 @@ public class EnemyStatus : MonoBehaviour
         Raise(before, overheat);
     }
 
+    /// <summary>[2026-12-02] 스킬 '열 방출'(HeatReleaseSkill): 쌓인 과열을 전부 거둬 감. 거둔 스택 수를 돌려줌 (없으면 0)</summary>
+    public int TakeOverheat()   // [2026-12-02]
+    {
+        if (overheat <= 0) return 0;   // [2026-12-02]
+        int before = overheat;   // [2026-12-02]
+        overheat = 0;   // [2026-12-02]
+        overheatTimer = 0f;   // [2026-12-02]
+        RefreshBadge();   // [2026-12-02] 머리 위 과열 아이콘 바로 지움
+        Raise(before, 0);   // [2026-12-02] 줄어드는 쪽이라 '연쇄 발화' 같은 증강은 발동 안 함
+        return before;   // [2026-12-02]
+    }
+
     void Raise(int before, int after)
     {
         if (OverheatChanged == null || before == after) return;
@@ -92,6 +115,11 @@ public class EnemyStatus : MonoBehaviour
     {
         if (n <= 0 || health == null || health.IsDead) return;
         int before = fracture;
+        if (demand > 0)   // [2026-12-03] 요구 기반 자원 할당 → 균열로 (최대치까지 들어갈 수 있는 만큼만, 남는 것은 그대로)
+        {
+            int use = Mathf.Min(demand, FractureMaxHere - fracture - n);
+            if (use > 0) { n += use; ConvertDemand(use, AugmentKeyword.Fracture); }
+        }
         fracture = Mathf.Min(FractureMaxHere, fracture + n);
         fractureTimer = AugmentRuntime.FractureDuration;
         if (Time.time - lastFlash >= 0.08f)
@@ -101,6 +129,22 @@ public class EnemyStatus : MonoBehaviour
         }
         if (fracture > before) AugmentFx.Sparks(Top(), AugmentFx.KwColor(AugmentKeyword.Fracture), 2 + (fracture - before) * 2, 2.5f, 0.3f, 4f, 0.12f);   // 금 조각
         RefreshBadge();
+    }
+
+    /// <summary>[2026-12-03] 요구 기반 자원 할당을 n 개 부여 (홀로 분신에 맞을 때)</summary>
+    public void AddDemand(int n)
+    {
+        if (n <= 0 || health == null || health.IsDead) return;
+        demand += n;
+        RefreshBadge();
+    }
+
+    // [2026-12-03] n 개를 다른 스택으로 바꿔 씀 (숫자만 줄이고 강탈 색 → 바뀐 키워드 색 불티로 알림). 상태 띠는 부르는 쪽이 뒤에서 다시 그림
+    void ConvertDemand(int n, AugmentKeyword to)
+    {
+        demand = Mathf.Max(0, demand - n);
+        AugmentFx.Sparks(Top(), AugmentFx.KwColor(AugmentKeyword.Plunder), Mathf.Min(10, 2 + n), 2.5f, 0.3f, 4f, 0.12f);
+        AugmentFx.Sparks(Top(), AugmentFx.KwColor(to), Mathf.Min(10, 2 + n), 2f, 0.35f, 4f, 0.12f);
     }
 
     public void SetFractureFull()
@@ -154,6 +198,8 @@ public class EnemyStatus : MonoBehaviour
         }
         bool exec = ShowExecute();
         if (exec != execShown) changed = true;
+        int absolveLeft = Absolved ? Mathf.CeilToInt(absolvedUntil - Time.time) : 0;   // [2026-12-03] 죄 사함 받으라 남은 초
+        if (absolveLeft != absolveShown) changed = true;
         if (changed) RefreshBadge();
         if (badge != null && badge.gameObject.activeSelf) { badge.position = BadgePos(); UpdateBadgeAnim(); }
     }
@@ -172,14 +218,17 @@ public class EnemyStatus : MonoBehaviour
     public void RefreshBadge()
     {
         execShown = ShowExecute();
-        bool any = overheat > 0 || fracture > 0 || execShown;
+        absolveShown = Absolved ? Mathf.CeilToInt(absolvedUntil - Time.time) : 0;   // [2026-12-03]
+        bool any = overheat > 0 || fracture > 0 || execShown || demand > 0 || absolveShown > 0;   // [2026-12-03] 요구 기반 자원 할당도 표시
         if (!any) { if (badge != null) badge.gameObject.SetActive(false); return; }
         if (!badgeBuilt) BuildBadge();
         badge.gameObject.SetActive(true);
         int used = 0;
         if (overheat > 0) SetSlot(used++, AugmentKeyword.Overheat, overheat.ToString(), IsHot);
         if (fracture > 0) SetSlot(used++, AugmentKeyword.Fracture, fracture.ToString(), IsMaxFracture);
+        if (demand > 0) SetSlot(used++, AugmentKeyword.Plunder, demand.ToString(), false);   // [2026-12-03] 요구 기반 자원 할당 = 강탈 아이콘 + 숫자
         if (execShown) SetSlot(used++, AugmentKeyword.Execute, "", AugmentRuntime.Instance != null && AugmentRuntime.Instance.InstantKillReady(health));
+        if (absolveShown > 0) SetSlot(used++, AugmentKeyword.Execute, absolveShown.ToString(), true);   // [2026-12-03] 죄 사함 받으라 = 맥동하는 처형 아이콘 + 남은 초
         for (int i = used; i < slots.Count; i++) slots[i].root.gameObject.SetActive(false);
         const float gap = 0.5f;
         for (int i = 0; i < used; i++) slots[i].root.localPosition = new Vector3((i - (used - 1) * 0.5f) * gap, 0f, 0f);

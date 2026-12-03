@@ -49,22 +49,22 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _FadeHeight: 3
+    - _LineWidth: 0
     - _Opacity: 0
+    - _SideFade: 1
+    - _SideFadeClear: 1
+    - _SideFadeDir: 1
+    - _SideFadeWidth: 3
+    - _SideWidth: 0.18
+    - _TopBand: 1
     - _TopFade: 0
     - _TopFadePower: 1.6
-    - _FadeHeight: 3
-    - _TopBand: 1
-    - _SideFade: 1
-    - _SideFadeDir: 1
-    - _SideFadeClear: 1
-    - _SideFadeWidth: 3
-    - _LineWidth: 0
-    - _SideWidth: 0.18
     m_Colors:
-    - _BandColor: {r: 0.55, g: 0.02, b: 0.02, a: 0.27058825}
+    - _BandColor: {r: 0.5499999, g: 0.02, b: 0.02, a: 0.27058825}
     - _BandSize: {r: 2.8, g: 0.35, b: 0, a: 0}
     - _BoxSize: {r: 6, g: 3, b: 0, a: 0}
-    - _FillColor: {r: 1, g: 0.08, b: 0.05, a: 0.16862746}
+    - _FillColor: {r: 1, g: 0.079998545, b: 0.049998865, a: 0.16862746}
     - _GlitchSpeed: {r: 0.25, g: 0, b: 0, a: 0}
     - _GlitchStrength: {r: 0.03, g: 0, b: 0, a: 0}
     - _GlitchTiling: {r: 0, g: 2, b: 0, a: 0}

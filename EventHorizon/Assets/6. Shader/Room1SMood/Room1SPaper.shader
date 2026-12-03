@@ -1,7 +1,7 @@
-// [2026-11-28] Stage 1, Room 06 (bindery) - flying paper shader (used by Room1SPaperFlutter).
-// Drawn by code without textures: rounded-corner paper · text lines · title bar · folded corner (occasionally) · front and back faces.
-// Bend (_Bend) = how much the paper is curled, Ripple (_Ripple) = how much the surface undulates. Vertices are bent, so the mesh must be a grid plate (made by Room1SPaperFlutter).
-// Values that differ per sheet (_Seed · _Fade) come in through a MaterialPropertyBlock.
+// [2026-11-28] 1스테이지 06 제본실 — 날아다니는 종이 셰이더 (Room1SPaperFlutter 가 쓴다).
+// 텍스처 없이 코드로 그린다: 모서리 둥근 종이 · 글줄 · 제목 막대 · 접힌 모서리(가끔) · 앞뒤 면.
+// 굴곡(_Bend) = 종이가 휘어 말린 정도, 일렁임(_Ripple) = 표면이 물결치는 정도. 정점을 구부리므로 메시는 격자 판(Room1SPaperFlutter 가 만듦)이어야 한다.
+// 종이 한 장마다 달라지는 값(_Seed · _Fade)은 MaterialPropertyBlock 으로 들어온다.
 Shader "EventHorizon/Room1S/MoodPaper"
 {
     Properties
@@ -80,7 +80,7 @@ Shader "EventHorizon/Room1S/MoodPaper"
                 return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
             }
 
-            // qo = position with the paper center as 0 (units where the width is 1). Return = height pushed out toward the front (-z)
+            // qo = 종이 가운데를 0 으로 한 위치(가로 폭 1 기준 단위). 반환 = 앞쪽(-z)으로 튀어나온 높이
             float BendH(float2 qo)
             {
                 float seed = _Seed;
@@ -92,14 +92,14 @@ Shader "EventHorizon/Room1S/MoodPaper"
                 float t2 = dot(qo, e);
                 float k = lerp(0.7, 1.3, frac(seed * 91.7));
                 float tw = (frac(seed * 53.1) - 0.5) * 2.0;
-                // Large bend: curls roundly in one direction with a slight twist
+                // 큰 휘어짐: 한 방향으로 둥글게 말리고 살짝 비틀림
                 float h = _Bend * (0.7 * k * t1 * t1 + 0.45 * tw * t1 * t2 - 0.04);
-                // Ripple: undulates more toward the edges
+                // 일렁임: 가장자리로 갈수록 크게 물결침
                 float edge = 0.35 + 0.65 * saturate(length(qo) * 1.6);
                 float w1 = sin(t1 * 9.0 + T * 2.1 + seed * 40.0);
                 float w2 = sin(t2 * 7.5 - T * 1.6 + seed * 23.0);
                 h += _Ripple * 0.05 * edge * (0.65 * w1 + 0.45 * w2);
-                // The amount of bend rises and falls as if breathing
+                // 숨쉬듯 휘어진 정도가 오르내림
                 h *= 1.0 + 0.2 * sin(T * 1.3 + seed * 11.0);
                 return h;
             }
@@ -125,16 +125,16 @@ Shader "EventHorizon/Room1S/MoodPaper"
                 float2 uv = i.uv;
                 float seed = _Seed;
 
-                // ── Shape: rounded-corner rectangle
+                // ── 모양: 모서리 둥근 사각형
                 float2 hs = float2(0.5, _Aspect * 0.5);
                 float2 p = (uv - 0.5) * float2(1.0, _Aspect);
                 float rad = 0.03;
                 float2 dq = abs(p) - (hs - rad);
-                float sd = length(max(dq, 0.0)) + min(max(dq.x, dq.y), 0.0) - rad;   // Negative = inside
+                float sd = length(max(dq, 0.0)) + min(max(dq.x, dq.y), 0.0) - rad;   // 음수 = 안쪽
                 float mask = smoothstep(0.006, -0.006, sd);
-                float edge = smoothstep(0.0, 0.025, -sd);                              // 0 at the edge
+                float edge = smoothstep(0.0, 0.025, -sd);                              // 가장자리에서 0
 
-                // ── Folded corner (only some sheets, top right)
+                // ── 접힌 모서리 (일부 종이만, 오른쪽 위)
                 float2 nuv = p / hs;                                                   // -1..1
                 bool dog = frac(seed * 17.3) > 0.62;
                 float fold = 1.57;
@@ -149,12 +149,12 @@ Shader "EventHorizon/Room1S/MoodPaper"
                     foldLine = smoothstep(0.05, 0.0, abs(cu - fold)) * mask;
                 }
 
-                // ── Paper base color (between two colors per sheet) + fiber pattern
+                // ── 종이 바탕색 (장마다 두 색 사이) + 섬유 무늬
                 float3 paper = lerp(_Color.rgb, _Color2.rgb, frac(seed * 13.7));
                 float fiber = 0.94 + 0.06 * vnoise(uv * float2(18.0, 24.0) + seed * 50.0);
                 paper *= fiber;
 
-                // ── Text lines (front face)
+                // ── 글줄 (앞면)
                 float lx = (uv.x - 0.13) / 0.74;
                 float ly = (uv.y - 0.08) / 0.82;
                 float ink = 0.0;
@@ -168,12 +168,12 @@ Shader "EventHorizon/Room1S/MoodPaper"
                     float gapRow = step(0.84, hash21(float2(row + 31.0, seed * 7.0)));
                     float thick = step(0.26, fr) * step(fr, 0.62);
                     float line1 = thick * step(lx, rowLen) * (1.0 - gapRow);
-                    // First line = title bar
+                    // 첫 줄 = 제목 막대
                     float title = step(row, 0.5) * step(lx, 0.3 + 0.3 * frac(seed * 5.3)) * step(0.1, fr) * step(fr, 0.8);
                     ink = saturate(line1 * 0.62 * step(0.5, row) + title * 0.82);
                 }
 
-                // ── Front/back faces: the back is slightly darker and the text lines show through
+                // ── 앞뒤 면: 뒷면은 살짝 어둡고 글줄이 비쳐 보임
                 float side = facing ? 1.0 : 0.0;
                 float backInk = 0.0;
                 if (side < 0.5)
@@ -188,11 +188,11 @@ Shader "EventHorizon/Room1S/MoodPaper"
                     paper *= 0.9;
                 }
 
-                // ── The folded part shows the back face, so a slightly different color; the fold line is darker
+                // ── 접힌 부분은 뒷면이 보이므로 조금 다른 색, 접힌 선은 어둡게
                 paper = lerp(paper, paper * 0.86, flap);
                 ink *= (1.0 - flap);
 
-                // ── Light: a fixed fake light makes the curved surface bright and dark (both sides)
+                // ── 빛: 고정된 가짜 빛으로 휘어진 면이 밝고 어둡게 (양면)
                 float3 n = normalize(i.normalWS);
                 float3 L = normalize(float3(-0.35, 0.6, -0.7));
                 float dl = abs(dot(n, L));
@@ -200,7 +200,7 @@ Shader "EventHorizon/Room1S/MoodPaper"
 
                 float3 col = lerp(paper, _Ink.rgb, ink);
                 col *= lum;
-                col *= (0.8 + 0.2 * edge);                    // Slightly darker at the edge
+                col *= (0.8 + 0.2 * edge);                    // 가장자리 살짝 어둡게
                 col *= (1.0 - 0.28 * foldLine);
                 col *= _Boost;
 

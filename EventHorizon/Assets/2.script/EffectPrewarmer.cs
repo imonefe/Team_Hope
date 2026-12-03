@@ -203,6 +203,9 @@ public class EffectPrewarmer : MonoBehaviour
         // 애니메이터는 애니메이션 이벤트·StateMachineBehaviour 가 게임 코드를 부를 수 있어 끔
         foreach (var a in root.GetComponentsInChildren<Animator>(true)) a.enabled = false;
         foreach (var a in root.GetComponentsInChildren<Animation>(true)) a.enabled = false;
+        // [2026-12-03] 월드 좌표로 그리는 선(사슬 · 고리 · 천칭 줄)은 프리팹이 어디에 놓이든 저장된 좌표(원점 근처)에 그려져
+        //   게임 시작 직후 화면에 번쩍 보였음 → 자기 위치 기준으로 바꿔 화면 밖(-10000)에서만 그려지게
+        foreach (var lr in root.GetComponentsInChildren<LineRenderer>(true)) lr.useWorldSpace = false;
     }
 
     // 같은 오브젝트의 다른 부품이 [RequireComponent] 로 이 부품의 형식을 요구하는지

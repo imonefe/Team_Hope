@@ -71,7 +71,13 @@ public class PauseAfterimage : MonoBehaviour
         instance.block = new MaterialPropertyBlock();
     }
 
-    void OnEnable() { SceneManager.sceneLoaded += OnSceneLoaded; }
+    void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        // [2026-12-03] 플레이 중 다시 컴파일되면 속성 묶음(block)과 instance 가 비워져 잔상이 오류로 멈추던 문제 → 다시 채움
+        if (block == null) block = new MaterialPropertyBlock();
+        if (instance == null) instance = this;
+    }
     void OnDisable() { SceneManager.sceneLoaded -= OnSceneLoaded; }
 
     // 씬이 바뀌면 남아 있던 잔상은 바로 정리 (다른 씬에 떠 있지 않게)
@@ -247,6 +253,7 @@ public class PauseAfterimage : MonoBehaviour
 
     void SetDissolve(Ghost g, float value)
     {
+        if (block == null) block = new MaterialPropertyBlock();   // [2026-12-03]
         g.renderer.GetPropertyBlock(block);
         // 속성 묶음을 쓰면 스프라이트 그림 연결이 사라지는 경우가 있어 지금 그림을 직접 다시 넣어 줌 (Enemy.HitFlash 와 같은 처리)
         if (g.renderer.sprite != null) block.SetTexture(MainTexId, g.renderer.sprite.texture);

@@ -41,7 +41,11 @@ public static class StatCardOffer
         var picks = pool.Pick(AugmentOfferWindow.CardCount);
         if (picks.Count == 0) return false;
         var views = new List<AugmentOfferWindow.CardView>();
-        foreach (var c in picks)
+        var rolls = new List<CardOption>();
+        foreach (var c in picks) rolls.Add(RollOption(c, rolls));   // [2026-12-02] 카드마다 추가 옵션 1개 (매번 새로 굴림)
+        for (int k = 0; k < picks.Count; k++)
+        {
+            var c = picks[k];
             views.Add(new AugmentOfferWindow.CardView
             {
                 header = Spaced(AugmentRules.TierName(c.tier)),
@@ -49,14 +53,17 @@ public static class StatCardOffer
                 icon = c.icon,
                 name = c.cardName,
                 body = c.BodyText(),
+                option = OptionText(rolls[k]),   // [2026-12-02] 카드 맨 아래 '추가 옵션' 띠 (시안 D)
                 // [2026-11-27] 아래 줄 설명(대가 표시 · '칸을 쓰지 않음') 뺌 — 스탯 줄만 남김
                 footerLeft = "",
                 footerRight = ""
             });
+        }
         return window.OfferCustom(Title, Subtitle, views, i =>
         {
             if (i < 0 || i >= picks.Count) return;
             Apply(picks[i]);
+            ApplyOption(rolls[i]);
         });
     }
 
@@ -75,7 +82,110 @@ public static class StatCardOffer
         m.Apply(stats);
         if (hpDelta > 0) stats.IncreaseMaxHp(hpDelta);
         else if (hpDelta < 0) stats.DecreaseMaxHp(-hpDelta);
-        ScreenNotice.Show(c.cardName);
+        // [2026-12-03] 고른 카드 이름을 화면 왼쪽 위 안내로 띄우던 것 제거 (요청 — 카드에서 이미 봤으므로)
+    }
+
+    // ══════════════ [2026-12-02] 스탯 카드 추가 옵션 ══════════════
+    // 카드를 띄울 때마다 카드마다 옵션 1개를 새로 굴림 (같은 카드가 지난번에 받은 옵션 · 같은 창의 다른 카드 옵션과 겹치지 않게)
+    //  - 무기 피해 +%  (50%, 그중 절반은 지금 든 무기)
+    //  - 유리한 상성으로 공격할 때 피해 +n (25%)
+    //  - 불리한 상성으로 공격할 때 피해 +n (25%)
+    // 수치 기준: 공격력 18 · 검 한 방 약 20 / 해머 약 42 / 건틀릿 약 11, 유리 x1.5 · 불리 x0.5. 대가 카드는 옵션 수치 x1.3
+
+    public enum OptionKind { WeaponPercent, WinFlat, LoseFlat }
+
+    public struct CardOption
+    {
+        public OptionKind kind;
+        public Weapontype weapon;
+        public float percent;   // 0.12 = 12%
+        public int flat;
+        public string Key => kind == OptionKind.WeaponPercent ? kind + "_" + weapon : kind.ToString();
+    }
+
+    static readonly Dictionary<StatCardData, string> lastOption = new Dictionary<StatCardData, string>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetOptions() => lastOption.Clear();
+
+    static readonly Weapontype[] Weapons = { Weapontype.Sword, Weapontype.Hammer, Weapontype.Glove };
+
+    static CardOption RollOption(StatCardData c, List<CardOption> already)
+    {
+        string last = c != null && lastOption.TryGetValue(c, out var l) ? l : null;
+        CardOption o = default;
+        for (int tries = 0; tries < 30; tries++)
+        {
+            o = RollRaw(c);
+            if (o.Key == last) continue;
+            bool dup = false;
+            foreach (var a in already) if (a.Key == o.Key) { dup = true; break; }
+            if (!dup) break;
+        }
+        if (c != null) lastOption[c] = o.Key;
+        return o;
+    }
+
+    static CardOption RollRaw(StatCardData c)
+    {
+        ItemTier tier = c != null ? c.tier : ItemTier.Common;
+        int t = tier == ItemTier.Common ? 0 : tier == ItemTier.Rare ? 1 : 2;
+        float boost = c != null && c.IsTradeoff ? 1.3f : 1f;
+        var o = new CardOption();
+        float r = Random.value;
+        if (r < 0.5f)
+        {
+            o.kind = OptionKind.WeaponPercent;
+            var cur = PlayerController.Instance != null && PlayerController.Instance.EquippedWeapon != null
+                ? PlayerController.Instance.EquippedWeapon.weapontype : Weapontype.None;
+            o.weapon = (cur != Weapontype.None && Random.value < 0.5f) ? cur : Weapons[Random.Range(0, Weapons.Length)];
+            int lo = t == 0 ? 7 : t == 1 ? 10 : 14, hi = t == 0 ? 9 : t == 1 ? 13 : 18;
+            o.percent = Mathf.Round(Random.Range(lo, hi + 1) * boost) / 100f;
+        }
+        else if (r < 0.75f)
+        {
+            o.kind = OptionKind.WinFlat;
+            int lo = t == 0 ? 2 : t == 1 ? 3 : 4, hi = t == 0 ? 2 : t == 1 ? 3 : 5;
+            o.flat = Mathf.RoundToInt(Random.Range(lo, hi + 1) * boost);
+        }
+        else
+        {
+            o.kind = OptionKind.LoseFlat;
+            int lo = t == 0 ? 2 : t == 1 ? 3 : 5, hi = t == 0 ? 3 : t == 1 ? 4 : 6;
+            o.flat = Mathf.RoundToInt(Random.Range(lo, hi + 1) * boost);
+        }
+        return o;
+    }
+
+    public static string WeaponName(Weapontype w) =>
+        w == Weapontype.Sword ? "검" : w == Weapontype.Hammer ? "해머" : w == Weapontype.Glove ? "건틀릿" : "무기";
+
+    public static string OptionText(CardOption o)
+    {
+        // [2026-12-02] 말투 규격: 스탯 줄과 같은 '이름 + 부호 값' 명사형, 마침표 없음. 값은 스탯 줄과 같은 초록.
+        //  상성 용어는 모듈 설명과 같게 '약점 속성' / '불리 속성'
+        string val = o.kind == OptionKind.WeaponPercent ? "+" + Mathf.RoundToInt(o.percent * 100f) + "%" : "+" + o.flat;
+        string label = o.kind == OptionKind.WeaponPercent ? WeaponName(o.weapon) + " 공격 피해"
+                     : o.kind == OptionKind.WinFlat ? "약점 속성 공격 피해" : "불리 속성 공격 피해";
+        return label + " <color=" + EffectText.BuffColor + ">" + val + "</color>";
+    }
+
+    static void ApplyOption(CardOption o)
+    {
+        var cm = CharacterManager.Instance;
+        GameObject go = cm != null ? cm.CurrentCharacter : null;
+        if (go == null && PlayerController.Instance != null) go = PlayerController.Instance.gameObject;
+        var stats = go != null ? go.GetComponent<Stats>() : null;
+        if (stats == null) return;
+        switch (o.kind)
+        {
+            case OptionKind.WeaponPercent:
+                if (stats.weaponDamageBonus == null || stats.weaponDamageBonus.Length < 4) stats.weaponDamageBonus = new float[4];
+                stats.weaponDamageBonus[(int)o.weapon] += o.percent; break;
+            case OptionKind.WinFlat: stats.advantageWinFlat += o.flat; break;
+            default: stats.advantageLoseFlat += o.flat; break;
+        }
+        Debug.Log("[스탯 카드] 옵션 적용: " + System.Text.RegularExpressions.Regex.Replace(OptionText(o), "<.*?>", ""));
     }
 
     static string Spaced(string s) => string.Join(" ", s.ToCharArray());

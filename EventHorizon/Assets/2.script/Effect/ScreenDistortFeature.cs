@@ -38,6 +38,8 @@ public class ScreenDistortFeature : ScriptableRendererFeature
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
         if (ScreenDistortSource.ActiveCount <= 0) return;
+        // [2026-11-30] 화면 크기가 0 이면(창 최소화 등) 텍스처를 만들 수 없으므로 건너뜀
+        if (renderingData.cameraData.cameraTargetDescriptor.width < 2 || renderingData.cameraData.cameraTargetDescriptor.height < 2) return;
 
         CameraType type = renderingData.cameraData.cameraType;
         if (type == CameraType.SceneView)

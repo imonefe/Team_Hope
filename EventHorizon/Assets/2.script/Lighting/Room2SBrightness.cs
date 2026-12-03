@@ -295,4 +295,15 @@ public class Room2SBrightness : MonoBehaviour
                 for (int i = 0; i < it.baseCols.Length; i++) it.r.SetPropertyBlock(null, i);
         list.Clear();
     }
+
+    // [2026-12-03] F7 패널 "밝기 값 복사 (텍스트)" 로 복사한 글을 그대로 붙여넣기
+    [ContextMenu("클립보드의 밝기 값 붙여넣기 (텍스트)")]
+    void PasteTextFromClipboard()
+    {
+#if UNITY_EDITOR
+        TextValuePaste.PasteFromClipboardEditor(this, "Room2SBrightness 밝기 값");
+#else
+        string sk; TextValuePaste.Apply(this, GUIUtility.systemCopyBuffer, out sk);
+#endif
+    }
 }

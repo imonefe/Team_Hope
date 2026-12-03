@@ -39650,6 +39650,7 @@ MonoBehaviour:
   isBossRoom: 0
   roomCameraSize: {x: 24, y: 14}
   roomCameraCenter: {fileID: 0}
+  cameraFollowWidth: 0
   bossLookTarget: {fileID: 0}
   openPortalOnEnter: 1
 --- !u!1 &8607892016152594682

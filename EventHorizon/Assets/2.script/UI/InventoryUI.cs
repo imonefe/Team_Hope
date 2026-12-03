@@ -86,7 +86,7 @@ public class InventoryUI : MonoBehaviour
         }
 
         if (countText != null)
-            countText.text = $"inventory  <size=66%><color=#8E8A84>{count} / {Inventory.MaxItems}</color></size>";
+            countText.text = "MODULE";   // [2026-12-03] inventory n / 8 → MODULE (개수 표시는 뺌 — 빈 칸 8개로 보임)
 
         // 아이템이 하나도 없으면 "아이템 없음" 안내를 켜고, 하나라도 있으면 끈다
         // (안내 글자는 Content 밖에 둬야 함 — Content 자식은 위 ClearChildren에서 매번 지워짐)

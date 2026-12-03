@@ -1,15 +1,15 @@
-// [2026-11-28] Particle shader for Stage 1 mood (Room1S Mood) - Unlit (does not receive light) and uses the vertex color as is.
-// The shape is drawn by this shader, not by code (no texture). Materials are created by the editor tool (Room1SMoodBuilder).
-//  _Mode 0 = soft dot (dust · spores)
-//  _Mode 1 = ember (bright center + glow)
-//  _Mode 2 = water drop (vertically long capsule - use with Stretched Billboard)
-//  _Mode 3 = ripple ring (flat ripple)
-//  _Mode 4 = paper scrap (rounded-corner rectangle + fold mark)
-//  _Mode 5 = ash · debris (lumpy chunk)
-//  _Mode 6 = flame (bright yellow at the bottom -> reddish orange at the top)
-//  _Mode 7 = bubble (rim + highlight)
-//  _Mode 8 = smoke (large, faint mass)
-//  _Mode 9 = rune shard (diamond outline)
+// [2026-11-28] 1스테이지 분위기(Room1S Mood)용 입자 셰이더 — 빛을 받지 않고(Unlit) 정점 색을 그대로 씀.
+// 모양은 코드가 아니라 이 셰이더가 그린다 (텍스처 없음). 재질은 에디터 도구(Room1SMoodBuilder)가 만든다.
+//  _Mode 0 = 부드러운 점 (먼지 · 포자)
+//  _Mode 1 = 불똥 (밝은 중심 + 번짐)
+//  _Mode 2 = 물방울 (세로로 긴 캡슐 — Stretched Billboard 와 같이)
+//  _Mode 3 = 물결 고리 (납작한 파문)
+//  _Mode 4 = 종이 조각 (모서리 둥근 사각형 + 접힌 자국)
+//  _Mode 5 = 재 · 부스러기 (울퉁불퉁한 덩어리)
+//  _Mode 6 = 불꽃 (아래 밝은 노랑 → 위 붉은 주황)
+//  _Mode 7 = 거품 (테두리 + 하이라이트)
+//  _Mode 8 = 연기 (크고 흐린 덩어리)
+//  _Mode 9 = 룬 조각 (마름모 윤곽)
 Shader "EventHorizon/Room1S/MoodParticle"
 {
     Properties

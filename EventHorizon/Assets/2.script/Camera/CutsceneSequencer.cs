@@ -376,6 +376,25 @@ public class CutsceneSequencer : MonoBehaviour
         if (tgt == null) yield break;
         var srs = tgt.GetComponentsInChildren<SpriteRenderer>(true);
         var sks = tgt.GetComponentsInChildren<SkeletonRenderer>(true);
+        // [2026-12-03] 원래 투명도를 기억해 두고 그 값에 곱한다 (원래 반투명 · 투명이던 그림이 '나타남'에서 불투명해지지 않게)
+        foreach (var s in srs) if (s != null && !baseAlpha.ContainsKey(s)) baseAlpha[s] = s.color.a;
+        foreach (var k in sks) if (k != null && k.Skeleton != null && !baseAlpha.ContainsKey(k)) baseAlpha[k] = k.Skeleton.GetColor().a;
+        // [2026-12-03] 투명도로 못 지우는 그림(선 · 구체 · 파티클 — 최종 보스의 고리 등)은 사라질 때 꺼 두었다가 나타날 때 다시 켠다
+        if (step.show)
+        {
+            foreach (var r in hiddenExtras) if (r != null) r.enabled = true;
+            hiddenExtras.Clear();
+        }
+        else
+        {
+            foreach (var r in tgt.GetComponentsInChildren<Renderer>(false))
+            {
+                if (r == null || !r.enabled || r is SpriteRenderer) continue;
+                if (r.GetComponent<SkeletonRenderer>() != null) continue;
+                r.enabled = false;
+                hiddenExtras.Add(r);
+            }
+        }
         float from = step.show ? 0f : 1f, to = step.show ? 1f : 0f;
         float d = Mathf.Max(0.01f, step.showHideDuration);
         for (float t = 0f; t <= d; t += GamePause.IsPaused ? 0f : Time.unscaledDeltaTime)   // [2026-11-29] ESC 메뉴 중엔 멈춤
@@ -386,14 +405,36 @@ public class CutsceneSequencer : MonoBehaviour
         SetAlpha(srs, sks, to);
     }
 
-    static void SetAlpha(SpriteRenderer[] srs, SkeletonRenderer[] sks, float a)
+    readonly Dictionary<Object, float> baseAlpha = new Dictionary<Object, float>();
+    readonly List<Renderer> hiddenExtras = new List<Renderer>();
+    float BaseAlpha(Object o) { float v; return baseAlpha.TryGetValue(o, out v) ? v : 1f; }
+
+    void SetAlpha(SpriteRenderer[] srs, SkeletonRenderer[] sks, float a)
     {
-        foreach (var s in srs) if (s != null) { var c = s.color; c.a = a; s.color = c; }
+        foreach (var s in srs) if (s != null) { var c = s.color; c.a = a * BaseAlpha(s); s.color = c; }
         foreach (var k in sks)
         {
             if (k == null || k.Skeleton == null) continue;
-            var c = k.Skeleton.GetColor(); c.a = a; k.Skeleton.SetColor(c);   // 이 프로젝트의 스파인 버전은 색을 GetColor/SetColor 로 다룸
+            var c = k.Skeleton.GetColor(); c.a = a * BaseAlpha(k); k.Skeleton.SetColor(c);   // 이 프로젝트의 스파인 버전은 색을 GetColor/SetColor 로 다룸
         }
+    }
+
+    /// <summary>[2026-12-03] 다른 보스(최종 보스)가 이 컷신의 '패배 연출'만 빌려 쓰게 준비한다.
+    /// 등장 연출은 재생하지 않고, 컷신 안에 들어 있던 예전 보스는 꺼 두고, 싸우는 보스 · 카메라 기준 그림 · 보스 처음 자리를 넘겨받은 보스로 바꾼다.
+    /// 꺼져 있던 컷신 오브젝트는 켠다. 준비가 되면 true (→ 부르는 쪽이 boss.ScriptedDefeat = PlayDefeat 로 연결)</summary>
+    public bool PrepareDefeatFor(BossController boss)
+    {
+        if (boss == null || defeatSteps == null || defeatSteps.Count == 0) return false;
+        playOnStart = false;
+        foreach (var b in GetComponentsInChildren<BossController>(true))
+            if (b != boss && b.gameObject != gameObject) b.gameObject.SetActive(false);
+        fightBoss = boss;
+        var sk = boss.GetComponentInChildren<SkeletonRenderer>();
+        Renderer r = sk != null ? sk.GetComponent<Renderer>() : boss.GetComponentInChildren<SpriteRenderer>();
+        if (r != null) bossFocusRenderer = r;
+        bossHome = boss.transform.position; bossHomeSet = true;
+        if (!gameObject.activeSelf) gameObject.SetActive(true);
+        return isActiveAndEnabled;
     }
 
     // ── [2026-11-28] 위치 정리 (암전 사이에) ──

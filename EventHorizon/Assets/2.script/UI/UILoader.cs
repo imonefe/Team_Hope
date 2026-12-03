@@ -79,6 +79,13 @@ public class UILoader : MonoBehaviour
         // [2026-11-29] 조작법 창은 아무 키(Esc 포함)로 닫힘 → 그 Esc 로 ESC 메뉴까지 열리지 않게
         if (ControlsGuidePopup.BlocksEscape) return;
 
+        // [2026-12-03] 대화 · 컷신 · 화면 전환 · 특전 창 위에는 ESC 메뉴(설정)를 열지 않음 (창이 겹쳐 뜨던 것)
+        //  - 스테이지가 넘어가 로비 대사가 나올 때: 전환 연출 중 · 대사가 열리기 직전 · 대사 중 전부 포함
+        if (NPC.AnyTalking || LobbyIntroDialogue.WaitingStory) return;
+        if (TransitionCanvas.GlitchBusy || StageWakeUp.Playing) return;
+        if (CutsceneSequencer.IsAnyPlaying) return;
+        if (GeeksPerkWindow.IsShowing) return;
+
         // 인벤토리가 열려있는 상태에서 ESC를 누르면 설정 메뉴를 열지 않고 인벤토리부터 닫는다.
         if (Inventory.Instance != null && Inventory.Instance.IsOpen)
         {

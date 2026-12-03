@@ -64,6 +64,15 @@ public static class CombatEvents
     public static float HealOrbMultiplier = 1f;
     /// <summary>평타 판정 · 무기 궤적 크기 배율 (조준 고정)</summary>
     public static float SwingScale = 1f;
+    /// <summary>[2026-12-03] 기본 공격 이펙트 색 (과열 · 균열 시너지). AugmentRuntime.Refresh 가 정하고 PlayerController.SpawnEffectPiece 가 읽음</summary>
+    public static AttackFxTheme AttackFx = AttackFxTheme.Neutral;
+    /// <summary>[2026-12-03] 피격 이펙트 색 덮어쓰기. 과열 · 균열 스킬이 피해를 넣는 그 순간에만 켰다가 바로 끔 (없으면 null → 기본 공격 색 규칙)</summary>
+    public static AttackFxTheme? HitFxOverride = null;
+    /// <summary>[2026-12-03] 지금 들어가는 공격의 피격 이펙트 색 (HitFxTint 가 읽음)</summary>
+    public static AttackFxTheme HitFxTheme => HitFxOverride ?? AttackFx;
+    /// <summary>[2026-12-03] 피격 이펙트 종류 덮어쓰기 (관통 · 타격). 무기 기본 공격이 피해를 넣는 그 순간에만 켰다가 바로 끔.
+    /// null 이면 맞은 적의 hitParticlePrefab(참격)을 그대로 씀. Health.TakeDamage 가 읽음</summary>
+    public static GameObject HitFxPrefab = null;
 
     // [2026-11-24] 조준 고정: 이번 평타 판정이 커지기 전 · 후의 월드 범위. 같은 프레임에 나오는 무기 궤적 이펙트가
     //  이 차이만큼만(앞으로 늘어난 길이 · 위아래로 늘어난 높이) 늘어나도록 PlayerController 가 읽어 감
@@ -94,6 +103,8 @@ public static class CombatEvents
         PauseGaugeMultiplier = 1f; PauseDurationBonus = 0f; PauseCritBonus = 0f;
         AttackSpeedMultiplier = 1f; PlayerProjectileScale = 1f; DashExtraInvuln = 0f; ShardDropMultiplier = 1f; HealOrbMultiplier = 1f; SwingScale = 1f;
         SwingFitFrame = -1;
+        AttackFx = AttackFxTheme.Neutral;   // [2026-12-03]
+        HitFxOverride = null;   // [2026-12-03]
     }
 
     // ── 부르는 쪽 도우미 ──

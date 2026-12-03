@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_FBRope_Chain
+  m_Shader: {fileID: 4800000, guid: f24eb94c7651453f9f1996774d4217da, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 54d3ec6845c04227876f2ea644deb3fa, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _ChainScaleV: 0.859
+    - _FadeEnd: 100001
+    - _FadeStart: 100000
+    - _FlowPeriod: 3
+    - _FlowSpeed: 0.6
+    - _FlowWidth: 0.15
+    - _GlowWidth: 0.524
+    - _Opacity: 0.668
+    - _TileLength: 0.8
+    m_Colors:
+    - _ChainColor: {r: 0, g: 22.207184, b: 19.78119, a: 1}
+    - _FlowColor: {r: 0, g: 2.3427944, b: 2.1142292, a: 1}
+    - _GlowColor: {r: 0.065, g: 0.651, b: 0.586, a: 1}
+  m_BuildTextureStacks: []

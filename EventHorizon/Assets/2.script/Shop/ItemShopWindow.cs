@@ -68,6 +68,15 @@ public class ItemShopWindow : ShopWindow
 
     // 판매 모드
     bool selling;
+    // [2026-12-03] 판매 화면의 값 칸은 한글이 들어가므로 설명 글꼴을 빌려 씀 (구매 화면으로 돌아오면 원래 글꼴)
+    readonly TMP_FontAsset[] priceFont0 = new TMP_FontAsset[SlotCount];
+    void PriceFont(int i, Card c, bool korean)
+    {
+        if (c == null || c.price == null) return;
+        if (priceFont0[i] == null) priceFont0[i] = c.price.font;
+        TMP_FontAsset want = korean && c.desc != null && c.desc.font != null ? c.desc.font : priceFont0[i];
+        if (want != null && c.price.font != want) c.price.font = want;
+    }
     int sellPage;
     readonly ItemData[] sellItems = new ItemData[SlotCount];
     readonly int[] sellIndex = new int[SlotCount];   // 인벤토리 목록에서의 위치
@@ -368,6 +377,7 @@ public class ItemShopWindow : ShopWindow
             }
             if (c.iconPlaceholder != null) c.iconPlaceholder.SetActive(d.icon == null);
             int price = PriceOf(d);
+            PriceFont(i, c, false);   // [2026-12-03]
             SetText(c.price, sold[i] ? "-" : price.ToString("#,0"));
             if (sold[i]) SetButton(c.buy, false, "구매 완료");
             else SetButton(c.buy, money >= price, money >= price ? "구매" : "재화 부족");
@@ -424,10 +434,15 @@ public class ItemShopWindow : ShopWindow
             SetBorderColor(c.badgeBorder, tc);
             if (c.badge != null) { c.badge.text = AugmentRules.TierName(d.tier); c.badge.color = tc; }
             SetText(c.itemName, d.itemName);
-            SetText(c.desc, d.description);
+            // [2026-12-03] 구매 화면과 같은 배치: 키워드 줄 + 능력 설명 (지금 강화 단계 값으로)
+            string kwS = AugmentRules.KeywordsRich(d);
+            int lvS = RunManager.Instance != null ? Mathf.Max(1, RunManager.Instance.GetAugmentLevel(d)) : 1;
+            string abS = string.IsNullOrEmpty(d.abilityText) ? d.description : AugmentRules.Rich(d.abilityText, lvS);
+            SetText(c.desc, string.IsNullOrEmpty(kwS) ? abS : $"{kwS}\n{abS}");
             if (c.icon != null) { c.icon.sprite = d.icon; c.icon.color = d.icon != null ? Color.white : new Color(1, 1, 1, 0); }
             if (c.iconPlaceholder != null) c.iconPlaceholder.SetActive(d.icon == null);
-            SetText(c.price, $"파편 +{SellPriceOf(d)}");
+            PriceFont(i, c, true);   // [2026-12-03] 한글이 깨지지 않는 글꼴로
+            SetText(c.price, $"조각 +{SellPriceOf(d)}");
             SetButton(c.buy, true, "판매");
         }
 

@@ -1061,3 +1061,723 @@
 - 배경음악 9곡(5. Sound/BGM/Suno/*_Loop.ogg): 기본 설정의 품질 100% → 30% (웹에서 약 120kbps 예상). PC 빌드 음질도 같이 내려감. 쓸모없는 WebGL 칸 설정은 남겨 둠(영향 없음)
 - Etc/Ultra Skybox Fog/Textures/rustig_koppie_4k.hdr: 웹 최대 크기 1024 → 256 (빌드에서 4MB 차지하던 하늘 큐브맵. 2D 화면이라 반사·주변광용)
 - 예상 약 94~97MB (음질 → 용량 비율은 추정). 음질 차이는 들어 보지 못함
+
+[2026-12-02 밤] 스탯 카드 추가 옵션 (백업: Desktop\백업\스탯카드옵션_1202)
+- 스탯 카드를 띄울 때마다 카드마다 옵션 1개가 반드시 붙음. 같은 카드라도 지난번과 다른 옵션, 같은 창의 다른 카드와도 겹치지 않게 새로 굴림. 카드 본문 스탯 줄 아래(설정 글 위)에 하늘색 ◆ 줄로 표시
+- 옵션 종류(확률): 무기 공격 피해 +% (50%, 그중 절반은 지금 든 무기) / 유리한 상성 공격 피해 +n (25%) / 불리한 상성 공격 피해 +n (25%)
+- 수치 (일반 / 희귀 / 영웅): 무기 7~9% / 10~13% / 14~18%, 유리 +2 / +3 / +4~5, 불리 +2~3 / +3~4 / +5~6. 대가 카드는 x1.3
+  - 기준: 공격력 18 → 검 한 방 약 20, 해머 약 42, 건틀릿 약 11 (상성 유리 x1.5, 불리 x0.5). 고정 +n 은 빠른 무기(건틀릿)에 더 크게 느껴짐
+- Stats.cs: weaponDamageBonus(무기별) · advantageWinFlat · advantageLoseFlat 칸 추가 (저장 안 함, 판마다 초기화). ApplyAdvantageMultiplierWithLog 에서 상성 배율 x (1 + 지금 든 무기 보너스) 뒤 유리 / 불리면 +n. 치명타 뒤에 더해서 고정값은 치명타로 두 배가 되지 않음. 적은 0이라 영향 없음
+- StatCardOffer.cs: 옵션 굴림 · 표시 · 적용 (카드 에셋은 그대로)
+- 확인: 파일만 확인. 컴파일 · 실제 화면 · 체감 밸런스는 유니티에서 확인 필요
+
+[2026-12-02 밤] 스탯 카드 추가 옵션 — 시안 D(하단 띠) 적용 · 문구 규격 맞춤 (백업: Desktop\백업\스탯카드옵션띠_1202)
+- 1.Prefab/UI/Canvas/상점/AugmentOfferCanvas.prefab: Card_0~2 / Body 맨 끝에 OptionBand 추가 (아래 고정 높이 66, 기본 꺼짐) — 자식 TopLine(위 2px 선) · OptionLabel('추가 옵션' 13) · OptionText(18, 자동 크기 13~18, 가운데). FooterLine · FooterLeft 를 복제해 만듦 (글꼴 · 재질 그대로)
+- AugmentOfferWindow.cs: CardView.option 칸 추가. 스탯 카드처럼 option 이 있으면 띠를 켜고 바탕 = 카드 몸통색에 등급 색 20%, 위 선 = 등급 색, 라벨 = 등급 색을 밝게. 사이버웨어 카드에서는 띠를 끔
+- StatCardOffer.cs: 옵션을 본문 ◆ 줄 대신 띠로 보냄. 문구 규격 — 스탯 줄과 같은 '이름 + 부호 값' 명사형, 마침표 없음, 값은 스탯 값과 같은 초록. 상성 용어는 모듈 설명과 같게 '약점 속성'
+  - 예: "해머 공격 피해 +11%", "약점 속성 공격 피해 +5", "불리 속성 공격 피해 +4"
+- 확인: 파일만 확인 (프리팹 참조가 모두 이어지는 것까지). 컴파일 · 실제 화면은 유니티에서 확인 필요
+
+[2026-12-02 밤] 치명타 이펙트 교체 — 외부 팩(VFX_Classic_04) → 자체 제작 FX_CritFlare (시안: 치명타이펙트_시안A_주황.gif) (백업: Desktop\백업\치명타이펙트교체_1202)
+- 새 그림 4장 4. Art/Textures/VFX/Crit/: T_CritStar(네 갈래 별) · T_CritRing(고리) · T_CritGlow(부드러운 빛) · T_CritSpark(불씨 점) — 코드로 직접 그림
+- 새 재질 5개 4. Art/Materials/VFX/Crit/: M_Crit_Star/Ring/Glow/Spark_add(빛 더하기) · M_Crit_Cross_alpha(검은 십자) — 자체 재질 M2_ring_add / M2_ring_alpha 를 복사해 그림만 바꿈 (URP 파티클)
+- Editor/CritFxBuilder.cs: 유니티가 켜질 때 FX_CritFlare 가 없으면 한 번 자동으로 만들고, 검 · 해머 · 건틀릿 히트박스(1.Prefab/Hitbox/Player/*_hit_box) 의 '치명타 이펙트' 칸을 이것으로 바꿈. 메뉴 EventHorizon/치명타 이펙트 다시 만들기
+  - 구성: 섬광 0.16초 · 주황 심 · 주황빛 빨강 별(커졌다 45% 로 줄며 45° 돎) · 퍼지는 고리 · 불티 18 · 떠오르는 불씨 22 · 검은 십자(맨 위). 정렬 번호 3001~3006 (예전 3000~3002 와 같은 대)
+  - 크기 조절은 프리팹 맨 위 Scale 로
+- 예전 VFX_Classic_04 · Pack 재질 · 텍스처는 지우지 않음 (쓰이지 않게만 됨)
+- 확인: 파일만 확인. 컴파일 · 프리팹 생성 · 실제 크기와 모습은 유니티에서 확인 필요
+
+[2026-12-02 밤] 치명타 이펙트 FX_CritFlare 크기 80% — 프리팹 맨 위 Scale 1 → 0.8 (자식 파티클은 Hierarchy 크기 모드라 전체가 같이 줄어듦). CritFxBuilder.cs 도 다시 만들 때 0.8 로 만들게 맞춤
+
+[2026-12-02 밤] 치명타 이펙트 v2 — "너무 눈에 띄고 과열 증강 같다" → 짧고 날카롭게 한 번 (백업: Desktop\백업\치명타이펙트교체_1202\v2전)
+- CritFxBuilder.cs: 떠오르는 불씨 22개 · 주황 심 삭제. 섬광 0.16 → 0.12초, 별 · 검은 십자 0.6 → 0.35초(같은 45° 회전을 빠르게), 별 크기 3.0 → 2.6, 고리 0.6 → 0.3초 · 진하기 60%, 불티 18 → 8개 · 0.18~0.28초 · 노랑-흰빛. 전체 80% 크기 유지
+- 재질 M_Crit_*_add 밝기 1.6 → 1.2 (빛 번짐 줄임)
+- 예전 v1 프리팹은 EventHorizon/Temp/_claude_tmp 로 옮김 → 유니티가 다음 컴파일 때 FX_CritFlare 를 새로 만들고 히트박스 3개에 다시 연결함 (프리팹 GUID 가 바뀜)
+- 확인: 파일만. 새 프리팹 생성 · 화면은 유니티에서 확인 필요
+
+[2026-12-02 밤] 스탯 카드 추가 옵션 띠 글꼴 — HiKR-ExtraBold(굵은 제목용) → 카드 스탯 줄과 같은 KoPubWorld 돋움: 옵션 글 Medium · "추가 옵션" 라벨 Bold (AugmentOfferCanvas.prefab, 카드 3장. 백업: Desktop\백업\스탯카드옵션띠_1202\AugmentOfferCanvas_폰트전.prefab)
+
+[2026-12-02 밤] 피드백 목록 반영 (백업: Desktop\백업\1202밤_수정목록)
+- 21:9 화면: 2.script/UI/UIAspectFit.cs 새로 — 16:9 가 아닌 화면에서 Overlay 캔버스의 바로 아래 자식 기준점을 16:9 게임 영역 안으로 옮기고, 화면 크기 맞춤을 넓은 화면은 높이 기준으로 (16:9 화면에서는 변화 없음, 오브젝트 구조 그대로)
+- 화면비 여백 빨강 → 검정, 인벤토리 제목 status/keyword/inventory → STATUS/KEYWORD/MODULE, 스킬 칸 A=검 난무(무기 스킬) · S=홀로 분신: Editor/Dec02SceneFix.cs 가 SampleScene 에 한 번 적용하고 저장
+- 튜토리얼: TutorialRoom.prefab 의 '[Z]+[Z] 더블 대시로 건너기' 키 표시(KeySign_1_DoubleDash) 끔. 모듈 고르기 전 영복 안내(guideAugment) 비움 → TutorialController.cs: 그 단계 안내가 비면 영복 통신창을 내림
+- 로비: LobbyIntroDialogue.WaitingStory — 로비 메인 스토리 대화가 열리기 전까지 영복 통신(잡담 · 안내) 안 뜸 (YoungbokChatter.IsBlocked 에서 막음)
+- 문 선택 카드: 평소 회색(#8C8780), 고른 카드만 전투방 색(#B08CE0). AugmentOfferWindow.CardView.selectedColor 추가 (상점 · 보스 한 장 카드는 그대로)
+- 궁수: 밀쳐내기 피해 0(넉백만, Health.TakeDamage(0)) · 넉백 14/5 → 26/8, 도탄(포탈) 화살 속도 -20% (릴레이 140 → 112, 마지막 사격 22 → 17.6), 포탈 3쌍 → 2쌍
+- 중간보스 처치 회복: BossController.midBossKillHeal = 0.3 (최대 체력 30%, 회복 이펙트 · 소리 포함). 궁수 · 검사 둘 다
+- 검사: 홀로그램 재질 주사선(_ScanStrength) 1 → 0 (검은 가로 줄 제거 추정), 패리 = 자세 그림이 다 나온 뒤 0.15초 지나서 1.0초 동안만 판정 (그림 나오는 동안은 맞음), 검기 = 휘두르는 그림이 끝난 뒤 발사 · 발사 높이 1.36 → 1.7 · 플레이어보다 0.7 위를 겨눔, 난무 차징 4초 → 1초 (차징 그림 시간도 1초에 맞춰 비율로 줄임)
+- 확인: 파일만. 컴파일 · 플레이는 유니티에서 확인 필요
+
+[2026-12-02 23:30] 대사 피드백 반영 (백업: 바탕화면\백업\1202밤_대사피드백)
+- 튜토리얼 대사(TutorialRoom.prefab): 피드백 원고대로 교체 — 첫 걸음 대사, 점프 · 대시 · 발판 내려가기 · 공격 · 무기 교체 · 제로포인트(켜기/켜진 동안) · 키워드 설명, 마무리 대사 2줄(선물로 줄게 / 본체에 연결). '몸이 기억 못 해도…' → '기억은 잃었어도 몸은 기억하고 있을 거야!'. 키 글자는 설정 키를 따라가도록 {Jump} 등 그대로 사용. 맞춤법(띄어쓰기 · 갯수→개수 등)만 손봄
+- 원고에 없는 줄은 그대로 둠: 첫 줄 '…연결됐다. 들려?', 스킬 안내(guide2), 상자 뒤 인벤토리 안내, 마무리 첫 줄 '좋아, 이 정도면 살아남겠다.'
+- 키 표지판: 더블 대시 표지판 다시 켬(지난번에 통째로 꺼 버린 것 바로잡음), '곧바로' → '연속해서' + 칸 아래로 이동, '더블 대시로 건너기' 끔. 발판 표지판 · 키 안내 '발판 위에서 아래로 내려가기' → '아래로 내려가기'
+- 키워드 설명 2단 표시(TutorialController.cs): guideKeyword 를 || 로 나누면 앞 글 keywordSecondDelay(4초, 실제 시간) → 통신창 0.35초 내림 → 뒤 글('인벤토리를 끄고 싶으면 I 로 닫을 수 있어.')
+- 로비 첫 대화(프롤로그_대화.prefab intro): 원고대로 7줄 → 11줄 (영복의 긴 줄 하나는 말풍선 넘침 막으려고 두 줄로 나눔), 말하는 사람 번호 같이
+- 대화 후 영복 F: LobbyRoom.prefab 대사 순환 idle1~4 → idle1 하나, idle1 = '나중에 상점에서 봐!' (idle2~4 대사는 지우지 않고 남겨 둠, 2스테이지 순환은 그대로)
+- 씬(Dec02SceneFix.cs v2, 유니티 켜지면 1회 자동 · 씬 저장): 모듈 교체 창 조작 안내 2곳(SwapKeyHints · ConfirmKeyHints)에 [F] 결정 칸 추가, 인벤토리 KEYWORD 제목 글꼴을 STATUS 와 같게
+- 확인: 파일만. 컴파일 · 표시 · 말풍선 넘침은 유니티에서 확인 필요
+
+[2026-12-02 23:50] 1스테이지 상점 · 최종 보스 가져오기 (상점 패키지 EventHorizon_ShopRoom_1S_EN_20261202 + 최종보스 패키지 EventHorizon_FinalBoss_20261202_2140 + 다운로드\Team_Hope-main)
+- 방법: 패키지를 그대로 Import 하지 않고 파일 단위로 3자 비교(내 프로젝트 · 팀원 · 깃 기록). 팀원 기준 커밋 13e3bd52(12-01)
+- 새 파일 138개 추가 (유니티 내장 패키지 파일 · 볼륨 포그 패키지는 이미 같아서 제외) — 목록: 바탕화면\백업\1202밤_상점보스가져오기\추가한_파일_목록.txt
+- 팀원 것으로 바꿈 (내 쪽은 손 안 댔던 파일): Room.cs · HpUI.cs · CameraFollow.cs · EnemyStatus.cs · ScreenSlashEffect.cs, 궁수 경고 재질 4개, 상점 셰이더 · 조명 스크립트(RoomLighting · Room1SPaperFlutter) · 로비 램프/기둥 장식 텍스처 · 재질
+- 3자 병합 (충돌 없음): ArcherMidBoss · SwordsmanMidBoss · BossController · MidBossTestBase — 내 밀치기 · 패링 · 검기 · 중간보스 회복 + 팀원 화살비 · 최종보스 연동 둘 다
+- ShopRoom_1S.prefab: 팀원 새 배치 + 내 허수아비 2세트(DummySet_Attack, DummySet_Attack (1)) 옮겨 붙임 — 허수아비 위치는 옛 배치 기준이라 확인 필요
+- 내 것 유지: 팀원 쪽이 옛날 그대로인 스크립트 · 프리팹 약 40개(TutorialController · StatCardOffer · MapManager · 중간보스 프리팹 등), 글꼴 SDF 2개 · M_ScreenSlash(실행 중 바뀌는 값), 텍스처 .meta(WebGL 용량 설정), R1S06_Fog_Dust.mat(이름만 다름)
+- Team_Hope-main 에서 추가: MapData/1S/finalboss.asset, StagePlan 에 '8. 최종 보스 (1페이즈 시험)' 항목(기본 꺼짐)
+- 백업: 바탕화면\백업\1202밤_상점보스가져오기\덮어쓴파일\
+- 확인: 파일 · 참조(guid) 연결만 (빠진 참조 0). 컴파일 · 플레이는 유니티에서 확인 필요
+
+[2026-12-03 00:50] 간단 피드백 3건 + 콘솔 컴파일 오류 (백업: 바탕화면\백업\1203새벽_간단피드백)
+- 컴파일 오류: 팀원 ShopWindowView.cs 304~305줄 — 영어 주석이 같은 줄 코드를 덮어 'else' 오류 → 주석을 줄 끝으로 옮김. (전체 스크립트를 따로 컴파일해 보니 이것 말고 오류 없음 · 에디터 스크립트 포함)
+- 게임 오버 연출(GameOverUI.cs · GameOverCanvas.prefab): 죽은 뒤 0.8초 그대로 → 0.9초 동안 완전히 검게 → 가운데 큰 GAME OVER(자간이 모이며 나타남) 1.4초 → 결과 창. 시간 값은 인스펙터 '패배 연출'. 결과 창 제목은 자간 12 · 따뜻한 흰색. 클리어 때는 큰 제목이 'Thank you for playing.'
+- 안내 문구(ScreenNotice.cs): 화면 아래 가운데 → 왼쪽 위(위에서 120)로, 반투명 검정 바탕 + 왼쪽 금색 띠, 화면 밖 왼쪽에서 날아 들어와 2.2초 머묾, 정렬 1990(게임 UI 맨 위, 화면 전환 아래)
+- 2스테이지 적 외곽선: 그림 자체에 굵은 검정 외곽선이 그려져 있음(1스테이지는 가는 선). 여기에 2S 적 텍스처 10장만 '점 샘플링(Point)'이라 줄여 그릴 때 선이 더 거칠고 두꺼워 보였음 → 1스테이지처럼 Bilinear 로 바꿈 (밉맵은 켜지 않음 — WebGL 압축이 풀려 용량이 커짐)
+
+[2026-12-03 01:20] 키워드 개편 (백업: 바탕화면\백업\1203새벽_키워드개편 — 스크립트 9개 + ItemData/OBJ 전체)
+- 키워드 8 → 5: 과열 · 균열 · 사냥(구 처형) · 강탈(새 방식) · 정지(시간). 잔상 · 연격 · 과부하 은퇴 (AugmentRules.IsRetired · Active). enum 값은 저장 데이터 번호 때문에 남김(인스펙터에 '(은퇴)' 표시)
+  - 잔상 → 정지의 [잔향], 연격 → 키워드 없는 '연타'(연타 수 · 발밑 게이지는 연타 모듈이 있을 때), 과부하 → '체력 50% 이하라면' 문장
+  - 처형 → 사냥: [처형 대상] → [사냥감], 즉시 처형 → 즉시 사냥 (모듈 글 · 키워드 설명 · 단계 글)
+- 모듈 키워드 재배정 25개 (ItemData .asset): 정지 17 · 강탈 14 · 사냥 13 · 균열 10 · 과열 10
+  - 정지: 스텔스 우의 · 애완 비서 · 성대 대체 스피커 · 추진 부츠 · 현상 재생기 · 급조 인터페이스 · 반응속도 모듈 · 복합 AI 저장기 + 박제된 천재 · 의식 구현기 · 영웅의 쉼터(겹친 키워드 정리)
+  - 사냥: 전투용 고글 · 집중력 증폭기 · 프로토콜 · 보조 두뇌 · 오염된 외골격 · AI 테스트 칩 / 강탈: 전쟁용 생명 유지기 · 긴급 나노봇 · 전투 통조림 · 급조된 장기
+  - 균열: 구닥다리 투지(충격파에 [균열] 1) · 통증 유발 망치(기절시킨 적에 [균열] 2) / 과열: 월계목(닿은 적에 [과열] 1) · 슈퍼히어로 벨트 — 키워드에 맞게 효과 한 줄씩 추가 (AugmentRuntime.Advanced.cs)
+- 강탈 새 방식 (AugmentRuntime.cs · Advanced.cs):
+  - 처치 → 그 적의 공격력 · 방어력 · 이동속도 중 하나 4% 를 이번 판 동안 가짐 (상한 공격력 +6 · 방어력 +4 · 이동속도 +0.8, 강탈 4개면 × 1.5) + [강탈] 1개 (최대 20, 머리 위 결정은 10개까지)
+  - 스킬 사용 → [강탈] 1개당 스킬 피해 + 8%, 쓴 만큼 소모. 강탈 3 · 4 · 5개면 소모 25 · 50 · 75% 덜. 5개 홀로그램은 그대로
+  - '방출 상태' = [강탈] 3개 이상 (저절로 줄어드는 것 없앰). 예전 방출 모듈 글: '방출 상태일 경우' → '[강탈]이 3개 이상이라면', [탈취 데이터] → [강탈]
+  - 확장 소켓 기준 5 · 4 · 3개로 고정, 전투 보급상자 '데이터 최대치 + 1' 글 삭제
+- 인벤토리 키워드 판: 은퇴 칸 숨김(InventoryKeywordGrid) + 씬 배치 위 3(과열 · 균열 · 사냥) · 아래 2(강탈 · 정지) 가운데 정렬 — Dec02SceneFix v3 6번 (유니티 켜지면 자동 · 씬 저장)
+- 확인: 전체 스크립트 따로 컴파일(에디터 · WebGL · 에디터 스크립트) 오류 없음. 플레이 · 밸런스 · 배치 모습은 유니티에서 확인 필요. 설정집 PDF 는 아직 옛 키워드
+
+[2026-12-03 01:30] 전투 카드 노랑 · 인벤토리 키워드 개수 숫자 삭제 (백업: 바탕화면\백업\1203새벽_전투카드_숫자)
+- MapManager.cs DoorCombatColor: 보라 #B08CE0 → 노랑 #E8C15A (문 고르기에서 전투 카드를 골랐을 때 색. 평소 회색은 그대로)
+- InventoryKeywordGrid.cs: 키워드 칸 이름 옆 '과열 3' 의 개수 숫자를 지움 → '과열' 만 (개수는 아래 점 5개로 보임)
+- [01:35] StatCardOffer.Apply: 스탯 카드를 고르면 왼쪽 위 안내(ScreenNotice)로 카드 이름이 뜨던 것 제거
+- [01:45] 피드백 '강탈이 안 바뀜' — 실제로는 바뀌어 있었으나 눈에 띄는 연출이 예전 그대로(방출 때 등 뒤 초록 잔상)라 구분이 안 됐음 →
+  처치 시 머리 위 글자 '강탈 공격력 +0.45' 등 · 스킬 때 '강탈 N개 소모 · 스킬 피해 +X%' 표시, 옛 방출 모드 연출 끔, 콘솔 로그 [강탈] 추가 (확인 끝나면 로그는 지워도 됨)
+- [01:50] 강탈 표시 정리(요청): 처치 시 머리 위 글자 '강탈 공격력 +0.45' → '강탈 N'(이번 판에 빼앗은 횟수), 스킬 때 글자는 삭제
+
+[2026-12-03 01:40] 서브 키워드 적용 (서브 키워드 기획서 v1.1) — 백업: 바탕화면\백업\1203새벽_서브키워드 (스크립트 + ItemData/OBJ)
+- 잔상 · 연격 · 과부하 = 서브 키워드 (AugmentRules.IsSub · Subs · SubStage1/2 = 2 · 4개). IsRetired 는 false 로 (은퇴 취소)
+  - 단계: 잔상 2개 유지 + 0.5초(가스 구름 포함) · 4개 피해 + 20% / 연격 2개 유지 + 0.5초 · 4개 끊겨도 절반 / 과부하 2개 체력 50% 이하 받는 피해 - 5% · 4개 방 정리 시 잃은 체력 10% 회복
+  - 예전 메인 시절 큰 효과 삭제: 키워드만으로 생기던 기본 잔상 · 잔상 연쇄 · 점프/대시 1번 더 · 연격 공격 속도 + 25% · 과부하 공격력 + 25% · 몸 1.3배
+  - 연출 최소화: 서브 단계 달성 알림 · 파동 없음, 서브 색 채도 낮춤(이펙트 · 글 공용), 연격 발밑 게이지 굵기 절반
+  - 보상 가중치에서 서브 제외 (AugmentOfferWindow.OfferWeight)
+  - 표기: 모듈 키워드 줄 '정지 (잔상)' — 서브는 작은 회색 괄호, 키워드 팝업 · 진행 줄 2 · 4개
+- 모듈 31종 [메인, 서브] (ItemData). 메인 이동 4: 성대 대체 스피커 정지→과열, 애완 비서 정지→균열, 추진 부츠 정지→사냥, 보조 두뇌 사냥→균열
+  - 메인: 과열 11 · 균열 12 · 사냥 13 · 강탈 14 · 정지 14 / 서브: 잔상 10 · 연격 12 · 과부하 9, 각 서브가 메인 5개 모두에 있고 한 메인 최대 33%
+  - 문구 되돌림: [잔향] → [잔상], 연타 → [연격]
+  - 효과 보완 4: 애완 비서 따라 한 공격 자리 적에 [균열] 1 · 추진 부츠 [잔상]이 [사냥감]에 × 1.5 · 데이터 주입기 [연격] 10이면 강화 1개 더 · 방어 코팅 체력 50% 이하라면 [균열] 1개 더
+- 인벤토리 키워드 판(Dec02SceneFix v4 7번): 메인 5칸 한 줄(0.9배) + '서브 키워드' 글 + 서브 3칸(0.55배) 가운데 — 유니티 켜지면 자동 · 씬 저장
+- 새 에디터 스크립트 Editor/SubKeywordValidator.cs: 단독 금지 · 분포 검사 (켜질 때 위반 시 경고, 메뉴 EventHorizon/서브 키워드 검사)
+- 설정집 PDF 갱신: 바탕화면\EventHorizon_모듈_스탯카드_전체설정집_1203.pdf
+- 확인: 전체 스크립트 따로 컴파일 오류 없음. 플레이 · 배치 모습은 유니티에서 확인 필요
+
+[2026-12-03 02:00] 모듈 6종 성능 · 설명 개선 (백업: 바탕화면\백업\1203새벽_모듈6종)
+- 집중력 증폭기(사냥 · 연격): [연격] 5 · 10 크기 증가는 그대로 + 주변 6m 에 [사냥감]이 있으면 증가량 × 1.5 (메인 사냥이 의미 있게)
+- 통신장비 YHS-927: 끌어당기기 삭제 → [강탈] 3개 이상이라면 처치 시 빼앗는 능력치가 공격력일 확률 {50/65/80}% (기본 33%)
+- 긴급 나노봇 주입기: 설명 '체력 50% 이하일 때 피격 → 3초 동안 피격당한 체력의 {15/20/25}% 회복', 동작도 3초 뒤 한 번에 → 1초마다 3번 나눠 회복
+- 데이터 주입기: 무작위 강화 삭제 → [연격] 5개 이상이라면 처치 시 빼앗는 능력치 + {30/45/60}%
+- 발광 방패: 설명만 정리 (멈춘 투사체 공격 → 풀리면 쏜 적에게 돌아가 {100/150/200}%)
+- 백자 사원증: 방패 · 버프 무효 · 균열 · [강탈] 소모 삭제 → 스킬에 맞은 적에게 추가 공격력(기본보다 오른 공격력)의 {150/225/300}% 추가 피해, 같은 적 0.5초에 한 번. 키워드 강탈 · 균열 → 강탈
+- 설정집 PDF 다시 뽑음 (바탕화면 EventHorizon_모듈_스탯카드_전체설정집_1203.pdf 덮어씀)
+- 확인: 전체 스크립트 따로 컴파일 오류 없음, 플레이 확인 필요
+
+[2026-12-03 01:35] 전투 카드 선택 색 — 옛 노랑으로 (백업: 바탕화면\백업\1203새벽_전투카드_옛노랑)
+- MapManager.cs DoorCombatColor: #E8C15A(너무 진함) → ShopColors.Gold #E3C27E (예전 스탯 방 카드 · 게임오버 진행 칸과 같은 금색)
+
+[2026-12-03 01:40] 1스테이지 보스방 → 새 최종 보스방으로 대체 (백업: 바탕화면\백업\1203새벽_최종보스_대체)
+- StagePlan.asset 7번 칸(1s_12): 방 데이터 bosstest(Room_BossTest) → finalboss(Room_FinalBoss), 이름 '7. 보스방 (최종 보스)'. 저장 이름 그대로라 켜고 끈 설정 유지
+- StagePlan.asset 8번 칸(1s_final, 꺼져 있던 시험 칸) 항목 뺌 — 같은 방 중복 방지. bosstest.asset · Room_BossTest.prefab 파일은 그대로 둠
+- 상점(6번 칸)은 이미 ShopMap → ShopRoom_1S(팀원 최신본) 연결이라 변경 없음
+
+[2026-12-03 02:05] 최종 보스 그로기 단축 · 중간 보스 처치 여부에 따른 하수인 차이 (백업: 바탕화면\백업\1203새벽_최종보스_중보판정)
+- FinalBoss.prefab · FinalBossController.cs stunDuration 6 → 3.5 (쉴드 깨진 뒤 무력화)
+- BossController.cs RecordMidBossDefeat 추가: 진짜 중간 보스(궁수 ArcherMidBoss · 검사 SwordsmanMidBoss)가 죽으면 RunManager 기록 MidBoss.Archer / MidBoss.Swordsman = 1 (하수인은 제외). 예전엔 코어 문(MidBossGate) 방식에서만 기록돼 지금 노드 중간 보스 방에선 기록이 안 남았음
+- FinalBossController.cs: midBossCheck(자동/강제 잡음/강제 안 잡음), minionHpBeatenMul 0.8, minionHpUnbeatenMul 1.1, MidBossBeaten(kind)
+  · 잡고 옴: 지금 패턴 제한 그대로(궁수 도탄 막힘, 검사 발도·검기만), 하수인 체력 × 0.8
+  · 안 잡음: 패턴 제한 없음(궁수 도탄 + 화살비, 검사 패리 · 난무 추가), 하수인 체력 × 1.1
+  · 궁수 · 검사 따로 판정. 새로 켜진 패턴도 MinionFxRecolor 가 금색 · 청록으로 바꿈(경고 박스는 빨강 유지)
+- 오프라인 컴파일 3종 통과. Unity 플레이 확인 안 함
+
+[2026-12-03 02:08] 최종 보스 그로기 3.5 → 4.2초 (요청) — FinalBoss.prefab · FinalBossController.cs stunDuration
+
+[2026-12-03 02:10] 키워드 단계 달성 글자 알림 제거 (백업: 바탕화면\백업\1203새벽_키워드달성알림제거)
+- AugmentRuntime.cs Refresh: ScreenNotice.Show("○○ N개 달성 — …") 한 줄 주석 처리. 오른쪽 아래 아이콘 맥동 · 발밑 키워드 색 파동은 유지
+
+[2026-12-03 02:20] 게임오버 화면 피드백 전으로 되돌림 + 'Thank you for playing.' 삭제 (백업: 바탕화면\백업\1203새벽_게임오버_되돌림 = 되돌리기 직전 것)
+- GameOverUI.cs · GameOverCanvas.prefab: 바탕화면\백업\1203새벽_간단피드백 의 파일로 복원 (검은 페이드 · 가운데 큰 GAME OVER · BigTitle 오브젝트 · 패널 페이드 없어짐 → 예전처럼 바로 결과 창 + UIPanelAnimator 등장)
+- clearTitle 'Thank you for playing.' → 빈 값. 비어 있으면 클리어 때 제목 줄을 숨기고, 다음 게임오버 때 다시 보이게 (GameOverUI.Show · ShowClear)
+- 좌측 상단 토스트(ScreenNotice) · 2스테이지 적 그림 설정 등 같은 피드백의 다른 항목은 그대로
+
+[2026-12-03 02:45] 게임오버 · 클리어 결과 창 전 '진행 칸 채우기' 연출 (시안 F, 요청) (백업: 바탕화면\백업\1203새벽_게임오버_진행칸연출)
+- 새 파일 2.script/UI/GameOverRouteIntro.cs: 검게 0.8초 → 칸 줄 → 지나온 칸 0.14초 간격 금색(칸 많으면 합계 1.8초 안) → 게임오버: 쓰러진 칸 붉게 3번 깜빡 + '여기서 멈춤' / 클리어: 마지막 칸 번쩍 → 한 줄로 접힘 + 큰 제목(GAME OVER 흰색 · ALL CLEAR 금색) 0.9초 → 사라짐. 실제 시간 · 아무 키 · 클릭 건너뛰기(0.4초 뒤부터)
+- 칸 = StageFlow.Run 의 방 칸(전투 · 중간 보스 · 상점 · 보스) 판 전체. 스테이지 순서가 없으면 연출 없이 바로 결과 창(예전과 같음)
+- GameOverUI.cs: Show/ShowClear → Open(공용). 연출 동안 결과 창(Panel CanvasGroup) 숨김 → 연출 뒤 0.45초 페이드 + 검은 판 알파 원래대로 → '다시하기' 키보드 선택. 클리어 제목 'ALL CLEAR' 금색(clearTitleColor), 게임오버 때 원래 제목 · 색으로 되돌림
+- GameOverCanvas.prefab clearTitle 빈 값 → ALL CLEAR
+- 새 파일 Editor/GameOverRouteIntroSetup.cs: 프리팹에 DimBackground/RouteIntro 부품 설치 (키 EH_GameOverRouteIntro_v1, 유니티 열리면 한 번 자동 → 프리팹 저장. 메뉴 EventHorizon/게임오버 진행 칸 연출 다시 설치)
+- 오프라인 컴파일 3종 통과. Unity 실행 · 플레이 확인 안 함
+
+[2026-12-03 02:50] 좌측 상단 안내(ScreenNotice) 전부 끔 — 영복 통신은 그대로 (요청) (백업: 바탕화면\백업\1203새벽_좌상단안내제거)
+- ScreenNotice.cs: static Enabled = false, Show() 맨 앞에서 꺼져 있으면 아무것도 안 함. 부르는 곳 20곳은 그대로 둠 (Enabled = true 한 줄로 되살림)
+- 같이 안 뜨게 된 것: 모듈 조각 전환 · 모듈 선택 포기, 재화 부족 · 모듈 조각 부족 · 스킬 칸 가득, 잠긴 포탈 글, 준비 중인 방 건너뜀, 제로포인트 종료 키 안내, 제작자 키 켜짐/꺼짐, 모듈 시험 방 · 테스트 안내
+- 영복 통신(YoungbokChatter)은 따로 만든 창이라 영향 없음
+
+[2026-12-03 02:55] 게임오버 진행 칸 연출 '여기서 멈춤' 글 삭제 (요청) — GameOverRouteIntro.showStopLabel = false, 글 오브젝트를 끔. 쓰러진 칸 붉게 깜빡임은 그대로 (백업: 바탕화면\백업\1203새벽_여기서멈춤삭제)
+
+[2026-12-03 03:05] 제로포인트(퍼즈) 효과가 안 뜨던 문제 (백업: 바탕화면\백업\1203새벽_퍼즈효과_재컴파일대비)
+- 원인: 플레이 중에 스크립트 파일이 바뀌어(진행 칸 연출 추가) 유니티가 플레이를 멈추지 않고 다시 컴파일 → static instance · MaterialPropertyBlock 이 비워짐
+  · PauseGlitchEffect: instance 가 null → ScreenActive false → 푸른 화면 · 노이즈 · 번개 안 그려짐
+  · PauseAfterimage: block 이 null → SetDissolve 에서 ArgumentNullException (Editor.log) → 잔상 안 나옴
+- PauseGlitchEffect.cs: OnEnable 에서 instance 다시 등록. PauseAfterimage.cs: OnEnable · SetDissolve 에서 block · instance 다시 채움
+- GameOverRouteIntroSetup.cs: 플레이 중 컴파일로 설치를 건너뛴 경우, 편집 모드로 돌아올 때 다시 시도
+- 오프라인 컴파일 3종 통과. 플레이 다시 시작 후 확인 필요
+
+[2026-12-03 03:15] 제로포인트 동안 최종 보스방 배경 · 최종 보스 애니메이션이 안 멈추던 문제 (백업: 바탕화면\백업\1203새벽_퍼즈_배경보스정지)
+- 새 파일 2.script/System/PauseClock.cs: 퍼즈 동안 멈추는 시계. PauseClock.Time / Dt, 셰이더 전역값 _EHPauseOffset(이 씬에서 퍼즈로 멈춘 시간, 씬 바뀌면 0)
+- 셰이더 _Time.y → (_Time.y - _EHPauseOffset): FogSphere.shader, MoltenGold.shader, Room1SMoodSurface.shader (에디터 · 퍼즈 없을 땐 0 → 예전과 같음)
+- 스크립트 게임 시간 → PauseClock: FBRingCrown(왕관 고리 시간), Room1SGoldRingFx(금빛 흐름), FloatBob(떠다님), SlowSpin(회전), Room1SPaperFlutter(종이)
+- FinalBossController: 퍼즈 중 Spine 재생 속도 0, 풀리면 원래 속도 (중간 보스와 같은 처리)
+- 같은 스크립트 · 셰이더를 쓰는 1스테이지 다른 방도 제로포인트 때 같이 멈춤. 파티클(먼지 · 분위기 입자)은 그대로
+- 오프라인 컴파일 3종 통과(셰이더는 확인 못 함). Unity 확인 안 함
+
+[2026-12-03 04:15] 타이틀(intro 씬) 로고 뒤에 최종 보스방 빛 고리 설치 — 할로우 나이트풍 가운데 타이틀 (요청) (백업: 바탕화면\백업\1203새벽_타이틀보스고리\intro.unity)
+- 새 파일 Editor/TitleBossRingSetup.cs: Room_FinalBoss 의 GoldRing · GoldRing Crown(FBRingCrown) · Crown Rays 를 복사해 intro 씬 TitleBossRing 에 둠 (로고 뒤 월드 (0, 1.3), 반지름 3.1 로 축소)
+  · 따뜻한 점광원 2개, 최종 보스방 분위기 볼륨 프로필을 쓰는 전역 볼륨 + 카메라 후처리 켬 (화면 덮개 UI 는 영향 없음)
+  · Title/OrbitLines(예전 궤도선 그림) 끔 — 지우지 않음
+  · 키 EH_TitleBossRing_v1, 편집 모드에서 한 번 자동 → intro 씬 저장. 메뉴 EventHorizon/타이틀 보스 고리 다시 설치
+- 로고 · 메뉴 배치는 이미 가운데 정렬(IntroLayout.measureFromCenter)이라 그대로. 메뉴 글자 · 글꼴 그대로
+- 오프라인 컴파일 3종 통과. Unity 화면 확인 안 함
+
+[2026-12-03 04:25] 타이틀 배경 블랙홀 (요청) (백업: 바탕화면\백업\1203새벽_타이틀보스고리\intro_블랙홀전.unity)
+- 새 파일 6. Shader/TitleBlackHole.shader: 텍스처 없이 계산 — 옅은 별 · 구멍을 감싸는 휘어진 뒤쪽 원반(중력 렌즈) · 검은 지평선 · 광자 고리 · 기울어진 앞쪽 강착 원반(왼쪽이 밝음, 흐르는 결)
+- 새 파일 Editor/TitleBlackHoleSetup.cs: 재질 4. Art/Materials/Title/M_TitleBlackHole.mat 만들고 intro 씬 TitleBlackHole 사각형(22×14, (0,1.3,6) = 보스 고리 뒤)에 붙임. 키 EH_TitleBlackHole_v1, 메뉴 EventHorizon/타이틀 블랙홀 다시 설치
+- 오프라인 컴파일(스크립트) 통과, 셰이더는 확인 못 함. Unity 화면 확인 안 함
+
+[2026-12-03 04:50] 타이틀(intro 씬)을 시안 T4 로 — 사선 빛줄기 배경 + 한/영 메뉴 + 마름모 선택 표시 + 메뉴 뒤 어둠 (요청) (백업: 바탕화면\백업\1203새벽_타이틀빛줄기\intro_빛줄기전.unity)
+- 확인: 04:27 에 저장된 intro 씬에는 보스 고리 · 블랙홀이 없음 (직접 정리하신 것으로 보고 다시 넣지 않음)
+- 새 파일 6. Shader/TitleStreaks.shader: 시안 T4 계산 그대로 — 사선 빛줄기 6겹(가운데 깊이만 선명) · 빛 망울 · 꺾인 네온선 2줄 · 가로 빛 띠 + 흐르는 점선
+  · 화면 좌표로 그려 비율 상관없이 꽉 참. 마우스 대신 시점이 혼자 흔들림(_Drift). 퍼즈 시간 규칙(_EHPauseOffset). 감마 계산 후 리니어로 바꿔 시안과 같은 밝기
+  · 가로 빛 띠 높이 _BandY = 0.08 (로고와 메뉴 사이). 재질에서 색 3개 · 양 · 번짐 · 띠 세기/높이 · 흔들림 · 속도 조절
+- 새 파일 6. Shader/UISoftShade.shader: 그림 없이 가장자리 부드러운 타원 그림자 (UI Image 색으로 진하기)
+- 새 파일 Editor/TitleStreaksSetup.cs (키 EH_TitleStreaks_v1, 메뉴 EventHorizon/타이틀 빛줄기 + 메뉴 다시 설치):
+  · 재질 4. Art/Materials/Title/M_TitleStreaks.mat · M_MenuShade.mat, 카메라 앞 50 거리 TitleStreaks 사각형
+  · 버튼 글자: 시작하기/START, 설정/SETTINGS, 만든 사람들/CREDITS, 종료/QUIT GAME (한글 36 위, 꺼져 있던 Sub 를 켜서 영어 15 아래, 가운데 정렬)
+  · DECO: 막대 그림(자기 Image · Image (3) · Image (4) · BarR) 끔 — 지우지 않음. 양옆 금색 마름모 DiamondL/R (흰 사각형 45도, 새 그림 없음)
+  · ButtonHighlightDeco: 글자 밀림(textOffset) 0, 등장 크기 · 위치(startScale 1, startOffset 0) → 서서히 나타나기만
+  · Menu 맨 뒤 MenuShade (820×560, 짙은 갈색 알파 0.88)
+- Unity 가 닫혀 있어서(Editor.log 끝) 다음에 열 때 자동 설치됨
+- 오프라인 컴파일 3종 통과(셰이더는 확인 못 함). Unity 화면 확인 안 함
+
+[2026-12-03 04:55] 키워드 이름 사냥 → 다시 처형 (요청) (백업: 바탕화면\백업\1203새벽_사냥을처형으로)
+- AugmentRules.cs: 키워드 이름 · 인스펙터 이름 "처형", [사냥감] → [처형 대상], 즉시 사냥 → 즉시 처형 (키워드 설명 · 단계 글 · 짧은 설명). 글 속 낱말 판정은 처형 · 사냥 둘 다 계속 인식
+- AugmentRuntime.cs: 주석만 (처형 대상)
+- 모듈 글 8개 (ItemData .asset): AI 테스트 칩 · Errorrrrrr · 고급 투시경 · 기초 의안 · 시력교정 안약 · 집중력 증폭기 · 추진 부츠 · 탄표적지 — [사냥감] → [처형 대상], 사냥 → 처형
+- SampleScene 오브젝트 이름 Keyword_사냥 은 화면에 안 보이는 이름이라 그대로 (유니티 켜진 중 씬 파일 안 고침)
+- Unity 확인 안 함
+
+[2026-12-03 04:58] 타이틀 빛줄기 셰이더가 시안과 다르게 나오던 문제 (게임 화면에 세로 금색 막대만 보임) (백업: 바탕화면\백업\1203새벽_타이틀빛줄기\TitleStreaks_화면좌표판.shader)
+- 원인(추정): 화면 UV(GetNormalizedScreenSpaceUV)로 좌표를 잡았는데 세로값이 눌려, 사선 빛줄기 · 가로 띠 · 네온선이 세로 막대로만 보임
+- TitleStreaks.shader: 좌표를 카메라 기준 월드 위치로 바꿈 (직교 카메라 화면 세로 = 1, 시안과 같은 비율). 나머지 계산 그대로
+- Unity 화면 확인 안 함
+
+[2026-12-03 05:05] 인벤토리 MODULE 판 아래 여백이 너무 넓음 (요청) (백업: 바탕화면\백업\1203새벽_인벤토리모듈여백\SampleScene.unity)
+- 새 파일 Editor/InventoryModuleTighten.cs (키 EH_InventoryModuleTighten_v1, 메뉴 EventHorizon/인벤토리 모듈 판 아래 여백 줄이기) — SampleScene 에 한 번 적용 · 저장
+  · InventoryTab 높이 330 → 270 (Content 도 270): 모듈 칸 아래 빈 곳 90 → 30 (위 여백 80 · 칸 160 그대로)
+  · 아래 두 판 StatusPanel · KeywordPanel y -210 → -180 (판 사이 간격 50 그대로), RouteBar y 490 → 460 (묶음 전체를 화면 세로 가운데로)
+- 오프라인 컴파일 3종 통과. Unity 화면 확인 안 함
+
+[2026-12-03 05:10] 인벤토리 MODULE 판 정렬 다시 (스크린샷 확인 후 요청) (백업: 바탕화면\백업\1203새벽_인벤토리모듈여백\SampleScene_v2전.unity)
+- 문제: 칸 이름이 판 아래 테두리에 붙음(위 85 · 아래 10 불균형), 판 사이 틈 44 에서 위 · 아래 판 테두리의 튀어나온 끝선(약 28)이 이어져 엉켜 보임
+- Editor/InventoryModuleTighten.cs v2 (키 EH_InventoryModuleTighten_v2): 그리드 padding top 80 → 56, InventoryTab 높이 280 · y 280, 판 사이 틈 82 (StatusPanel · KeywordPanel y -212), RouteBar y 470
+- 헤더 "inventory 5/8" 글은 코드(InventoryUI)가 덮어쓰는 것 — 바꾸지 않음 (MODULE 로 맞출지 물어봄)
+- 오프라인 컴파일 3종 통과. Unity 화면 확인 안 함
+- [05:18] Unity 에서 직접 플레이해 확인 후 다듬음: Content 그리드 padding top 56 → 48 (헤더 선~칸 · 칸 이름~아래 선 간격 맞춤), SampleScene 저장. 판 사이 테두리 끝선 엉킴은 v2 로 풀린 것 확인
+
+[2026-12-03 05:22] 인벤토리 판 정렬 v3 (편집 화면 스크린샷 지적) (백업: 바탕화면\백업\1203새벽_인벤토리모듈여백\SampleScene_v3전.unity)
+- 문제: MODULE ↔ 아래 판 틈 82 가 테두리 세로선에 둘러싸인 빈 줄처럼 보임 / KEYWORD 판만 위 테두리 선이 STATUS 와 어긋남
+- 원인: KeywordPanel/Back 앵커가 위쪽만(0,1~1,1) → 테두리 그림이 판 높이로 안 늘어남 (다른 판은 0,0~1,1)
+- Editor/InventoryModuleTighten.cs v3 (키 EH_InventoryModuleTighten_v3): 판 사이 틈 50 으로 통일 (STATUS ↔ KEYWORD 가로 틈과 같음), RouteBar 450 · InventoryTab 260(높이 280) · Status/Keyword -200 → 묶음 위 · 아래 여백 70, KeywordPanel/Back 앵커 (0,0~1,1), 칸 위 여백 48 유지
+- 오프라인 컴파일 3종 통과. Unity 적용 대기 (창이 뒤에 있어 아직 불러오지 않음)
+
+[2026-12-03 05:35] 인벤토리 판 안쪽 정렬 — 아이콘 · 칸 · 줄 맞춤 (요청) (백업: 바탕화면\백업\1203새벽_인벤토리모듈여백\SampleScene_안쪽정렬전.unity)
+- 새 파일 Editor/InventoryInnerAlign.cs (키 EH_InventoryInnerAlign_v1, 메뉴 EventHorizon/인벤토리 판 안쪽 정렬) — SampleScene 에 한 번 적용 · 저장
+  · STATUS: 무기 칸 높이 150 → 164 (능력치 1~2줄과 끝 맞춤), 이름 줄 -246 → -260 (능력치 3줄 위 끝), 스킬 칸 x 80/168/256 → 72/160/248 · y -330 → -344 (무기 칸 왼쪽 끝 · 이름 줄과 안 겹침)
+  · STATUS: 재화 2줄(골드 · 조각)을 비어 있던 능력치 8번째 자리(602, -348)로 — 능력치 칸 그림을 복사한 CurrencyCell 배경, 안쪽 여백 14, 숫자 칸 너비 220 → 152
+  · KEYWORD: HeadText x 150 → 0 (가운데), Keyword_* 8칸 Icon x -12.5 → 0 (이름 · 점과 같은 줄)
+  · 판 크기: STATUS · KEYWORD 높이 540 → 470 / RouteBar 405, InventoryTab 235, 아래 판 -190 (틈 50, 위 · 아래 여백 115)
+- 오프라인 컴파일 3종 통과. Unity 적용 대기 (창이 뒤에 있어 불러오지 않음). 화면 확인 안 함
+
+[2026-12-03 05:38] 인벤토리 위 판 제목 inventory 0 / 8 → MODULE (요청) (백업: 바탕화면\백업\1203새벽_인벤토리모듈여백\InventoryUI_제목전.cs)
+- InventoryUI.cs: 제목 글 "MODULE" 고정, 개수(n / 8) 표시 뺌 (STATUS · KEYWORD 와 같은 대문자)
+- Unity 확인 안 함
+- [05:45] Unity 에서 직접 확인 · 마무리: 안쪽 정렬 적용 확인(편집 · 플레이). 씬의 InventoryTab/HeadText 글도 "MODULE" 로 바꿔 저장 (편집 화면에 예전 글이 남아 있었음)
+- InventoryInnerAlign.cs v2 (키 EH_InventoryInnerAlign_v2): 재화 칸 배경(CurrencyCell)이 골드 숫자를 가리던 것 → 아이콘 · 숫자 4개보다 앞 순서에 넣음. 플레이에서 골드 · 조각 숫자 둘 다 보이는 것 확인
+
+[2026-12-03 05:55] 최종 보스 오라(고리 파동) 소리 — 응축음 1 + 발사음 3 (받은 소스) (백업: 바탕화면\백업\1203새벽_최종보스_오라발사음)
+- 소리 파일 5. Sound/SFX/보스/FinalBoss/: FB_AuraCharge_EnergyBeam.mp3 (응축), FB_AuraFire_Explosion · FB_AuraFire_Beam · FB_AuraFire_AlienWeapon.mp3 (발사)
+- FinalBossRingWave.cs: 소리 칸 sfxCharge(응축) · sfxFire[](발사, 겹쳐 틂) 추가
+  · 응축음: 파일의 가장 센 순간(hitAt 2.0초)이 방출 순간에 오도록 맞춰 틂. 방출 전에 파동이 사라지면 끊음
+  · 발사음: 움츠림 → 방출로 넘어가는 프레임에 3개 동시에 (한 번만)
+- FB_RingWave.prefab: 응축 음량 0.8 · 높이 0.8(느리게 → 응축 3초 중 0.5초 뒤 시작, 폭발 지점이 방출에 맞음) / 발사 폭발 0.6(시작 0.1) · 빔 0.9(0.08) · 외계 무기 0.85(0.18) — 앞 무음을 건너뛰어 방출 순간 바로 터지게
+- 오프라인 컴파일 3종 통과. 소리는 들을 수 없어 파형(길이 · 가장 센 지점)만 보고 맞춤. Unity 확인 안 함
+
+[2026-12-03 06:00] 최종 보스전 사슬 소리 — 하수인(중간 보스)이 움직일 때 가끔 (받은 소스) (백업: 바탕화면\백업\1203새벽_최종보스_오라발사음)
+- 소리 파일 5. Sound/SFX/보스/FinalBoss/FB_ChainDrag.mp3 — 원본이 아주 작아서(평균 -30dB) 키운 판(평균 -18dB, 압축 + 6dB + 한계 제한)
+- FinalBossController.cs: 소리 칸 sfxChain · chainSfxInterval(6~12초 무작위) · chainMoveSpeed(1.5). 하수인이 그 속도보다 빨리 움직이는 중이고 간격이 지났으면 한 번 재생 (높이 ±8% 무작위, 소환 · 순간이동 프레임은 제외)
+- FinalBoss.prefab: sfxChain 음량 0.5
+- 오프라인 컴파일 3종 통과. 소리는 들을 수 없음. Unity 확인 안 함
+
+[2026-12-03 06:05] 최종 보스전 유리 깨지는 소리 — 사슬 끊김 · 성창 부서짐 (받은 소스 하나를 두 곳에)
+- 소리 파일 5. Sound/SFX/보스/FinalBoss/FB_GlassSmash.mp3 (앞 무음 0.3초 → 시작 위치 0.3)
+- FinalBossController.cs: sfxChainBreak — 하수인 하나가 죽어 사슬 · 밴드가 끊어질 때 (FinalBoss.prefab: 음량 0.75, 높이 1.15 = 조금 높고 짧게)
+- HolySpear.cs: sfxBreak — 성창이 부서질 때 (FB_HolySpear.prefab: 음량 0.8, 높이 0.85 = 조금 낮고 묵직하게). 같은 소스라 높이를 달리해 구분
+- 소리는 들을 수 없음. Unity 확인 안 함
+
+[2026-12-03 06:10] 최종 보스 성창 꽂힘 소리 (받은 소스)
+- 소리 파일 5. Sound/SFX/보스/FinalBoss/FB_SpearImpact.mp3 (원본이 큼 → 음량 0.6, 시작 위치 0.05)
+- HolySpear.cs: sfxImpact — 땅에 꽂히는 순간 / 하수인 위에 떨어지는 순간. 하수인 위에 떨어지면 바로 부서지므로 그때는 부서짐 소리(sfxBreak)도 같이
+- FB_HolySpear.prefab: sfxImpact 연결
+- 소리는 들을 수 없음. Unity 확인 안 함
+
+[2026-12-03 06:15] 최종 보스 성창 낙하 소리 (받은 소스 2개 겹침)
+- 소리 파일 5. Sound/SFX/보스/FinalBoss/FB_SpearFall_Whoosh.mp3 (불 휙 소리) · FB_SpearFall_Slice.mp3 (칼 가르는 소리)
+- HolySpear.cs: sfxFall[] — 떨어지기 시작할 때 겹쳐 틂. 낙하가 0.22초로 짧아 앞 무음을 건너뜀 (FB_HolySpear.prefab: 휙 음량 0.8 · 시작 0.08 / 가르는 소리 음량 1 · 시작 0.3)
+- 소리는 들을 수 없음. Unity 확인 안 함
+
+[2026-12-03 06:18] 성창 소리 배치 변경 (요청): 칼 가르는 소리(FB_SpearFall_Slice) 낙하 → 경고
+- FinalBossController.cs: sfxSpearWarn — 성창 경고 표시가 뜨는 순간 (FinalBoss.prefab: 음량 1 · 시작 0.25)
+- FB_HolySpear.prefab: sfxFall 에서 가르는 소리 뺌 (낙하는 휙 소리 하나만)
+- Unity 확인 안 함
+
+[2026-12-03 06:22] 성창 꽂힘 소리 교체 (요청)
+- 새 소리 5. Sound/SFX/보스/FinalBoss/FB_SpearImpact2.mp3 (cinematic impact hit). FB_HolySpear.prefab: sfxImpact → 새 소리, 음량 0.9 · 시작 0.15 (앞 무음 건너뜀)
+- 예전 FB_SpearImpact.mp3 는 폴더에 그대로 둠 (안 씀)
+- Unity 확인 안 함
+
+[2026-12-03 06:25] 최종 보스 보호막 파괴 소리 (받은 소스)
+- 소리 파일 5. Sound/SFX/보스/FinalBoss/FB_ShieldBreak.mp3
+- FinalBossController.cs: sfxShieldBreak — 하수인이 둘 다 죽어 보호막이 완전히 깨지는 순간 (BreakShield, 보호막이 켜져 있을 때만). FinalBoss.prefab: 음량 0.9 · 시작 0.35 (가장 센 지점 0.45초 직전부터)
+- 소리는 들을 수 없음. Unity 확인 안 함
+
+[2026-12-03 06:28] 최종 보스 보호막 생성 소리 (받은 소스)
+- 소리 파일 5. Sound/SFX/보스/FinalBoss/FB_ShieldUp.mp3 (energy beam blast 5)
+- FinalBossController.cs: sfxShieldUp — 보호막이 생기는 순간 (전투 시작 · 하수인 다시 소환할 때, Pattern_Summon 의 SetShield(true) 바로 뒤). FinalBoss.prefab: 음량 0.85 · 시작 0.15
+- 소리는 들을 수 없음. Unity 확인 안 함
+
+[2026-12-03 06:35] 대화 중에 ESC 로 설정(일시정지) 창이 겹쳐 열리던 문제 (요청) (백업: 바탕화면\백업\1203새벽_최종보스_오라발사음\UILoader_대화중ESC전.cs)
+- 원인: ESC 메뉴를 여는 UILoader 가 게임오버 · 상점 · 교체 창 · 조작법 창만 막고, 대화 · 컷신 · 화면 전환은 막지 않았음 (인벤토리는 이미 막혀 있었음)
+- UILoader.cs: 대화 중(NPC.AnyTalking) · 로비 대사가 열리기 직전(LobbyIntroDialogue.WaitingStory) · 화면 전환(TransitionCanvas.GlitchBusy) · 쓰러졌다 깨어나는 연출(StageWakeUp.Playing) · 컷신(CutsceneSequencer.IsAnyPlaying) · GEEKS 특전 창이 떠 있으면 ESC 메뉴를 열지 않음
+- 오프라인 컴파일 3종 통과. Unity 확인 안 함
+
+[2026-12-03 06:40] 보스방에서는 영복 통신(잡담) 제거 (요청) (백업: 바탕화면\백업\1203새벽_최종보스_오라발사음\YoungbokChatter_보스방전.cs)
+- YoungbokChatter.cs: 지금 방이 보스방(Room.isBossRoom)이거나 방 안에 보스(BossController — 최종 보스 · 중간 보스)가 있으면 잡담 대사를 띄우지 않음
+  · 막히는 것: 보스방 입장 대사 · 무기 교체 · 남은 적 · 체력 위기 · 게이지 · 치명타 · 피격 · 상자 등 잡담 전부. 떠 있던 잡담도 내림
+  · 그대로인 것: 대본에 있는 스토리 통신(중간 보스 방 앞 접근 대사 · 처치 후 한마디 · 중간 보스 본인 대사), 튜토리얼 안내
+- 오프라인 컴파일 3종 통과. Unity 확인 안 함
+
+[2026-12-03 06:45] 테스트 마스터(TestMaster)가 꺼지면 모든 스테이지 활성화 (요청) (백업: 바탕화면\백업\1203새벽_최종보스_오라발사음\StagePlan_테스트마스터전.cs)
+- StagePlan.cs (StageSettings.IsOn): 관리자(DevKeys.AdminEnabled = TestMaster 켜짐)가 꺼져 있으면 저장된 켜고 끈 값을 무시하고 전부 켜짐. 켜져 있을 때는 예전과 같음 (스테이지 설정 창 값 그대로)
+- 저장된 값 자체는 지우지 않음 → TestMaster 를 다시 켜면 테스트용 설정이 그대로 돌아옴
+- 오프라인 컴파일 3종 통과. Unity 확인 안 함
+
+[2026-12-03 06:50] 새 빌드는 설정이 초기화된 채로 시작 (요청)
+- 새 파일 2.script/System/BuildFreshSettings.cs: 실행 시 빌드 고유 번호(Application.buildGUID)가 저장된 것과 다르면(= 새 빌드 첫 실행) PlayerPrefs 를 전부 지우고 기본값으로 시작. 같은 빌드를 다시 켤 때는 유지. 에디터에서는 아무것도 안 함
+- 참고: 에디터에서 플레이하며 바꾼 설정(PlayerPrefs)은 원래 빌드에 따라가지 않음(저장 위치가 다름). 남던 것은 같은 PC · 브라우저에서 예전 빌드가 저장해 둔 값 → 이제 새 빌드 첫 실행 때 비워짐
+- 오프라인 컴파일 3종 통과. 빌드에서 확인 안 함
+
+[2026-12-03 07:00] 아침 피드백 4건 (백업: 바탕화면\백업\1203아침_피드백4건)
+1) 인트로 만든 사람들 — 배경이 밝아 글자와 겹침
+   - 원인: CreditPanel 배경 알파 0.92 → 새 빛줄기 배경 · 로고 · 메뉴가 비침
+   - Editor/Dec03FeedbackFix.cs (키 EH_Dec03FeedbackFix_v1): intro 씬 CreditPanel 배경을 불투명한 어두운 색(0.024, 0.02, 0.016, 1)으로 · 씬 저장
+2) 전투 — 갑자기 슬로모션이 걸림
+   - 원인(코드로 찾음): ScreenSlashEffect 의 잠깐 멈춤이 '시작할 때 속도'를 저장했다 되돌림 → 처형 연출(5%) · 보스 슬로모션 도중에 시작되면 느린 값으로 되돌려 굳음
+   - ScreenSlashEffect.cs: 끝나면 늘 1 로. AugmentRuntime.Keyword5.cs(처형 연출): 그 사이 속도가 바뀌었어도 창 · 컷신 · 보스 슬로모션이 아니면 1 로
+   - 새 파일 2.script/System/TimeScaleGuard.cs: 속도가 0 < x < 1 인 채 3초 넘게 이어지고 컷신 · 보스 슬로모션 · 창이 아니면 1 로 되돌리고 콘솔 경고 (자동 생성)
+3) 전투 — 강탈 표시가 도는 초록 점
+   - AugmentRuntime.cs: 머리 주위 초록 결정 → 머리 위 강탈 아이콘 + 숫자(가진 탈취 데이터 수). 적 머리 위 균열 · 과열 표시와 같은 크기 · 글꼴, 방출 중 아이콘 맥동, 좌우 반전에도 안 뒤집힘
+4) 1S 상점 — NPC 대신 하얀 박스
+   - 원인: 12-02 밤 팀원 새 배치를 가져올 때 ShopRoom_1S 의 NPC 그림 자식(NPC_○○ · shop_OBJ_○)이 빠지고 임시 흰 사각형만 남음 (2S 는 정상)
+   - Editor/Dec03FeedbackFix.cs: ShopRoom_2S 의 같은 NPC 에서 그림 자식 복사, 흰 사각형 끔, 부모 크기는 2S 와 같게 · 바닥 높이는 1S 배치 유지
+- 오프라인 컴파일 3종 통과. Unity 확인 안 함 (슬로모션은 재현해 본 것이 아니라 코드에서 찾은 원인)
+
+[2026-12-03 07:20] 전체 점검 (요청: 오류 있을 만한 것 훑기) (백업: 바탕화면\백업\1203아침_전체점검)
+- 점검한 것: Editor.log 의 오류 · 예외 · 경고 / 프리팹 · 씬 299개의 빠진 스크립트 / 프리팹 · 씬 · 에셋 1115개의 빠진 참조 / 빌드 씬 목록 / 관리자 스위치 값
+- 고침: 표식 이펙트(FX2_Mark) 스크립트 빠짐 — FxMarkMotion 이 FxTint.cs 안의 둘째 클래스라 프리팹이 못 찾음 → 표식의 '크게 나타나 조여 듦 · 맥박 · 별빛 회전'이 안 돌고, 표식이 뜰 때마다 콘솔 경고
+  · 새 파일 2.script/Effect/FxMarkMotion.cs (FxTint.cs 에서 떼어냄), FX2_Mark.prefab 이 새 스크립트를 가리키게
+- 확인만 (고치지 않음): 
+  · SampleScene pauseManager 에 빠진 스크립트 1개 (경고만, 동작 영향 없음)
+  · 빠진 참조 39개 파일 — 2S CombatMap 방 목록 1칸 · 2S BossMap · 무기/적 프리팹의 옛 소리 · 재질 칸 등. 코드가 빈 칸을 걸러서(방 뽑기 p != null, 타격음은 무기에서 채움) 동작 영향 없음. 2S 보스는 스테이지 구성에 없음
+  · 빌드 씬: intro · SampleScene 둘 다 켜짐. 관리자 스위치(AdminSwitch) = 0 (TestMaster 꺼짐 = 배포 상태)
+- 오프라인 컴파일 3종 통과. Unity 확인 안 함
+
+[2026-12-03 07:40] 아침 피드백 2차 4건 (백업: 바탕화면\백업\1203아침_피드백2차)
+1) 강탈 아이콘이 끊기듯 따라옴
+   - 원인: 머리 위치를 충돌체 범위에서 구해(물리 박자로만 바뀜) 매 프레임 월드 위치로 넣음 → 부드럽게 움직이는 플레이어와 박자가 어긋남
+   - AugmentRuntime.cs: 플레이어 밑 로컬 위치로 두고, 머리 높이 변화만 천천히 따라감
+2) 중간 보스 처치 시 체력 전부 회복 (요청으로 해석: 지금까지 30%)
+   - BossController.cs: midBossKillHeal 0.3 → 1 (프리팹에 따로 저장된 값 없음 = 기본값 적용). 최종 보스전의 소환된 하수인은 해당 없음
+3) 1S 최종 보스가 그로기 때도 바닥에서 떠 있어 점프해야 맞는 경우
+   - 원인(코드): 바닥 높이를 생성 순간(Awake) 한 번만 잡음 — 방 타일 충돌체가 준비되기 전이거나 보스 밑 발판을 바닥으로 잡으면 높게 고정
+   - FinalBossController.cs: 전투 시작(OnActivate) 때 ResolveFloor — 플레이어가 서 있는 바닥과 가장 가까운 면(1 넘게 다르면 플레이어 바닥)을 바닥으로 다시 잡음. 바뀌면 콘솔에 '[최종 보스] 바닥 높이 다시 잡음'
+4) 1S 최종 보스 처치 뒤 다음 맵으로 넘어가는 스토리 없음
+   - 원인: 예전 1S 보스방은 컷신(CutsceneSequencer 패배 연출)이 암전 → 다음 방 → 깨어남(StageWakeUp)을 했는데, 새 최종 보스방에는 그 컷신이 꺼져 있음 (예전 보스 오브젝트에 묶인 연출이라 그대로 켤 수 없음)
+   - FinalBossController.cs: 처치 뒤 StoryBridge — 슬로모션 · 보상 창이 끝나고 2초 뒤 화면 암전(1.4초) → 다음 칸(2S 로비)으로 → 깨어남 연출(눈 깜빡임, 체력 가득) → 2S 로비 대화가 이어받음
+     · 화면 덮개(CutsceneOverlay)에서 돌려 보스 · 방이 지워져도 이어짐. 그 사이 포탈로 이미 넘어갔으면 아무것도 안 함. 끄려면 FinalBoss 의 storyBridgeOnDeath
+     · 예전 컷신의 '검사 등장 → 일격' 장면은 없음 (그 장면은 예전 보스에 묶여 있음)
+- 오프라인 컴파일 3종 통과. Unity 확인 안 함
+
+[2026-12-03 오전] 최종 보스 처치 뒤 연출에 예전 컷신 대사 가져옴
+- 파일: EventHorizon/Assets/2.script/Creature/Boss/FinalBoss/FinalBossController.cs
+- 내용: 처치 → 보상 창 → 대화 win1a · win1b · win2 → 암전 → 검은 화면 위 대화 end4 → 2S 로비 깨어남.
+        대사는 방 안에 꺼져 있는 예전 컷신(Boss2_IntroCutscene)의 엔딩 대화창(EndingTalkCanvas)을 그대로 빌려 씀 (문장 · 화자 · 초상화 그대로).
+        인스펙터 값 추가: storyBridgeTalkKeys(win1a, win1b, win2), storyBridgeBlackTalkKey(end4)
+- 안 한 것: 검사가 베는 그림 · 보스가 다시 짜 맞춰지는 그림, 전투 전 대사(end1~end3)
+- 백업: 바탕화면/백업/1203아침_대사가져오기
+- 확인: 오프라인 컴파일만. Unity 에서는 확인 안 함
+
+[2026-12-03 낮] 창 이름칸 분리 + 전투 화면 프로필 칸 스파인 (UI 원본 PSD 에서 레이어를 뽑아 적용)
+- 원인: 창 그림(Panel_Frame_Sharp)에 이름칸이 붙어 있어 창마다 이름칸 높이가 달랐음(인벤토리 31 · 게임오버 54 · 상점/교체 17). 제목 글자(24~60)와 맞지 않아 삐져나옴
+- 새 그림 4장 (Assets/4. Art/Textures/UI/HUD/): Panel_Frame_Plain.png · Panel_NameBar.png · Profile_BG.png · Profile_Frame.png — PSD 레이어 그대로(크기 · 색 손대지 않음). 이름칸 레이어 불투명도 18% 는 Image 색 투명도로 줌
+- 새 스크립트 Assets/Editor/PanelNameBarSetup.cs — 유니티가 켜질 때 한 번 자동 실행 (메뉴: EventHorizon ▸ 이름칸 분리 + 프로필 스파인 다시 적용)
+  · 판 그림 교체: SampleScene 인벤토리 14곳 + 프리팹 4개(GameOverCanvas · ItemSwapCanvas · ShopCanvas_Base · StatUpgradeCanvas)
+  · 이름칸(NameBar) 높이: 인벤토리 STATUS · KEYWORD · MODULE 40 / 교체 안내 4개 36 / 게임오버 106(구분선까지) / 모듈 가득 참 교체 창 약 95 / 상점 · 모듈 강화 약 86(머리줄 선까지)
+  · 제목 글자: 이름칸 안 세로 가운데 · 줄바꿈 없음 · 길면 작아짐(지금 크기가 최대, 최소 55%). 인벤토리 7개 창과 게임오버 제목은 이름칸의 자식으로 옮김. STATUS 제목의 크기 배율 0.876 → 1 (KEYWORD · MODULE 과 같은 크기)
+  · 프로필 칸(battle Canvas/Profile): 원래 그림(Profile01) Image 는 꺼 두고, BG(마름모 잘라내기) > SpinePortrait(대화창 헤네시 초상 복사, 크기 0.134 · 위치 3,-586 · 좌우 뒤집음) > Frame
+- 안 건드린 것: Panel_Frame_Sharp.png · Profile01.png 파일(남겨 둠), InventoryTab/FullNotice, 상점 창 자동 배치 값
+- 백업: 바탕화면/백업/1203낮_이름칸분리 (SampleScene · 프리팹 4개 · PROJECT_MAP)
+- 확인: 오프라인 컴파일 통과, 9분할 모양은 따로 그려서 확인. Unity 적용은 아직 확인 못 함 — 콘솔에 "[이름칸] 적용 끝 — …" 이 떠야 함
+
+[2026-12-03 낮] 제작자 키 Ctrl+3: 몬스터 전체 삭제 → 모든 적에게 999999 피해
+- 파일: EventHorizon/Assets/2.script/System/TestMaster.cs (DamageAllEnemies 추가, 예전 DestroyAllEnemies 는 남겨 두고 연결만 뺌)
+- 적 레이어의 살아 있는 Health 전부에 실제 피격 경로(Health.TakeDamage)로 피해 → 처치 보상 · 보스 처치 연출 · 다음 스테이지 진행이 정상으로 돎. 넉백 없음. 보호막 · 무적 중인 적은 평소처럼 막힘
+- 백업: 바탕화면/백업/1203낮_이름칸분리/TestMaster.cs
+- 확인: 오프라인 컴파일만. Unity 에서는 확인 안 함
+
+[2026-12-03 낮] 최종 보스 처치 뒤 연출: 예전 1스테이지 보스방 '패배 연출' 26단계를 그대로 가져옴 (대사만 가져왔던 것 보완)
+- 앞선 판단 정정: "예전 보스에 묶여 있어 못 쓴다" → 틀림. Room_FinalBoss 에 예전 컷신(Boss2_IntroCutscene, 꺼짐) · 검사_등장위치 · 헤네시_패배위치가 그대로 있고, 최종 보스 그림도 같은 스파인(Boss2)이라 그대로 쓸 수 있음
+- CutsceneSequencer.cs: PrepareDefeatFor(boss) 추가 — 등장 연출은 재생 안 함 · 컷신 안의 예전 보스 꺼 둠 · 싸우는 보스/카메라 기준 그림/보스 처음 자리를 넘겨받은 보스로 · 컷신 오브젝트 켬
+  · 보이기/숨기기 단계 보강: 원래 투명도를 기억해 곱함(원래 반투명이던 그림이 불투명해지지 않게), 투명도로 못 지우는 그림(고리 선 등)은 사라질 때 껐다가 나타날 때 다시 켬. 예전 보스는 결과 같음
+- FinalBossController.cs: 전투 시작 때 HookDefeatCutscene() — 방의 컷신을 준비시키고 ScriptedDefeat 에 연결. 체력 0 → 죽지 않고 멈춤 → 보상 창 → 패배 연출 → 2S 로비 깨어남
+  · 인스펙터 값 storyCutsceneOnDeath (끄면 대사만 띄우는 예비 방식). 다음 칸이 없으면(스테이지 구성 끝) 연결하지 않고 평소처럼 사망
+  · 콘솔: "[최종 보스] 처치 뒤 연출 연결: …"
+- 위치는 방 프리팹 값 그대로: 검사 x 4.17 · 헤네시 x -5.7 · 보스 x -0.66 (방 기준) — 보스가 둘 사이에 있음. 조정은 Room_FinalBoss 의 검사_등장위치 · 헤네시_패배위치
+- 백업: 바탕화면/백업/1203낮_처치연출가져오기
+- 확인: 오프라인 컴파일만. Unity 에서는 확인 안 함
+
+[2026-12-03 낮] 최종 보스 처치 뒤 연출의 검사 → 중간 보스 검사 그림으로 교체
+- 새 프리팹 Assets/1.Prefab/Effect/Enemy/Cutscene_MidKnight.prefab (예전 Boss1_Swordsman 구조 그대로: 뿌리 > Knight(SpriteRenderer + SpriteFrameSequence))
+  · 그림: 중간 보스 검사 발도(mid_knight_iai) 0 · 8 · 9 · 10~13 · 14 · 15 · 16 · 17번 = 11장. 시간은 중간 보스 값 그대로(1 / 0.06 / 0.5 / 0.02×4 / 0.1 / 0.2 / 0.06 / 1)
+  · 첫 그림(서 있는 자세)에서 멈춰 있다가 '검사의 일격'에서 다시 움직임. 베는 그림은 예전과 같은 9번째라 컷신 값은 그대로
+  · 크기 0.8 · 재질 = 중간 보스 검사와 같음, 왼쪽을 봄, 그리기 순서 5100(예전 검사와 같음). 소리: 차징음 2번째 그림 · 공격음 9번째 그림
+- Room_FinalBoss.prefab (컷신 덮어쓰기 2줄 추가): 패배 연출 17번째 단계의 검사 프리팹 → Cutscene_MidKnight / 18번째 '검사 비춤' 카메라 높이 0.6 → 1.4 (키가 커져서)
+- 예전 Boss1_Swordsman.prefab · Room_BossTest 는 그대로
+- 백업: 바탕화면/백업/1203낮_처치연출가져오기/Room_FinalBoss.prefab
+- 확인: 파일 값만. Unity 에서는 확인 안 함. 소리는 들을 수 없어 타이밍 미확인
+
+[2026-12-03 낮] 보스급에 붙는 키워드 표식(균열 '쐐기 각인' · '약점 스캔' 등)을 작고 옅게
+- 파일: EventHorizon/Assets/2.script/Augment/AugmentFx.cs — Mark(): 대상이 보스급(BossController)이면 크기 ×0.55 · 진하기 ×0.4 (AugmentFx.BossMarkSize / BossMarkAlpha). 일반 적은 그대로
+- 배경: 보스를 때리면 뜨는 보랏빛 원의 정체가 불분명하다는 지적. 코드상 균열 색(9B7BFF) 표식으로 추정 — 화면으로 확정하지는 못함
+- 백업: 바탕화면/백업/1203낮_처치연출가져오기/AugmentFx.cs
+- 확인: 오프라인 컴파일만. Unity 에서는 확인 안 함
+
+[2026-12-03 낮] [강탈] 3개 이상 쌓여 있으면 체력 구슬(회복 구) 드랍 확률 +10%p
+- AugmentRuntime.cs: HealOrbDropBonus (탈취 데이터가 3개 이상이면 0.10, 아니면 0) · 값은 PlunderHealOrbBonus
+- HealOrb.cs: TryDrop 이 기본 확률(프리팹 25%)에 위 값을 더함 → 25% → 35%. 3개 아래로 내려가면 바로 원래대로
+- 백업: 바탕화면/백업/1203낮_강탈체력구슬
+- 확인: 오프라인 컴파일만. Unity 에서는 확인 안 함. 모듈 설명 글에는 반영 안 함
+
+[2026-12-03 낮] 체력 구슬(회복 구) 모양 교체 — 가운데 별빛 + 사각 선 무늬를 감은 구, 세이프존 색
+- Etc/Resources/HealOrb.prefab: 초록 원 3겹(본체 · Glow · Shine) → Back(어두운 받침 원, 기존 Glow 를 고침) · Shell(구 메쉬 + rectangle 무늬, 20°/15° 기울임) · Star(네모 판 + starparticle, 9초에 한 바퀴 — SlowSpin)
+  · 뿌리 크기 0.28(z 도 0.28 로) · Shell 2배(지름 약 0.56칸) · Star 2.6배 · 회복 숫자 글자 색 → 세이프존 색
+- 새 재질 2개 (Assets/4. Art/Materials/VFX/Common/): M_HealOrb_Shell(rectangle.jpg 가로 2번 반복 · 가로로 흐름 0.07 · 양면 · 가장자리 빛) · M_HealOrb_Star(starparticle.png) — 셰이더는 있던 EventHorizon/AdditiveFlow, 색 = 세이프존 색(0.4, 1, 0.75) × 밝기
+- 2.script/Item/HealOrb.cs: 깜빡임 대상 SpriteRenderer → Renderer (구 메쉬 · 별빛도 같이 깜빡임)
+- 회복량 · 드랍 확률 · 움직임은 그대로
+- 백업: 바탕화면/백업/1203낮_체력구슬모양
+- 확인: 오프라인 컴파일만. Unity 에서 모양은 확인 안 함
+  · [13:50 보정] 미리보기를 그려 보니 별빛이 구를 덮어서 조정: Star 크기 2.6 → 1.9 · 밝기 2.4 → 1.1 / Back 크기 2.3 → 1.75 (구보다 살짝 큰 정도)
+  · [13:55 요청] 더 밝게 + 림라이트 구: 무늬 밝기 1.5 → 2.3 · 별빛 1.1 → 1.7 / HealOrb.prefab 에 Rim(구, 크기 2.1) 추가 + 새 재질 M_HealOrb_Rim (무늬 없이 가장자리 빛만 — 세기 1.5 · 두께 2.2, 앞면만)
+  · [14:00 보정] 림라이트가 하얗게 타서 낮춤: Rim 세기 1.5 → 0.9 · 두께 2.2 → 3.2 · 색 밝기 2.4 → 1.6 / Shell 자체 가장자리 빛 0.7 → 0.25
+
+[2026-12-03 낮] 밸런스 5건 (최종 보스방 4 · 기타 1)
+- 최종 보스 체력 +50%: FinalBoss.prefab maxHp 2400 → 3600
+- 최종 보스 그로기 2초 감소: FinalBoss.prefab stunDuration 4.2 → 2.2 (FinalBossController 기본값도 같이)
+- 하수인(중간 보스)이 약점 속성으로 받는 피해 −10%: Stats.advantageWinTakenMul 추가(기본 1) → 유리 상성 계산에 한 번 더 곱함. FinalBossController.minionWeakDamageMul = 0.9 를 소환 때 하수인에 넣음 (×1.5 → ×1.35). 진짜 중간 보스방은 그대로
+- 최종 보스방 검사 선딜레이 단축: SwordsmanMidBoss.ShortenWindup(k) 추가, FinalBossController.swordsmanWindupScale = 0.65 (35% 짧게 — 수치는 요청에 없어 임의로 잡음)
+  · 발도: 자세 시간 + 마지막 베기 전의 멈춰 있는 그림(0.3초 이상)만. 검기: 준비 시간. 경고선 시점(베기 0.5초 전)은 그대로
+- 검사 공격력 −20% (기타 = 전체): MidBoss_Swordsman.prefab Atk 16 → 13 (12.8 반올림). 중간 보스방 · 최종 보스방 하수인 둘 다
+- 백업: 바탕화면/백업/1203낮_최종보스밸런스
+- 확인: 오프라인 컴파일 통과. Unity 에서는 확인 안 함
+
+[2026-12-03 낮] 최종 보스방: 검사 하수인이 등장 뒤 5초 안에 첫 공격
+- 원인: 첫 소환 4초 뒤 첫 오라가 예약돼 있어 '오라 앞뒤엔 하수인 쉼' 규칙에 걸림 → 오라(5초) + 쉼 1.5초 뒤에야 차례를 뽑아 첫 베기까지 약 13초 (궁수가 먼저 뽑히면 17~20초)
+- FinalBossController.cs
+  · 소환 직후 첫 차례를 검사로 고정 · 남은 공유 대기 지움
+  · 오라는 소환 뒤 auraHoldAfterSummon(8초) 안에는 안 나옴 — 첫 오라도 소환 4초 뒤 → 8초 뒤 (정확히는 소환 마무리 0.5초 포함 약 8.5초)
+  · 검사 하수인의 자기 쉬는 시간 3 → swordsmanMinionCooldown(2초)
+  · 등장 뒤 5초 동안은 첫 패턴을 발도 · 검기로만 고름 (패리 · 난무 차징으로 시작하지 않게)
+- 계산상 첫 공격: 발도 첫 베기 약 3.4초 · 검기 발사 약 2.7초 (등장 기준)
+- 백업: 바탕화면/백업/1203낮_최종보스밸런스/FinalBossController_검사5초전.cs
+- 확인: 오프라인 컴파일만. Unity 에서는 확인 안 함
+
+[2026-12-03 14:05] 최종 보스: 재소환 대기 25초 → 6초 · 체력 원래대로
+- FinalBoss.prefab: summonCooldown 25 → 6 (FinalBossController 기본값도 같이), maxHp 3600 → 2400 (오늘 낮의 +50% 되돌림)
+- 보호막이 깨진 뒤 보스가 내려와 맞는 시간: 무력화 2.2 + 대기 6 + 소환 시전 1.2 = 약 9.4초 (예전 약 30초)
+- 무력화 2.2초(그로기 2초 감소)는 그대로 둠
+- 백업: 바탕화면/백업/1203낮_최종보스밸런스/FinalBoss_재소환6초전.prefab
+- 확인: 파일 값만 (스크립트는 기본값 한 줄). Unity 에서는 확인 안 함
+
+[2026-12-03 14:10] 최종 보스방 하수인 치명타 없앰 (받는 피해가 순간적으로 튀는 문제)
+- 콘솔 기록으로 확인: 검사 발도 → 플레이어(관통 무기) 8 · 24 · 48. 48 = 마지막 타 16 × 치명타 2 × 상성 1.5 (체력 100 의 절반). 검기도 치명타로 24
+- FinalBossController.cs: minionCanCrit(기본 꺼짐) — 소환 때 하수인 치명타 확률 0. 중간 보스방의 진짜 중간 보스는 그대로(10%)
+- 상성(참격 검사 → 관통 무기 플레이어 ×1.5)은 그대로
+- 확인: 오프라인 컴파일만. Unity 에서는 확인 안 함
+
+[2026-12-03 14:12] 최종 보스방 하수인이 주는 피해 더 낮춤 (요청)
+- Stats.cs: advantageWinDealtMul 추가 (공격자가 유리 속성으로 때릴 때 한 번 더 곱함, 기본 1)
+- FinalBossController.cs: minionAdvantageMul = 1.25 (하수인 → 플레이어 유리 상성 ×1.5 → ×1.25) · swordsmanIaiFinalDamage = 1.3 (검사 하수인 발도 마지막 타 1.6 → 1.3)
+- 계산 (검사 공격력 13 · 플레이어 방어 5): 관통 무기 기준 발도 6 / 6 / 15 (직전 8 / 8 / 24, 치명타 48), 검기 10 (직전 12, 치명타 24). 같은 속성이면 5 / 5 / 12, 검기 8
+- 중간 보스방 검사는 그대로
+- 확인: 오프라인 컴파일만. Unity 에서는 확인 안 함
+
+[2026-12-03 14:15] 최종 보스방 하수인(중간 보스)이 주는 피해 −5%
+- Stats.cs: damageDealtMul 추가 (공격자가 주는 피해 전체 배율, 기본 1) / FinalBossController.cs: minionDamageMul = 0.95 → 소환 때 검사 · 궁수 하수인에 넣음
+- 최종 보스 자신의 공격(오라 · 성창 · 구체)은 포함 안 함. 피해가 정수 반올림이라 작은 값(5 · 6)은 그대로일 수 있음
+- 확인: 오프라인 컴파일만. Unity 에서는 확인 안 함
+  · [14:17 보정] −5% 는 정수 반올림 때문에 체감이 없어 minionDamageMul 0.95 → 0.85 (−15%). 검사 발도 관통 무기 기준 6/6/15 → 5/5/13, 검기 10 → 8~9. 같은 속성 5/5/12 → 4/4/10, 검기 8 → 7
+
+[2026-12-03 14:20] 최종 보스방 하수인 공격 사이 텀 줄임
+- FinalBossController.cs 기본값: minionSharedCooldown 3 → 1.5 (하수인 한 명의 공격이 끝난 뒤 다음 차례까지) · swordsmanMinionCooldown 2 → 1.5
+- 궁수 하수인의 자기 쉬는 시간(2초)은 그대로 — 궁수 차례는 최소 2초 뒤
+- 차례는 여전히 검사 · 궁수 중 무작위 (궁수가 연달아 뽑히면 검사 텀이 길어질 수 있음)
+- 확인: 값만 바꿈. Unity 에서는 확인 안 함
+
+[2026-12-03 14:36] 92퍼센트 '떠올림' 표시(플레이어 등 뒤 흰 빛 조각) 끔
+- AugmentRuntime.cs: ShowRecallShards = false — 조각을 만들지도 보이지도 않음. 효과(떠올림당 공격력 +3% · 3개부터 잔상)와 떠올림을 얻는 순간의 고리 연출은 그대로
+- 다시 켜려면 ShowRecallShards 를 true 로
+- 백업: 바탕화면/백업/1203낮_강탈체력구슬/AugmentRuntime_떠올림표시끄기전.cs
+- 확인: 오프라인 컴파일만. Unity 에서는 확인 안 함
+
+[2026-12-03 15:20] 팀원 스킬 작업 가져오기 (원본: 다운로드\Team_Hope-main.zip, 12-03 14:52 받은 것. 팀원 사본의 기준 = 커밋 13e3bd52 '중간보스 투입')
+- 가져온 것: 스킬 4개(균열 사슬 · 심판의 천칭 · 열 방출 · 잔타) + 무기 고유 스킬(무기를 바꾸면 A키 스킬이 바뀜) + 기본 공격 색 3벌(회색 · 주홍 · 보라) + 키워드 스킬이 시너지에 포함 + 스킬 상점 목록 3개 추가
+  · 고르는 방법: 스킬 프리팹 6개 · 무기 데이터 3개 · 스킬 상점 · 새 스킬 스크립트에서 고유 번호(guid) 참조를 따라가 닿는 파일만 → 새 파일 240개 + 교체 16개 (목록: 백업 폴더의 가져온_파일_목록.txt)
+- 그대로 교체 (이쪽은 기준 그대로였음): Skill.cs · CharacterSkills.cs · HoloCloneSkill.cs · SwordFlurrySkill.cs · PlayerController.cs · WeaponData.cs · CombatEvents.cs / Skill_HoloClone · Skill_SwordFlurry · SkillShopCanvas 프리팹 / 무기 데이터 Sword · Hammer · Glove
+- 3자 병합 (양쪽 다 고침, 충돌 0): AugmentRules.cs · AugmentRuntime.cs · EnemyStatus.cs
+  · 팀원 쪽: 키워드 스킬 개수 더하기(AddSkillKeywords · SkillKeywordSignature) / 기본 공격 색 고르기(PickAttackFx) · 심판의 천칭 처형 대상 지정 · '죄 사함 받으라' 받는 피해 +50% / 적 상태에 '요구 기반 자원 할당'(demand) · 처형 지정 · 죄 사함 표시
+  · 이쪽: 서브 키워드 개편(잔상 · 연격 · 과부하) · 사냥→처형 · 강탈 개편(능력치 빼앗기, 머리 위 아이콘) · 체력 구슬 보너스 · 떠올림 표시 끔 등
+- 안 가져온 것: 회복 이펙트(FX_Heal · HealFx · 재질 3 · 그림 1 — 요청), 편집기 도구 4개(JudgementSkillBuilder 는 켜질 때 자동 실행 부분이 있어 뺌 · AttackFxColorSplitter · AttackFractureCrackBuilder · FinalBossExporter), 어디에도 연결 안 된 초안 파일 약 50개, SampleScene(팀원 쪽은 시험용 스킬 칸 · 회복 이펙트 놓아 둔 것뿐), StagePlan, 보스 스크립트 · 최종 보스(이쪽이 최신)
+- 백업: 바탕화면/백업/1203오후_팀원스킬병합 (교체전 · 병합결과 · 가져온_파일_목록)
+- 확인: 오프라인 컴파일 통과(스크립트 15개 반영). Unity 에서는 확인 안 함 — 스킬 연출 · 프리팹 연결은 눈으로 봐야 함
+
+[2026-12-03 15:25] 흡입식 강화제 JJW(파일 이름 '골격 강화부품 JJN', 능력 '가스 분사'): 가스 구름 → 불장판
+- AugmentRuntime.cs GasCloud: 그림을 가스 구름(KW2_Gas_Cloud) 대신 바닥 불길(AugmentFx.FloorGlow — 번제 불길과 같은 것, 과열 색)로. 대시 시작 때 작은 폭발 색도 과열 색으로
+  · 판정(가로 4.2 × 세로 1.8) · 0.5초마다 [과열] 1개 · 지속 2/3/4초는 그대로
+- 모듈 글: 요약 '…[과열] 가스 구름이 남는다' → '…[과열] 불길이 남는다', 능력 설명 '가스 구름' → '바닥에 불길 / 불길 위의 적'
+- 그대로 둔 것: 모듈 이름 '흡입식 강화제 JJW' · 배경 글('가스로 근육을 강화시킨다…') · 능력 이름 '가스 분사'(코드가 이 이름으로 찾음) · 가스 구름 프리팹과 FxSmokePulse 파일
+- 백업: 바탕화면/백업/1203오후_JJW불장판
+- 확인: 오프라인 컴파일만. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 회복 구슬 검은 사각형 제거 · 스킬 상점 목록 정리
+- 회복 구슬(Etc/Resources/HealOrb.prefab): 뒤 받침(Back) 오브젝트 제거 — 받침 그림(Circle_Hard)이 투명 정보 없이 불러와져 검은 사각형으로 보였음
+- 스킬 상점(SkillShopCanvas.prefab) 목록에서 화차 · 점사형 자동 터렛 · 전대의 긍지 제외 → 불씨 핵 · 열 방출 · 심판의 천칭 · 균열 사슬 4종
+- 튜토리얼 방(TutorialRoom.prefab) 지급 스킬: 전대의 긍지 → 열 방출
+- 그대로 둔 것: 스킬 프리팹 파일 3종(지우지 않음) · 증강 조준 터렛/정리 터렛이 빌려 쓰는 터렛 프리팹 연결(SampleScene) · 시험용 장면(VolumetricTest)
+- 백업: 바탕화면/백업/1203오후_구슬받침_스킬목록
+- 확인: 파일 내용만 확인. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 스킬 등급 · 재사용 대기 시간 조정 (프리팹 값만)
+- 균열 사슬: 일반 → 유니크, 대기 1 → 7.5초
+- 심판의 천칭: 일반 → 유니크, 대기 1 → 7.5초
+- 열 방출: 레어 유지, 대기 10 → 5초
+- 불씨 핵: 레어 → 일반, 대기 14 → 7.5초
+- 검 난무: 일반 → 레어, 대기 6초 유지
+- 홀로 분신: 등급 칸 없음 → 레어, 대기 10 → 7초
+- 잔타: 일반 유지, 대기 14 → 7.5초
+- 타격 횟수 · 피해 값은 그대로
+- 백업: 바탕화면/백업/1203오후_스킬등급_대기시간
+- 확인: 파일 값만. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 균열 사슬 타격 간격
+- Skill_FractureChains.prefab: 타격 간격 0.05 → 0.08초 (30타가 1.5초 → 2.4초에 걸쳐 들어감). 타격 횟수 30 · 피해 · 대기 7.5초는 그대로
+- 백업: 바탕화면/백업/1203오후_균열사슬_타격간격
+- 확인: 파일 값만. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 새 스킬 5종 소리 칸 채움 (기존 소리 파일만 사용, 새 파일 없음)
+- 균열 사슬: 묶기 FB_ChainDrag / 타격 Hit_Slash_Single_01 (3타마다)
+- 심판의 천칭: 묶기 Pix_RopeLeatherTension2 / 찌르기 FB_SpearImpact / 내려베기 FB_SpearFall_Slice / 처형 Pix_SwordSlashMetallicImpact
+- 열 방출: 흡수 Pix_AbstractMagicWhoosh03 / 발사 Pix_SwordSlashAndSwing
+- 불씨 핵: 소환 FB_AuraFire_Beam / 1초마다 Shot_1S_Orb
+- 잔타: 시전 Swap_Gauntlet / 잔상 타격 Hit_Heavy_Single_01
+- 백업: 바탕화면/백업/1203오후_스킬소리
+- 확인: 파일 연결만. 소리는 들을 수 없어 이름 · 길이로만 골랐음. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 균열 사슬 대상마다 30타 · 스킬 소리 조정
+- FractureChainSkill.cs: 30타를 대상끼리 나누던 것 → 대상마다 30타 (한 타 피해 그대로). 소리 · 흔들림은 한 바퀴에 한 번. 사슬 소리 크기 칸(bindSfxVolume 0.4) 추가
+- Skill_FractureChains.prefab: 공격 방식 글 "대상마다 30번 벱니다"로 수정
+- JudgementScaleSkill.cs: 묶기 소리 크기 칸(bindSfxVolume 0.4) 추가 / Skill_Judgement.prefab: 묶기 소리 → FB_ChainDrag (균열 사슬과 같은 소리)
+- Skill_EmberCore.prefab: 1초마다 나는 소리 칸 비움
+- 백업: 바탕화면/백업/1203오후_균열사슬_대상별30타
+- 확인: 오프라인 컴파일만. 소리는 들을 수 없음. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 심판의 천칭 찌르기 소리 교체
+- Skill_Judgement.prefab: 창 찌르기 소리 FB_SpearImpact → SwordStabRing_01 (검 난무 치명타에 쓰는 찌르기 소리)
+- 백업: 바탕화면/백업/1203오후_심판_찌르기소리
+- 확인: 파일 연결만. 소리는 들을 수 없음. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 새 스킬 소리 음량 맞춤 (측정 음량 기준, 목표 약 -14)
+- 새 파일: 5. Sound/SFX/공격/근접/검/SwordStabRing_01_Loud.wav (+메타) — SwordStabRing_01 을 6.5dB 키운 복사본 (-18.8 → -12.3). 심판의 천칭 찌르기 칸에 연결
+- FractureChainSkill.cs: hitSfxVolume 0.6 추가, 타격 소리를 직접 재생
+- JudgementScaleSkill.cs: firstHitSfxVolume 0.8 · secondHitSfxVolume 0.8 · executeSfxVolume 0.85 추가, 타격 소리를 직접 재생
+- GauntletEchoSkill.cs: castSfxVolume 1 · echoSfxVolume 0.45 추가
+- Skill_HeatRelease.prefab: 흡수 · 발사 크기 0.5 → 0.8 / Skill_EmberCore.prefab: 소환 크기 0.5 → 0.7
+- 사슬 소리 크기 0.4 는 그대로 (요청대로 작게)
+- PROJECT_MAP.md 소리 항목 추가
+- 백업: 바탕화면/백업/1203오후_스킬소리_음량맞춤
+- 확인: 오프라인 컴파일 · 음량 측정만. 소리는 들을 수 없음. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 심판의 천칭 내려베기 소리 늦음 수정
+- 원인: FB_SpearFall_Slice 가 시작 0.25초 무음, 가장 큰 소리가 0.39초에 나옴
+- 새 파일: 5. Sound/SFX/보스/FinalBoss/FB_SpearFall_Slice_Cut.ogg (+메타) — 앞 0.32초를 잘라낸 복사본 (가장 큰 소리가 0.07초에 나옴). Skill_Judgement.prefab 내려베기 칸에 연결
+- 원본은 최종 보스가 쓰므로 그대로
+- 백업: 바탕화면/백업/1203오후_심판_내려베기소리
+- 확인: 파형 측정만. 소리는 들을 수 없음. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 사슬 소리 반복 · 선명하게 (균열 사슬 · 심판의 천칭)
+- FractureChainSkill.cs / JudgementScaleSkill.cs: 사슬 소리를 한 번 → bindSfxCount(2)번, 간격 bindSfxGap 0.2초, 낼 때마다 음높이 ±0.15 무작위. 크기 bindSfxVolume 0.4 → 0.7
+- 같은 소리는 효과음 관리자가 동시에 2개까지만 허용 → 3번으로 올리면 세 번째가 날 때 첫 번째가 끊김
+- 백업: 바탕화면/백업/1203오후_사슬소리_반복
+- 확인: 오프라인 컴파일만. 소리는 들을 수 없음. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 심판의 천칭 재사용 대기 7.5 → 6초 (Skill_Judgement.prefab)
+- 백업: 바탕화면/백업/1203오후_심판_대기6초
+- 확인: 파일 값만. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 사슬 소리 최대 2번으로 제한 (FractureChainSkill.cs · JudgementScaleSkill.cs — 횟수 칸을 3으로 올려도 2번까지만)
+- 확인: 글자 두 군데만 바꿈(숫자 3 → 2). Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 심판의 천칭 사슬 소리 음높이 낮춤
+- SkillSfx.cs: 효과음 관리자에 기준 음높이(basePitch, 기본 1) 추가 + SkillSfx.PlayPitched 추가. 기존 호출은 그대로 동작
+- JudgementScaleSkill.cs: 사슬 소리 기준 음높이 bindSfxPitch 0.75, 무작위 폭 0.15 → 0.06
+- 균열 사슬 쪽 음높이는 그대로
+- 백업: 바탕화면/백업/1203오후_심판_사슬음높이
+- 확인: 오프라인 컴파일만. 소리는 들을 수 없음. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 열 방출 제외
+- 스킬 상점 목록에서 열 방출 제외 → 불씨 핵 · 심판의 천칭 · 균열 사슬 3종
+- 튜토리얼 방 지급 스킬: 열 방출 → 불씨 핵
+- 스킬 프리팹 · 스크립트 파일은 그대로 (지우지 않음)
+- 백업: 바탕화면/백업/1203오후_열방출_제외
+- 확인: 파일 값만. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 스킬 이름 변경 (프리팹 이름 칸만)
+- 검 난무 → 난도 돌파 / 홀로 분신 → 다중 추격참 / 잔타 → 여진 타격 / 균열 사슬 → 균열 결박 / 심판의 천칭 → 처형 집행 / 불씨 핵 → 초신성
+- 프리팹 파일 이름 · 스크립트 이름 · 설명 글은 그대로
+- 백업: 바탕화면/백업/1203오후_스킬이름
+- 확인: 파일 값만. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 스킬 아이콘 4종 추가 · 연결
+- 새 파일(4. Art/Textures/UI/skill/): SkillIcon_FractureBind · SkillIcon_Execution · SkillIcon_Supernova · SkillIcon_AftershockHit (+메타, 홀로 분신 아이콘과 같은 가져오기 설정)
+- 받은 그림(1254×1254)을 512×512 로 줄이고 마름모 크기를 기존 아이콘과 같게 맞춤
+- 연결: 균열 결박 · 처형 집행 · 초신성 · 여진 타격 프리팹의 아이콘 칸
+- PROJECT_MAP.md 항목 추가
+- 백업: 바탕화면/백업/1203오후_스킬아이콘
+- 확인: 파일 연결만. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 스킬 이름 2차 변경: 처형 집행 → 처형 선고 / 초신성 → 소태양 (나머지 4종은 그대로)
+- 백업: 바탕화면/백업/1203오후_스킬이름2
+- 확인: 파일 값만. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 스킬 설명 글을 새 이름에 맞춰 수정 (6종 프리팹의 설명 · 공격 방식 칸)
+- 소태양 · 처형 선고 · 균열 결박 · 여진 타격 · 난도 돌파 · 다중 추격참
+- 비어 있던 한 줄 설명(상점 카드에 나오는 칸) 채움. 수치 · [요구 기반 자원 할당] 용어는 그대로
+- 백업: 바탕화면/백업/1203오후_스킬설명
+- 확인: 파일 값만. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 처형 선고 내려베기 소리 교체 (더 무겁고 강하게)
+- 새 파일: 5. Sound/SFX/스킬/Execution_HeavySlash.wav (+메타) — 베기 다단 타격(Hit_Slash_Multi_01) + 망치 타격(Hit_Hammer_Single_01)을 겹친 합성본, 0.85초, 시작 즉시 소리 남
+- Skill_Judgement.prefab: 내려베기 칸에 연결, 크기 0.8 → 1
+- FB_SpearFall_Slice_Cut.ogg 는 연결된 곳 없이 남음 (지우지 않음)
+- 백업: 바탕화면/백업/1203오후_처형_참격소리
+- 확인: 파형 측정만. 소리는 들을 수 없음. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 처형 선고 사슬 소리 더 무겁고 짧게
+- 새 파일: 5. Sound/SFX/스킬/Execution_ChainHeavy.wav (+메타) — FB_ChainDrag 음높이 70% · 저음 강조 · 0.8초로 자르고 끝을 줄임 (원본 1.97초, 저음 5% → 25%)
+- Skill_Judgement.prefab: 묶기 소리 칸에 연결, 크기 0.65, 기준 음높이 1 (음높이는 파일에 이미 반영)
+- 균열 결박의 사슬 소리는 그대로
+- 백업: 바탕화면/백업/1203오후_처형_사슬소리
+- 확인: 파형 측정만. 소리는 들을 수 없음. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 최종 보스 기믹 안내 — 영복 통신
+- YoungbokChatter.cs: 보스전 기믹 안내 전용 통로 BossTip 추가 (보스방 잡담 차단은 그대로, 이것만 통과)
+- FinalBossController.cs: 안내 대사 12줄 + Tip (처음은 반드시, 두 번째부터 50% 확률 · 무작위, 최소 간격 5초. 오라 경고 · 보호막 파괴는 매번). 쉴드 경감 람다 → AbsorbDamage 메서드 (계산 같음, 온전한 보호막 5번 때리면 안내)
+- 연결한 상황: 하수인 소환 / 보호막 때림 / 하수인 하나 처치 / 보호막 파괴 / 오라 응축 / 오라 피격 / 구역 안에서 버팀 / 성창 경고 / 성창 벽 / 성창 하수인 명중
+- HolySpear.cs · FinalBossRingWave.cs: 위 상황을 보스에게 알리는 한 줄씩
+- 넣지 않은 것: 구체 안내, 전투 시작 한마디. "초록 원" → "초록 구역" (안전지대가 상자 모양)
+- 조절 칸(FinalBoss 프리팹): gimmickTips · tipRepeatChance · tipMinGap · tipShieldHits
+- 백업: 바탕화면/백업/1203오후_영복_기믹안내
+- 확인: 오프라인 컴파일만. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 소스 경량화 (오늘 만든 소리 파일)
+- SwordStabRing_01_Loud.wav: 96kHz 3.7초(1.44MB) → 44.1kHz 1.8초(0.32MB), 끝 0.6초는 줄어들게. 음량은 같음(-12.3)
+- 나머지 새 소리 2개(0.15MB씩) · 아이콘 4장(512, 0.3MB씩)은 이미 작아서 그대로
+- 가져오기 설정은 이미 압축(보비스 0.7 · 모노)이라 빌드 용량에는 거의 영향 없음
+- FB_SpearFall_Slice_Cut.ogg 는 쓰는 곳 없이 프로젝트에 남음 (삭제 권한 없음 — 직접 지워도 됨)
+- 백업: 바탕화면/백업/1203오후_소스경량화
+- 확인: 파일 크기 · 음량 측정만. Unity 에서는 확인 안 함
+
+[2026-12-03 오후] 배경 교체 — RoomExport (로비 · 2스테이지 상점 · 최종 보스방)
+- 방식: 00_START_HERE 순서를 따르되, 같은 프로젝트라 패키지를 통째로 가져오면 스크립트 · 방 프리팹이 덮어써지므로 유니티 밖에서 풀어 배경만 골라 넣음
+- 안내서 2번: 볼륨 안개 패키지의 VolumetricAdditionalLight.cs 를 전달본으로 교체 (반지름 상한 1 → 64)
+- 안내서 3번: 패키지 목록 · 버전 우리와 동일 (바꿀 것 없음)
+- 안내서 4번: 레이어 · 태그 · 소팅 레이어 동일 / 렌더러 기능 4개 이미 있음 (Renderer3D_LightingTest)
+- 새 파일 204개(약 45MB): 모델 7 · 재질 17 · 그림 63 · 셰이더 5 · 스크립트 10 + 메타
+- 교체: Room_FinalBoss.prefab · LobbyRoom.prefab · ShopRoom_2S.prefab (배경 묶음만 팀원 것, 타일맵 · 전투 요소 · 뿌리 설정은 우리 것)
+  · 보스방: GoldRing · GoldRing Crown · 책장 · Mood · BG · 조명 · DarkFrame 교체, 앞쪽 실루엣(Foreground_근경) 추가
+  · 로비: LobbyFinal · 조명 교체, 책장3 ×7 · 책장1 ×2 · 유리창 · 울타리 ×6 · 복도 조명 ×2 · 랜턴 흔들림 추가, 예전 조명 w · w (2) 와 빛줄기 3개 제거, 뿌리에 LobbyMood · LobbyWindowDepth 추가
+  · 상점: 근경 · 중경 모델, 빛줄기(LightShafts · Shaft_03~05) 추가, 뿌리에 Room2SWeather · Room2SAtmosphere · BillboardFrameFit · BillboardGlitch 추가. 팀원 쪽 상점 NPC 3개는 가져오지 않음(우리 NPC 유지)
+- 스크립트 교체 6개: DarknessScreenFeature · HitGlitchScreenFeature · ScreenDistortFeature(화면 크기 2 미만 보호 한 줄), Room2SAtmosphere · Room2SBrightness · Room2SWeather(팀원 추가분 + 우리 영어 묶음 이름 지원 유지)
+- 셰이더 · 재질: MoltenGold(팀원 조정 + 우리 제로포인트 멈춤 합침) · ShopWindowGlass · LobbyPillar 재질과 그림 5장
+- 우리 것 유지: FBRingCrown · FloatBob · SlowSpin · Room1SPaperFlutter · Room1SGoldRingFx · Room1SMoodSurface (팀원 쪽이 제로포인트 멈춤이 없는 옛 버전)
+- 가져오지 않음: 팀원 에디터 도구, 타일 에셋, 배경 아닌 스크립트 60개 · 프리팹 · 모듈 데이터 · 글꼴 (대부분 우리 쪽이 최신). 팀원만 바꾼 중간보스 검사 그림 8장 · BossCore.cs 는 배경이 아니라 보류
+- 검사: 프리팹 안쪽 참조 끊김 0 · 바깥 에셋 참조 전부 존재 · 오프라인 컴파일 3구성 통과 · 컷신 재정의 2개 유지
+- 백업: 바탕화면/백업/1203오후_배경교체 (교체전 · 가져온_파일_목록.txt)
+- 확인: 파일 수준 검사만. Unity 에서는 확인 안 함 (배경 위치가 우리 타일맵과 맞는지 눈으로 봐야 함)
+
+[2026-12-03 오후] 2스테이지 로비에 2스테이지 상점 배경 적용
+- LobbyRoom_2S.prefab: 상점(ShopRoom_2S)의 배경 묶음 추가 — 근경 · 중경 모델, 빛줄기(LightShafts · Shaft_03~05), 뿌리에 Room2SWeather · Room2SAtmosphere · BillboardFrameFit · BillboardGlitch
+- 두 방은 뿌리 · 타일맵 위치와 크기가 같은 쌍둥이라 배경 위치를 그대로 옮김
+- 로비의 타일맵 · NPC 3명 · 출구 · 상점 창 · 로비 대화는 그대로. 상점의 허수아비 · 상점 대화는 가져오지 않음
+- 검사: 안쪽 참조 끊김 0
+- 백업: 바탕화면/백업/1203오후_로비2S_배경
+- 확인: 파일 수준 검사만. Unity 에서는 확인 안 함
+
+[2026-12-03 저녁] 일괄 요청 8건 (백업: 바탕화면/백업/1203저녁_일괄)
+- 보스 체력 +20%: FinalBoss.prefab 최대 체력 2400 → 2880 (중간 보스 2100 은 그대로)
+- 받은 묶음(여기야여기야) 적용: 새 파일 7개(Skill_HammerQuake · HitFxTint.cs · HammerQuakeSkill.cs · 망치 모션/그림/재질/모델), 덮어쓴 것 5개(Hit · sword_hit · sword_hit_Spawner 프리팹, CombatEvents.cs · WeaponData.cs — 받은 쪽이 우리 내용 + 추가분). Hammer.asset 무기 스킬 = 격진. 균열 결박 · 소태양 타격에 피격 이펙트 색 지정. 격진 대기 12 → 7.5초. 텍스처 메타 3개는 우리 것 유지
+- 망치 스킬 아이콘: 4. Art/Textures/UI/skill/SkillIcon_HammerQuake.png (+메타) 추가, 격진에 연결
+- 셰이더 수정용 조절 창 제거 8개: BillboardGlitch(F10) · LobbyWindowDepth(F9) · Room1SGoldRingFx(F9) · ShopLanternFx(F6) · ShopLightShaft(F5) · ShopWindowView(F5) · LobbyMood(F8) · Room2SWeather(F7) — 단축키를 죽이고 OnGUI 를 OnGUI_Removed 로 바꿔 유니티가 부르지 않게 함 (코드는 남아 있으나 실행되지 않음, 인스펙터 값 조절은 그대로)
+- 적 강화: StagePlan.cs StageFlow.EnemyStatMul (지나온 전투 · 중간 보스 · 보스 칸마다 +5%), Enemy.cs Awake 에서 체력 · 공격력에 곱함. 일반 적만 (보스 · 중간 보스 제외), 방어력은 그대로
+- 상점 판매 화면(ItemShopWindow.cs): 카드 설명을 구매 화면과 같게(키워드 줄 + 능력 설명, 지금 강화 단계 값), 값 칸 글꼴을 설명 글꼴로 바꿔 한글 깨짐 방지, "파편 +N" → "조각 +N"
+- 교체 창 버튼 안내: Editor/Dec03SwapHintFix.cs (키 EH_Dec03SwapHintFix_v1, 메뉴 "EventHorizon/교체 창 버튼 안내 위치 다시 적용") — SampleScene 의 SwapKeyHints y -326 → -372, 유니티가 켜지면 1회 자동 · 씬 저장
+- 2S 문: 측정 결과 전투방 5개는 문 밑변이 바닥 윗면과 정확히 같음. 로비_2S · 상점_2S 만 0.059 파묻혀 있어 그만큼 올림
+- 확인: 오프라인 컴파일. Unity 에서는 확인 안 함
+
+[2026-12-03 저녁] 게임 시작 직후 이펙트가 차례로 번쩍이던 문제
+- 원인: 시작할 때 이펙트 프리팹을 화면 밖에서 미리 그려 두는 기능(EffectPrewarmer)이, 오늘 들어온 월드 좌표 선 프리팹(FX_FractureChain · FX_GauntletRingLine · FX_JudgeScale)을 화면 밖으로 보내지 못함 — 선이 저장된 좌표(원점 근처)에 그대로 그려짐
+- 수정: EffectPrewarmer.Strip 에서 선(LineRenderer)을 자기 위치 기준으로 바꿈 (미리 그리는 껍데기에만 적용, 실제 스킬의 선은 그대로)
+- 백업: 바탕화면/백업/1203저녁_일괄/교체전
+- 확인: 코드로 원인 추정 · 한 줄 수정. Unity 에서는 확인 안 함
+
+[2026-12-03 저녁] 망치 스킬 중 차지 연출이 겹치던 문제
+- 원인: 격진 스킬에는 모이는 이펙트가 없음. 망치 공격 키를 누르고 있어 차지가 걸린 상태에서 스킬을 쓰면, 조작 잠금이 차지를 끝내지 않아 차지 연출(빨려드는 점 · 선, HammerChargeFX)이 스킬 내내 남음
+- 수정: PlayerController.LockControl — 잠기는 순간 망치 차지를 끝냄 (무기 교체 때와 같은 정리). 스킬 · 대화 · 컷신 모두 해당
+- 백업: 바탕화면/백업/1203저녁_일괄/교체전
+- 확인: 오프라인 컴파일(EffectPrewarmer 수정 포함). 코드로 추정한 원인이며 Unity 에서는 확인 안 함
+
+[2026-12-03 저녁] 웹 빌드 용량 대비 (오늘 들어온 배경 그림)
+- MT/ 아래 새 배경 그림 60장(2스테이지 상점 근경 · 중경, 황금링)의 .meta 에 WebGL 전용 설정 추가: 색 그림 최대 1024, 노멀 · AO · 금속/매끈함 512, 높이맵 256, 모두 Crunch 품질 50. 기본 · PC 설정은 그대로
+- 나머지 새 그림(약 65장)은 빌드 직전에 도는 기존 WebGL 텍스처 최적화 도구가 처리 (스프라이트 · 2의 거듭제곱이 아닌 그림 포함)
+- 백업: 바탕화면/백업/1203저녁_웹최적화
+- 확인: 메타 형식만. 빌드 용량은 빌드해 봐야 앎

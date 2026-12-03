@@ -125,7 +125,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHp: 2100
   currentHp: 2100
-  Atk: 16
+  Atk: 13
   Def: 3
   spd: 5
   itemSpeedBonusRatio: 0.5
@@ -386,7 +386,7 @@ MonoBehaviour:
   waveHitRadius: 0.9
   waveLife: 3
   waveDamage: 1
-  waveSpawnOffset: {x: 0.8, y: 1.36}
+  waveSpawnOffset: {x: 0.8, y: 1.7}
   waveSmokeFx: {fileID: 5901889268714835704, guid: 19ac175df653479c83b6498b6b92c272, type: 3}
   waveSmokeOffset: {x: -1.2, y: 1.2}
   waveSmokeScale: 2.1
@@ -438,7 +438,7 @@ MonoBehaviour:
   parryFlip: 1
   counterSprite: {fileID: -1574813462, guid: 816b7c46440579540ac5bb90ee009be2, type: 3}
   counterSourceFacesRight: 1
-  rampageChargeTime: 4
+  rampageChargeTime: 1
   rampageBreakRatio: 0.12
   vulnerableTime: 3.5
   vulnerableDamageMul: 1.5
@@ -473,15 +473,15 @@ MonoBehaviour:
   - {fileID: 415291923, guid: f473e30e2a2840e99b8f7cc9dbaa1ea7, type: 3}
   - {fileID: 2076514325, guid: f473e30e2a2840e99b8f7cc9dbaa1ea7, type: 3}
   rampageChargeTimes:
-  - 0.5
-  - 0.1
-  - 0.5
-  - 0.1
-  - 0.1
-  - 0.15
-  - 0.2
-  - 0.3
-  - 1
+  - 0.169
+  - 0.034
+  - 0.169
+  - 0.034
+  - 0.034
+  - 0.051
+  - 0.068
+  - 0.102
+  - 0.339
   rampageChargeFlip: 1
   rampageSlashPoses:
   - {fileID: 2092598228, guid: eb7d19efe7eb449d9eac288e90d33009, type: 3}

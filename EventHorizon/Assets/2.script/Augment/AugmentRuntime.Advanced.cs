@@ -28,6 +28,7 @@ public partial class AugmentRuntime
     int rhythmCount;                             // 강철 리듬
     float secretaryReady;                        // 고장난 비서
     Mimic secretary;
+    static readonly bool OldModuleFx = false;   // [2026-12-03] 백자 사원증 · 데이터 주입기 옛 효과 (꺼 둠)
     bool observeArmed;                           // 원거리 관측
     float predictUntil; readonly HashSet<Enemy> predicted = new HashSet<Enemy>();
     readonly HashSet<Enemy> countered = new HashSet<Enemy>();
@@ -119,7 +120,7 @@ public partial class AugmentRuntime
     {
         int lv = L("확장 소켓");
         if (lv <= 0 || socketUsed) return false;
-        int need = Mathf.Max(1, FragmentMax - (lv - 1));
+        int need = Mathf.Max(1, SocketBase - (lv - 1));   // [2026-12-03] 강탈 최대치가 20이 되어 기준을 5 · 4 · 3 으로 고정
         return releasing || fragments >= need;
     }
     bool socketUsed;
@@ -176,7 +177,7 @@ public partial class AugmentRuntime
             {
                 AugmentFx.BodyFlash(pc, CFracture, 0.8f, 0.25f);
                 var atk = Nearest(PPos, 3.5f);
-                if (atk != null) { StatusOf(atk).AddFracture(2); AugmentFx.Sparks(EC(atk), CFracture, 6, 3f, 0.3f); }
+                if (atk != null) { StatusOf(atk).AddFracture(HpRatioP() <= 0.5f ? 3 : 2); AugmentFx.Sparks(EC(atk), CFracture, 6, 3f, 0.3f); }   // [2026-12-03] 서브 과부하: 체력 50% 이하라면 [균열] 1개 더
             }
         }
         return dmg;
@@ -227,11 +228,12 @@ public partial class AugmentRuntime
         }
         // 백자 열람 권한: 데이터 1개를 써서 이번 스킬 피해 증가
         int lvRead = L("백자 열람 권한");
-        if (lvRead > 0 && fragments > 0 && UseFragment())
+        if (OldModuleFx && lvRead > 0 && fragments > 0 && UseFragment())   // [2026-12-03] 백자 사원증: [강탈] 소모 스킬 강화 없앰 (새 효과는 ReadShield)
         {
             scale += ByLevel(lvRead, 1.0f, 1.5f, 2.0f); Proc("백자 열람 권한"); 
             if (pc != null) { AugmentFx.Ring(PCenter, Color.white, 2.5f, 0.4f, 0.1f); AugmentFx.Ring(PCenter, CFracture, 2.3f, 0.45f, 0.07f, 2); }
         }
+        scale += PlunderSkillScale();   // [2026-12-03] 강탈 개편: 쌓인 [강탈]만큼 스킬 강화 (소모)
         return scale;
     }
 
@@ -253,8 +255,18 @@ public partial class AugmentRuntime
         var dots = new List<GameObject>();
         for (int i = 0; i < 3; i++) dots.Add(AugmentFx.Orb(PCenter, COverload, 0.18f));
         float t = 0f;
+        // [2026-12-03] 3초 뒤 한 번에 → 3초 동안 1초마다 나눠서 회복 (설명 '3초간 회복'에 맞춤)
+        int healed = 0, ticks = 0;
+        float nextTick = 1f;
         while (t < 3f)
         {
+            if (t >= nextTick && ticks < 3)
+            {
+                ticks++; nextTick += 1f;
+                int part = ticks < 3 ? Mathf.Max(1, amount / 3) : amount - healed;
+                if (part > 0) { healed += part; HealPlayer(part, COverload); }
+                if (ticks - 1 < dots.Count && dots[ticks - 1] != null) Destroy(dots[ticks - 1]);
+            }
             for (int i = 0; i < dots.Count; i++)
                 if (dots[i] != null)
                 {
@@ -265,7 +277,6 @@ public partial class AugmentRuntime
             yield return null;
         }
         foreach (var d in dots) if (d != null) Destroy(d);
-        HealPlayer(amount, COverload);
     }
 
     // ══════════════ 대시 ══════════════
@@ -453,6 +464,8 @@ public partial class AugmentRuntime
         if (m.wrongWay && Random.value < 0.2f) f = -f;   // 가끔 엉뚱한 방향
         Vector3 off = new Vector3(Mathf.Abs(offset.x) * f, offset.y, offset.z);
         CopyHitbox(tag.gameObject, m.pos + off, m.ratio, f);
+        // [2026-12-03] 애완 비서(균열 · 잔상): 따라 한 공격 자리의 적에게 [균열] 1개
+        if (m == secretary) foreach (var e in EnemiesIn(m.pos + off + (PCenter - PPos), 1.6f)) StatusOf(e)?.AddFracture(1);
         // 잔상 그림도 지금 헤네시 동작으로 바뀌며 번쩍
         var r = m.ghost.Renderer;
         if (r != null && psprite != null)
@@ -601,8 +614,9 @@ public partial class AugmentRuntime
         int lvHammer = L("과충전 망치");
         if (lvHammer > 0 && hi.swing != null && hi.swing.weapon == Weapontype.Hammer && hi.swing.charged && HpRatioP() <= 0.5f)
         {
-            Proc("과충전 망치"); StunEnemy(h, ByLevel(lvHammer, 1.0f, 1.4f, 1.8f), COverload);
-            AugmentFx.Sparks(EC(h), COverload, 10, 6f, 0.2f, 0f, 0.1f);   // 분홍 전기
+            Proc("과충전 망치"); StunEnemy(h, ByLevel(lvHammer, 1.0f, 1.4f, 1.8f), CFracture);
+            st.AddFracture(2);   // [2026-12-03] 균열로 옮김: 기절시킨 적에게 [균열] 2개
+            AugmentFx.Sparks(EC(h), CFracture, 10, 6f, 0.2f, 0f, 0.1f);
         }
 
         // 강철 리듬: 연격 10에서 5타마다 헤네시를 중심으로 둥근 충격파
@@ -615,16 +629,16 @@ public partial class AugmentRuntime
                 AugmentFx.Burst(PCenter, CCombo, 0.9f);
                 AugmentFx.Ripple(PCenter, CCombo, 2.6f, 0.4f, 0.08f, 2);
                 CameraFollow.Shake(0.2f, 0.15f);
-                foreach (var e in EnemiesIn(PCenter, 2.6f)) AbilityHit(e, ByLevel(lvRhythm, 1.0f, 1.5f, 2.0f), PPos, 4f, 1.5f);
+                foreach (var e in EnemiesIn(PCenter, 2.6f)) { AbilityHit(e, ByLevel(lvRhythm, 1.0f, 1.5f, 2.0f), PPos, 4f, 1.5f); StatusOf(e)?.AddFracture(1); }   // [2026-12-03] 균열로 옮김: 충격파에 [균열] 1개
             }
         }
 
         // 불명의 데이터: 공격이 맞을 때 탈취 데이터 1개를 써서 무작위 강화 (피해 빨강 · 넉백 흰색 · 경직 파랑 · 과열 주황)
         int lvUnknown = L("불명의 데이터");
-        if (lvUnknown > 0 && FragmentsBefore(AttackStart(hi)) > 0 && Time.time >= unknownReady && !h.IsDead && UseFragment(AttackStart(hi)))
+        if (OldModuleFx && lvUnknown > 0 && FragmentsBefore(AttackStart(hi)) > 0 && Time.time >= unknownReady && !h.IsDead && UseFragment(AttackStart(hi)))
         {
             unknownReady = Time.time + 0.8f; Proc("불명의 데이터"); 
-            int n = lvUnknown >= 3 ? 2 : 1;
+            int n = (lvUnknown >= 3 ? 2 : 1) + (combo >= 10 ? 1 : 0);   // [2026-12-03] 서브 연격: [연격]이 10이라면 1개 더
             var pool = new List<int> { 0, 1, 2, 3 };
             for (int i = 0; i < n && pool.Count > 0; i++)
             {
@@ -656,14 +670,18 @@ public partial class AugmentRuntime
         if (hi.fromSkill && Has("백자 열람 권한")) ReadShield(hi.target, st);
     }
 
+    // [2026-12-03] 백자 사원증 새 효과: 스킬에 맞은 적에게 '추가 공격력'(기본보다 오른 공격력)의 {150/225/300}% 추가 피해 (같은 적 0.5초에 한 번)
+    //  예전(방패·버프 2초 무효 + 균열 2 + 데이터 1개로 스킬 피해 증가)은 끔
     void ReadShield(Health h, EnemyStatus st)
     {
-        if (h == null || Time.time < st.shieldBreakReadyAt) return;
-        st.shieldBreakReadyAt = Time.time + 8f;
-        h.invulnSuppressedUntil = Time.time + 2f;
-        st.AddFracture(2);
-        AugmentFx.Shatter(EC(h), Color.white, 0.8f);
-        AugmentFx.Ring(EC(h), CFracture, 1.4f, 0.35f, 0.08f, 2);
+        if (h == null || h.IsDead || PStats == null || Time.time < st.shieldBreakReadyAt) return;
+        float bonus = Mathf.Max(0f, pstats.Atk - pstats.BaseAtk);
+        if (bonus <= 0.01f || pstats.Atk <= 0f) return;
+        st.shieldBreakReadyAt = Time.time + 0.5f;
+        float ratio = bonus * ByLevel(L("백자 열람 권한"), 1.5f, 2.25f, 3.0f) / pstats.Atk;
+        Proc("백자 열람 권한");
+        AbilityHit(h, ratio, PPos, 0.5f, 0.2f);
+        AugmentFx.Sparks(EC(h), CPlunder, 6, 3f, 0.3f, 0f, 0.13f);
     }
 
     void Delete404(Health h)
@@ -1127,7 +1145,7 @@ public partial class AugmentRuntime
                 if (barrierTick <= 0f)
                 {
                     barrierTick = 1f; Proc("가시");
-                    foreach (var e in EnemiesIn(PPos, 3f)) { AbilityHit(e, ByLevel(lvBarrier, 0.15f, 0.22f, 0.30f), PPos, 0.5f, 0.2f); AugmentFx.Sparks(EC(e), COverload, 4, 3f, 0.25f, 0f, 0.12f); }
+                    foreach (var e in EnemiesIn(PPos, 3f)) { AbilityHit(e, ByLevel(lvBarrier, 0.15f, 0.22f, 0.30f), PPos, 0.5f, 0.2f); StatusOf(e)?.AddOverheat(1); AugmentFx.Sparks(EC(e), OverheatColor, 4, 3f, 0.25f, 0f, 0.12f); }   // [2026-12-03] 과열로 옮김: 닿은 적에게 [과열] 1개
                 }
             }
         }

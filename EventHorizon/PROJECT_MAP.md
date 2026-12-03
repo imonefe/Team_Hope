@@ -405,6 +405,8 @@ BossController.OnTrueDeath               보스 처치 → BossSlowMotion(15% + 
 - `CoreBreakFxBuilder` — 보스 코어 부서짐 연출 프리팹 2개(FX_CoreBreak_Slash/Pierce) · 재질(4. Art/Materials/VFX/CoreBreak) 생성 + 보스방 BossCore.breakFx 연결. 없으면 한 번 자동 실행
 - `AdminSwitchBaker` — [2026-12-02] SampleScene 의 TestMaster 가 켜져 있는지를 `Etc/Resources/AdminSwitch.txt`("1"/"0")에 기록 (유니티 켜질 때 · 씬 저장 · 플레이 · 빌드 직전, 메뉴 "EventHorizon/관리자 스위치 다시 기록"). 게임은 DevKeys.AdminEnabled 로 읽음 — TestMaster 를 끄면 관리자 기능 전부 꺼짐
 - `MissileFlameBuilder` — [2026-12-02] 2S 유도탄(missile.prefab) 꼬리에 푸른 불꽃 파티클 자식 "BlueFlame" 을 만들어 저장. 없으면 유니티 켜질 때 한 번 자동, 메뉴 "EventHorizon/유도탄 푸른 불꽃 다시 만들기"
+- `Dec02SceneFix` — [2026-12-02] SampleScene 한 번 수정 (화면비 여백 검정 · 인벤토리 제목 STATUS/KEYWORD/MODULE · 스킬 칸 A=검 난무/S=홀로 분신) 후 씬 저장. 메뉴 "EventHorizon/12-02 씬 수정 다시 적용"
+- `CritFxBuilder` — [2026-12-02] 치명타 이펙트 `1.Prefab/Effect/VFX/FX_CritFlare` (주황 네 갈래 별 · 불 고리 · 불티 · 불씨 · 검은 십자) 생성 + 검 · 해머 · 건틀릿 히트박스 criticalHitEffectPrefab 연결. 재료 `4. Art/Textures/VFX/Crit/T_Crit*` · `4. Art/Materials/VFX/Crit/M_Crit_*`. 없으면 한 번 자동, 메뉴 "EventHorizon/치명타 이펙트 다시 만들기". 예전 치명타 VFX_Classic_04(외부 팩)는 남아 있으나 쓰이지 않음
 - `NotoFontSetup` — [2026-12-02] Noto Sans KR(Bold · Medium · Regular, `Etc/Font/NotoSansKR-*.ttf`)를 TMP 글꼴 에셋(`NotoSansKR-○○ SDF`)으로 만들고 인트로 메뉴(Bold)와 `GameOverCanvas`(제목 · 소제목 Bold / 기록 숫자 Medium / 본문 Regular)에 입힘. 글꼴 에셋이 없으면 유니티 켜질 때 한 번 자동, 메뉴 "EventHorizon/글꼴/Noto Sans KR 만들고 인트로 · 게임오버에 입히기".
 - `WebGLAudioQuality` — [2026-12-02] 배경 음악(`5. Sound/BGM/Suno`)에 WebGL 전용 품질 70% 설정을 추가해 웹 빌드 크기를 줄임(기본 · PC 설정은 그대로). 웹 설정이 없는 곡이 있으면 유니티 켜질 때 자동, 메뉴 "Build/WebGL 배경 음악 품질 70% 적용 (웹 빌드만)". 참고: `Etc/Font/NotoSansKR-*.ttf` 는 필요한 글자(영문 · 기호 · 상용 한글 2,350자 + 프로젝트에 쓰인 글자)만 남긴 파일 — 원본은 `Desktop/백업/웹빌드_용량최적화_1202/글꼴_원본`.
 - `PanelSpriteSwap` — [2026-12-02] SampleScene 에서 큰 패널 그림 `inventori.png` 를 쓰는 Image 를 `Panel_Frame_Sharp.png`(웹에서도 선명한 같은 디자인)로 바꿈. 씬 파일에 예전 그림이 남아 있을 때만 유니티 켜질 때 한 번 자동, 메뉴 "EventHorizon/패널 그림/SampleScene 의 inventori 를 선명한 그림으로 바꾸기". 게임오버 · 교체 · 상점 · 능력치 강화 창 프리팹은 이미 새 그림을 씀.
@@ -468,3 +470,76 @@ BossController.OnTrueDeath               보스 처치 → BossSlowMotion(15% + 
 - 소품: Room2SCableSparks(케이블 불꽃) · Room2SLampBeam(램프 빛) · Room2SBrightness, 간판 `6. Shader/GlitchBillboard`, 불꽃 재질 `4. Art/Materials/VFX/Room2S`
 - 배경 출처: 02 → Room2S_02 · 04 / 03 → Room2S_01 · 03 · 06
 - 방 고르기: MapManager.PickRoomVaried — 같은 스테이지에서 배경 환경(고정 날씨)이 한 번씩은 다르게 나오게 (2S 맑음 02·04 / 이슬비 01·03·06)
+
+- [2026-12-02] `2.script/UI/UIAspectFit.cs` — 16:9 가 아닌 화면(21:9 등)에서 Overlay 캔버스 UI 를 16:9 게임 영역 안에 가둠 (캔버스 바로 아래 자식의 기준점만 옮김, 스스로 생성)
+
+## [2026-12-02 밤] 1스테이지 상점 새 배경 · 최종 보스 (팀원 패키지에서 가져옴)
+- 상점: `1.Prefab/Room/Shop/ShopRoom_1S.prefab` 팀원 새 배치(책장 · 유리창 · 등불 · 울타리) + 내 허수아비 2세트(DummySet_Attack) 유지
+  - 새 스크립트 `2.script/BG/ShopLanternFx.cs`(등불 흔들림) · `ShopWindowView.cs`(창밖 풍경), 셰이더 `6. Shader/ShopWindow/` · `6. Shader/LanternHalo/`
+  - 모델 · 재질 · 텍스처: `4. Art/Model/Shop1S` · `4. Art/Materials/Environment/Shop1S` · `4. Art/Textures/Environment/Shop1S`, 등불 메쉬 `1.Prefab/Room/Shop/LanternMesh`, `1.Prefab/BG/Shop1S`
+- 최종 보스: 방 `1.Prefab/Room/1S/Room_FinalBoss.prefab` (안에 `1.Prefab/Enemy/FinalBoss/FinalBoss.prefab`)
+  - 맵 연결: `3. Data/MapData/1S/finalboss.asset` → StagePlan `1s_final` (기본 꺼짐 — 스테이지 구성 창에서 켜야 나옴)
+  - 스크립트 `2.script/Creature/Boss/FinalBoss/` — FinalBossController(본체 · 패턴 · 하수인) · HolySpear(성창) · FinalBossRingWave · GoldRingPulse · YoungbokSafeZone · MinionRope · FinalBossMinionCore · FinalBossOrb · FinalBossShieldOrb · FinalBossMeteor · SpearGauge
+  - 하수인 = 중간보스 재사용(ArcherMidBoss · SwordsmanMidBoss, 화살비 rainSafeCount · rainFullRoom 추가)
+  - 셰이더 `6. Shader/FB*.shader` · `RoomDarkFrame.shader`, 분위기 `3. Data/Room1SMood/Room1S_06_Mood_FinalBoss.asset`, 그림 `4. Art/Textures/Character/FinalBoss`
+  - `2.script/BG/FBRingCrown.cs`, `2.script/skill/HeatReleaseSkill.cs`
+
+## [2026-12-03] 키워드 개편 (8 → 5)
+- 쓰는 키워드: 과열 · 균열 · 사냥(enum 이름 Execute) · 강탈(Plunder) · 정지(Stasis). 잔상 · 연격 · 과부하 enum 은 남아 있지만 은퇴 — `AugmentRules.IsRetired` / `AugmentRules.Active`
+- 강탈 새 방식: `AugmentRuntime.StealStat`(처치 시 능력치 빼앗기) · `PlunderSkillScale`(스킬 강화 · 소모) · `SyncRelease`(3개 이상 = 방출), 수치 상수 StealRatio · StealCap* · PlunderMax · PlunderReady
+- 정지 용어 [잔향] = 예전 잔상, '연타' = 예전 연격(키워드 아님, `UsesCombo`)
+- 인벤토리 키워드 판 배치: `Editor/Dec02SceneFix.cs` 6번 (LayoutKeywordGrid)
+
+## [2026-12-03 01:40] 서브 키워드
+- 메인 5(과열 · 균열 · 사냥 · 강탈 · 정지) + 서브 3(잔상 · 연격 · 과부하) — `AugmentRules.IsSub` · `Subs` · `SubStage1/2`(2 · 4개)
+- 규칙 검사: `Editor/SubKeywordValidator.cs` (단독 금지 · 메인×서브 분포, 메뉴 EventHorizon/서브 키워드 검사)
+- 인벤토리 판 배치: `Editor/Dec02SceneFix.cs` 7번 (LayoutKeywordGridSub)
+
+## [2026-12-03] 게임오버 · 클리어 결과 창 전 '진행 칸 채우기' 연출 (시안 F)
+- 연출: `2.script/UI/GameOverRouteIntro.cs` (새 파일) — 검게 → 판 전체 방 칸이 금색으로 채워짐 → 게임오버는 쓰러진 칸 붉게 + '여기서 멈춤' / 클리어는 끝까지 금색 → 한 줄로 접힘 + GAME OVER · ALL CLEAR → 결과 창. 아무 키 · 클릭 = 건너뛰기
+- 부르는 곳: `2.script/UI/GameOverUI.cs` Open → IntroThenPanel (Show = 게임오버, ShowClear = 클리어)
+- 프리팹 부품: GameOverCanvas/DimBackground/RouteIntro (Row/Cell/Fill · StopLabel · Title) — `Editor/GameOverRouteIntroSetup.cs` (새 파일)가 한 번 자동 설치, 메뉴 EventHorizon/게임오버 진행 칸 연출 다시 설치
+- 연출 시안 캔버스: 게임오버 화면 추가 시안 (claude.ai 아티팩트) 'F · 진행 칸 채우기' / '게임오버 F · 멈춘 칸'
+
+## [2026-12-03] 제로포인트 배경 정지
+- `2.script/System/PauseClock.cs` (새 파일): 퍼즈 동안 멈추는 시계 — 스크립트는 PauseClock.Time/Dt, 셰이더는 _Time.y - _EHPauseOffset
+- 쓰는 곳: BG/FBRingCrown · Room1SGoldRingFx · FloatBob · SlowSpin, Lighting/Room1SPaperFlutter, 셰이더 FogSphere · MoltenGold · Room1SMoodSurface
+
+## [2026-12-03] 타이틀 화면 보스 빛 고리
+- `Editor/TitleBossRingSetup.cs` (새 파일): intro 씬 TitleBossRing (Room_FinalBoss 의 GoldRing · FBRingCrown · Crown Rays 복사 + 조명 · 볼륨) 설치, 메뉴 EventHorizon/타이틀 보스 고리 다시 설치
+
+- [2026-12-03] 타이틀 블랙홀: `6. Shader/TitleBlackHole.shader` · `Editor/TitleBlackHoleSetup.cs` (새 파일), 재질 `4. Art/Materials/Title/M_TitleBlackHole.mat`
+- [2026-12-03] 타이틀 빛줄기(시안 T4): `6. Shader/TitleStreaks.shader` · `6. Shader/UISoftShade.shader` · `Editor/TitleStreaksSetup.cs` (새 파일), 재질 `4. Art/Materials/Title/M_TitleStreaks.mat` · `M_MenuShade.mat`. intro 씬 TitleStreaks 배경, Menu/MenuShade, DECO/DiamondL·R. 메뉴 EventHorizon/타이틀 빛줄기 + 메뉴 다시 설치
+- [2026-12-03] `Editor/InventoryModuleTighten.cs` (새 파일): SampleScene 인벤토리 MODULE 판 높이 270 · 아래 판 · 진행 줄 위치 조정. 메뉴 EventHorizon/인벤토리 모듈 판 아래 여백 줄이기
+- [2026-12-03] `Editor/InventoryInnerAlign.cs` (새 파일): SampleScene 인벤토리 STATUS · KEYWORD 판 안쪽 정렬(무기 칸 · 스킬 · 재화 칸 CurrencyCell · 키워드 아이콘) + 아래 판 높이 470. 메뉴 EventHorizon/인벤토리 판 안쪽 정렬
+- [2026-12-03] 최종 보스 소리: `5. Sound/SFX/보스/FinalBoss/` (FB_AuraCharge_EnergyBeam · FB_AuraFire_Explosion/Beam/AlienWeapon.mp3). 소리 칸은 `FB_RingWave.prefab` 의 FinalBossRingWave (sfxCharge · sfxFire)
+- [2026-12-03] `2.script/System/BuildFreshSettings.cs` (새 파일): 새 빌드 첫 실행 때 저장된 설정(PlayerPrefs) 비움 (빌드 고유 번호 비교)
+- [2026-12-03] `2.script/System/TimeScaleGuard.cs` (새 파일): 게임 속도가 느린 채 굳으면 정상 속도로 되돌리는 안전장치 (자동 생성)
+- [2026-12-03] `Editor/Dec03FeedbackFix.cs` (새 파일): intro CreditPanel 배경 불투명 · ShopRoom_1S NPC 그림을 2S 에서 복사. 메뉴 EventHorizon/12-03 피드백 고침 다시 적용
+- [2026-12-03] `2.script/Effect/FxMarkMotion.cs` (새 파일): 표식 이펙트 움직임 — FxTint.cs 에서 떼어냄 (FX2_Mark.prefab 이 가리킴)
+- [2026-12-03] 창 이름칸 분리 + 프로필 칸 스파인 (UI 원본 PSD 레이어에서 뽑음)
+  - 새 그림 `4. Art/Textures/UI/HUD/`: `Panel_Frame_Plain.png`(이름칸 없는 판, 9분할 테두리 140) · `Panel_NameBar.png`(이름칸) · `Profile_BG.png` · `Profile_Frame.png`(프로필 칸 배경 · 테두리)
+  - `Editor/PanelNameBarSetup.cs` (새 파일): 예전 판 그림(Panel_Frame_Sharp)을 쓰는 곳을 전부 새 판으로 바꾸고, 창마다 `NameBar` 오브젝트를 판 안쪽 위에 붙여 제목 글자를 그 안에 넣음. battle Canvas/Profile 은 BG(잘라내기) > SpinePortrait(대화창 헤네시 복사) > Frame. 메뉴 EventHorizon/이름칸 분리 + 프로필 스파인 다시 적용
+  - 대상: SampleScene Canvers/InventoryPanel(창 7개) · GameOverCanvas · ItemSwapCanvas · ShopCanvas_Base · StatUpgradeCanvas
+  - 인벤토리 쪽 제목(HeadText · status)은 이제 `<창>/Back/Art/NameBar/` 아래에 있음. Panel_Frame_Sharp.png · Profile01.png 는 남겨 둠(안 씀)
+- [2026-12-03] `1.Prefab/Effect/Enemy/Cutscene_MidKnight.prefab` (새 파일): 최종 보스 처치 뒤 연출에 나오는 검사 — 중간 보스 검사 발도 그림 11장(SpriteFrameSequence). Room_FinalBoss 의 컷신 덮어쓰기가 가리킴
+- [2026-12-03] 최종 보스 처치 뒤 연출: FinalBossController.HookDefeatCutscene → CutsceneSequencer.PrepareDefeatFor (방 안의 Boss2_IntroCutscene '패배 연출'을 빌려 씀)
+- [2026-12-03] 체력 구슬 모양: `Etc/Resources/HealOrb.prefab` = Back · Shell(구 + `M_HealOrb_Shell`) · Star(`M_HealOrb_Star`). 재질은 `4. Art/Materials/VFX/Common/`
+- [2026-12-03] 팀원 스킬 가져오기: `2.script/skill/` FractureChainSkill(균열 사슬) · JudgementScaleSkill(심판의 천칭) · GauntletEchoSkill(잔타) · RingLineFx · ShockRingFx / `1.Prefab/Skill/` Skill_FractureChains · Skill_Judgement · Skill_HeatRelease · Skill_GauntletEcho + 연속 베기 색 프리팹(_Neutral · _Fracture)
+  - 무기 고유 스킬: WeaponData.weaponSkill → PlayerController.SwitchWeapon → CharacterSkills.SetWeaponSkill (0번 칸 = A키)
+  - 기본 공격 색: WeaponData.PrefabFor(CombatEvents.AttackFx) — AugmentRuntime.PickAttackFx 가 정함. 프리팹 `1.Prefab/Effect/weapon/*/…_Neutral · _Fracture`, 재질 `4. Art/Materials/VFX/AttackNeutral · AttackFracture`, 애니 `4. Art/VFX/Skill/`
+- [2026-12-03] 새 스킬 소리: 균열 사슬 · 심판의 천칭 · 열 방출 · 불씨 핵 · 잔타 프리팹의 소리 칸에 기존 파일 연결. 심판 찌르기만 `5. Sound/SFX/공격/근접/검/SwordStabRing_01_Loud.wav` (SwordStabRing_01 을 6.5dB 키운 복사본). 크기는 각 스킬 스크립트의 …SfxVolume 칸
+- [2026-12-03] 심판의 천칭 내려베기 소리: `5. Sound/SFX/보스/FinalBoss/FB_SpearFall_Slice_Cut.ogg` (FB_SpearFall_Slice 앞 0.32초 무음 · 바람 소리를 잘라낸 복사본. 원본은 최종 보스가 그대로 씀)
+- [2026-12-03] 스킬 아이콘 추가 `4. Art/Textures/UI/skill/`: SkillIcon_FractureBind(균열 결박) · SkillIcon_Execution(처형 집행) · SkillIcon_Supernova(초신성) · SkillIcon_AftershockHit(여진 타격) — 512×512 마름모, 기존 무기 스킬 아이콘과 같은 크기로 맞춤
+- [2026-12-03] 처형 선고 내려베기 소리: `5. Sound/SFX/스킬/Execution_HeavySlash.wav` (Hit_Slash_Multi_01 + Hit_Hammer_Single_01 을 겹쳐 만든 합성본). 앞서 만든 FB_SpearFall_Slice_Cut.ogg 는 이제 연결된 곳 없음
+- [2026-12-03] 처형 선고 사슬 소리: `5. Sound/SFX/스킬/Execution_ChainHeavy.wav` (FB_ChainDrag 를 음높이 70%로 낮추고 저음을 키워 0.8초로 자른 복사본). 균열 결박은 원본 FB_ChainDrag 그대로
+- [2026-12-03] 배경 교체 (RoomExport 패키지 3개 → 로비 · 2스테이지 상점 · 최종 보스방). 패키지를 통째로 가져오지 않고 배경 부분만 골라 넣음: 방 프리팹은 타일맵(Grid) · 전투 요소는 그대로, 배경 묶음만 교체
+  - 새 폴더: `BossFog/`(보스방 안개 · 앞쪽 실루엣: Scripts · Shaders · Materials · Resources), `MT/1스테이지 맵/`(2스테이지 상점 근경 · 중경 재질과 그림), `MT/제단/`(황금링), `6. Shader/Billboard` · `6. Shader/LobbyWindow`, `4. Art/Materials/Shader/Billboard` · `LobbyWindow`, `4. Art/Textures/Environment/Billboard`
+  - 새 모델: `1.Prefab/Room/1S/황금링.fbx`, `1.Prefab/Room/2S/model/근경.fbx` · `중경.fbx`, `1.Prefab/Room/Shop/유리창.fbx` · `책장1.fbx` · `책장3.fbx` · `책장 사라진거.fbx`
+  - 새 스크립트: `2.script/BG/` BillboardFrameFit · BillboardGlitch · LobbyWindowDepth · MoltenFlowTracer · ShopLightShaft, `2.script/Lighting/` LobbyMood · Room1SLightFx, `2.script/Weather/TextValuePaste`, `BossFog/Scripts/` BossFogController · BossForegroundPiece
+  - 가져오지 않은 것: 팀원 쪽 에디터 도구(Assets/Editor, BossFog/Editor), RoomExport_Docs, _Test, unused, 타일 에셋, 배경이 아닌 스크립트 · 프리팹 전부
+  - [2026-12-03] `Lobby/LobbyRoom_2S` 에도 2스테이지 상점과 같은 배경(근경 · 중경 · 빛줄기 · 날씨/안개/전광판 컴포넌트)을 넣음. 두 방은 타일맵이 같은 쌍둥이
+- [2026-12-03] 망치 무기 스킬 격진: `1.Prefab/Skill/Skill_HammerQuake.prefab` + `2.script/skill/HammerQuakeSkill.cs` (Hammer.asset 의 weaponSkill). 아이콘 `4. Art/Textures/UI/skill/SkillIcon_HammerQuake.png`
+- [2026-12-03] 피격 이펙트 색 규칙: `2.script/Effect/HitFxTint.cs` (Hit · sword_hit · sword_hit_Spawner 프리팹 뿌리). 색은 CombatEvents.HitFxTheme
+- [2026-12-03] 진행할수록 적 강화: `StageFlow.EnemyStatMul` (StagePlan.cs) → Enemy.Awake
+- [2026-12-03] `Editor/Dec03SwapHintFix.cs` — 교체 창 버튼 안내 위치 (씬 1회 수정)

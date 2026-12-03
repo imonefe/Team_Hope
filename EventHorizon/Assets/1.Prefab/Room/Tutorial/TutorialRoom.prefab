@@ -1387,7 +1387,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBC1C\uD310 \uC704\uC5D0\uC11C \uC544\uB798\uB85C \uB0B4\uB824\uAC00\uAE30"
+  m_text: "\uC544\uB798\uB85C \uB0B4\uB824\uAC00\uAE30"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e5ad9a4c838346609dc6a2e7960ba58c, type: 2}
   m_sharedMaterial: {fileID: 7224087456951919524, guid: e5ad9a4c838346609dc6a2e7960ba58c, type: 2}
@@ -23290,7 +23290,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 400
   m_Sprite: {fileID: 21300000, guid: 21c6328ac87f2f34b9631e121e4bf676, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -26006,7 +26006,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -70}
+  m_AnchoredPosition: {x: -122, y: -70}
   m_SizeDelta: {x: 250, y: 36}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7575304101841662291
@@ -26037,7 +26037,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uACE7\uBC14\uB85C"
+  m_text: "\uC5F0\uC18D\uD574\uC11C"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e5ad9a4c838346609dc6a2e7960ba58c, type: 2}
   m_sharedMaterial: {fileID: 7224087456951919524, guid: e5ad9a4c838346609dc6a2e7960ba58c, type: 2}
@@ -27626,7 +27626,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4646291995263194223
 RectTransform:
   m_ObjectHideFlags: 0
@@ -29665,8 +29665,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   steps:
   - title: "\uC810\uD504 \xB7 \uB354\uBE14 \uC810\uD504"
-    guide: "\u2190 \u2192 \uB85C \uAC77\uACE0 {Jump} \uB85C \uB6F0\uC5B4. \uBCBD\uC774
-      \uB192\uC73C\uBA74 \uACF5\uC911\uC5D0\uC11C {Jump} \uD55C \uBC88 \uB354."
+    guide: "\u2190 \u2192 \uB85C \uAC77\uACE0 {Jump} \uB85C \uC810\uD504\uD560 \uC218 \uC788\uC5B4. \uB354 \uB192\uAC8C \uC810\uD504\uD558\uB824\uBA74 {Jump} \uB97C \uD55C \uBC88 \uB354 \uB20C\uB7EC!"
     guide2: 
     guide3: 
     guideSwap: 
@@ -29690,14 +29689,11 @@ MonoBehaviour:
     preLines:
     - "\u2026\uC5F0\uACB0\uB410\uB2E4. \uB4E4\uB824? \uB4E4\uB9AC\uBA74 \uC6C0\uC9C1\uC5EC
       \uBD10."
-    - "\uB2E4\uB9AC\uBD80\uD130. \uCC9C\uCC9C\uD788. \uB108 \uC9C0\uAE08 \uB9C9 \uCF1C\uC9C4
-      \uAC70\uB098 \uB2E4\uB984\uC5C6\uAC70\uB4E0."
+    - "\uD55C \uAC78\uC74C\uC529... \uCC9C\uCC9C\uD788... \uB108 \uC9C0\uAE08 \uB9C9 \uCF1C\uC9C4 \uAC70\uB098 \uB2E4\uB984\uC5C6\uAC70\uB4E0..?"
     keyHint: "\u2190 \u2192 \uC774\uB3D9 \xB7 {Jump} \uC810\uD504 \xB7 \uACF5\uC911\uC5D0\uC11C
       {Jump} \uD55C \uBC88 \uB354 = \uB354\uBE14 \uC810\uD504"
   - title: "\uB300\uC2DC \xB7 \uB354\uBE14 \uB300\uC2DC"
-    guide: "{Dash} \uB204\uB974\uBA74 \uD655 \uD280\uC5B4 \uB098\uAC00. \uD280\uC5B4
-      \uB098\uAC00\uB294 \uB3D9\uC548\uC5D4 \uC801 \uACF5\uACA9\uB3C4 \uC548 \uB9DE\uC544.
-      \uAD6C\uB369\uC774\uAC00 \uB113\uC73C\uBA74 {Dash} \uB450 \uBC88 \uC774\uC5B4\uC11C!"
+    guide: "{Dash} \uB97C \uB204\uB974\uBA74 \uB300\uC2DC\uB97C \uD560 \uC218 \uC788\uC5B4! \uB300\uC2DC \uC911\uC5D0\uB294 \uACF5\uACA9\uC744 \uD68C\uD53C\uD560 \uC218 \uC788\uACE0, \uB354\uBE14 \uB300\uC2DC\uB3C4 \uAC00\uB2A5\uD574!"
     guide2: 
     guide3: 
     guideSwap: 
@@ -29722,8 +29718,7 @@ MonoBehaviour:
     keyHint: "{Dash} \uB300\uC2DC (\uB300\uC2DC \uC911 \uBB34\uC801) \xB7 {Dash}
       \uB450 \uBC88 \uC5F0\uC18D = \uB354\uBE14 \uB300\uC2DC"
   - title: "\uBC1C\uD310 \uB0B4\uB824\uAC00\uAE30"
-    guide: "\uBC1C\uD310 \uC704\uC5D0\uC11C \u2193 \uB204\uB978 \uCC44\uB85C {Jump}.
-      \uC544\uB798\uB85C \uC465 \uB0B4\uB824\uAC08 \uC218 \uC788\uC5B4."
+    guide: "\uBC1C\uD310 \uC704\uC5D0\uC11C \u2193 \uB204\uB978 \uCC44\uB85C {Jump} \uB97C \uB204\uB974\uBA74 \uC544\uB798\uB85C \uB0B4\uB824\uAC08 \uC218 \uC788\uC5B4!"
     guide2: 
     guide3: 
     guideSwap: 
@@ -29745,40 +29740,20 @@ MonoBehaviour:
     startZone: {fileID: 5345442223053904111}
     passZone: {fileID: 0}
     preLines: []
-    keyHint: "\uBC1C\uD310 \uC704\uC5D0\uC11C \u2193 + {Jump} = \uC544\uB798\uB85C
-      \uB0B4\uB824\uAC00\uAE30"
+    keyHint: "\u2193 + {Jump} = \uC544\uB798\uB85C \uB0B4\uB824\uAC00\uAE30"
   - title: "\uACF5\uACA9 \xB7 \uC2A4\uD0AC \xB7 \uBB34\uAE30 \xB7 \uC81C\uB85C\uD3EC\uC778\uD2B8
       \xB7 \uBAA8\uB4C8 \xB7 \uC778\uBCA4\uD1A0\uB9AC"
-    guide: "{Attack} \uB85C \uC800 \uD5C8\uC218\uC544\uBE44 \uC138 \uBC88\uB9CC \uB450\uB4E4\uACA8
-      \uBD10. \uC544\uD504\uC9C0 \uC54A\uC73C\uB2C8\uAE4C \uB9C8\uC74C\uAECF."
+    guide: "{Attack} \uB97C \uB20C\uB7EC\uC11C \uC55E\uC5D0 \uD5C8\uC218\uC544\uBE44\uB97C \uB9C8\uC74C\uAECF \uB54C\uB824 \uBD10!"
     guide2: "\uC2A4\uD0AC \uD558\uB098 \uB123\uC5B4 \uB480\uC5B4. \uBB34\uAE30 \uC2A4\uD0AC\uC740
       {Skill1}, \uB123\uC5B4 \uB454 \uC2A4\uD0AC\uC740 {Skill2} \uB85C \uC368 \uBD10."
-    guide3: "\uC88B\uC544. \u2026\uC5B4\uB77C, \uC804\uD22C\uC6A9 \uC548\uB4DC\uB85C\uC774\uB4DC\uB3C4
-      \uC544\uB2CC\uB370 \uC774\uB7F0 \uAE30\uB2A5\uAE4C\uC9C0 \uB2EC\uB824 \uC788\uB124?
-      \uAC8C\uC774\uC9C0 \uCC44\uC6CC \uB1A8\uC73C\uB2C8\uAE4C {Pause} \uB20C\uB7EC
-      \uBD10. \uC138\uC0C1\uC774 \uBA48\uCD9C \uAC70\uC57C."
-    guideSwap: "\uBB34\uAE30\uAC00 \uD558\uB098\uBFD0\uC778 \uC904 \uC54C\uC558\uC9C0?
-      {WeaponSwap} \uB85C \uBC14\uAFD4 \uBD10. \uAC80, \uAC74\uD2C0\uB9BF, \uB9DD\uCE58."
-    guidePaused: "\uC774\uAC8C \uC81C\uB85C\uD3EC\uC778\uD2B8\uC57C. \uC138\uC0C1\uC740
-      \uAC70\uC758 \uBA48\uCD94\uACE0 \uB108\uB9CC \uC6C0\uC9C1\uC5EC. \uC801\uB3C4,
-      \uB0A0\uC544\uC624\uB358 \uD0C4\uB3C4 \uADF8\uB300\uB85C \uC11C \uC788\uC5B4.
-      \uC774 \uD2C8\uC5D0 \uC790\uB9AC \uC7A1\uACE0 \uB54C\uB824. {Pause} \uB97C
-      \uB2E4\uC2DC \uB204\uB974\uAC70\uB098 \uC2DC\uAC04\uC774 \uB2E4 \uB418\uBA74
-      \uD480\uB824."
-    guideAugment: "\uC601\uBCF5\uC774 \uC8FC\uC6B4 \uBD80\uD488 \uC138 \uAC1C\uC57C.
-      \uD558\uB098 \uACE8\uB77C\uC11C \uB07C\uC6CC \uBD10. \u2190 \u2192 \uB85C \uBCF4\uACE0
-      Space \uB85C \uACB0\uC815. \uC5F0\uC2B5\uC6A9\uC774\uB77C \uC6D0\uB798\uB294
-      \uB098\uAC08 \uB54C \uBE7C\uC57C \uD558\uB294\uB370\u2026 \uC77C\uB2E8 \uB07C\uC6CC
-      \uBD10."
+    guide3: "\uC88B\uC544.. \uC5B4\uB77C? \uC804\uD22C\uC6A9 \uC548\uB4DC\uB85C\uC774\uB4DC\uB3C4 \uC544\uB2CC\uB370 \uC774\uB7F0 \uAE30\uB2A5\uC774 \uC788\uB124..? {Pause} \uB97C \uB20C\uB7EC\uC11C \uC0AC\uC6A9\uD574 \uBD10!"
+    guideSwap: "\uBB34\uAE30\uB294 \uAC80, \uAC74\uD2C0\uB9BF, \uB9DD\uCE58 3\uAC00\uC9C0\uC57C! {WeaponSwap} \uB85C \uC6D0\uD558\uB294 \uBB34\uAE30\uB85C \uAD50\uCCB4\uD574 \uBD10!"
+    guidePaused: "\uC2DC\uAC04\uC744 \uBA48\uCD94\uACE0 \uB108\uB9CC \uC6C0\uC9C1\uC77C \uC218 \uC788\uB294 \uAE30\uB2A5\uC774\uC57C! \uC6B0\uB9B0 \uC774\uAC78 \"\uC81C\uB85C\uD3EC\uC778\uD2B8\"\uB77C\uACE0 \uBD88\uB7EC. \uC804\uD22C\uC5D0\uC11C \uC801\uADF9 \uD65C\uC6A9\uD574 \uBD10! {Pause} \uB97C \uB2E4\uC2DC \uB204\uB974\uAC70\uB098 \uC77C\uC815 \uC2DC\uAC04\uC774 \uC9C0\uB098\uBA74 \uB05D\uB098."
+    guideAugment: 
     guideInventory: "\uBD99\uC5C8\uC5B4. \uBD80\uD488\uB9C8\uB2E4 '\uD0A4\uC6CC\uB4DC'\uAC00
       \uD55C\uB450 \uAC1C\uC529 \uBD99\uC5B4 \uC788\uC5B4. {Inventory} \uB85C \uAC00\uBC29
       \uC5F4\uC5B4\uC11C \uD655\uC778\uD574 \uBD10."
-    guideKeyword: "\uC624\uB978\uCABD \uC704 \uC544\uC774\uCF58 \uC904\uC774 '\uD0A4\uC6CC\uB4DC'\uC57C.
-      \uAC19\uC740 \uD0A4\uC6CC\uB4DC\uB97C \uAC00\uC9C4 \uBD80\uD488\uC744 3\uAC1C,
-      5\uAC1C \uBAA8\uC73C\uBA74 \uB2A5\uB825\uC774 \uD558\uB098\uC529 \uB354 \uBD99\uC5B4.
-      \uC544\uC774\uCF58\uC5D0 \uB9C8\uC6B0\uC2A4\uB97C \uC62C\uB9AC\uBA74 \uC790\uC138\uD55C
-      \uC124\uBA85\uC774 \uB098\uC640. \uB2E4 \uBD24\uC73C\uBA74 {Inventory} \uB85C
-      \uB2EB\uC544."
+    guideKeyword: "\uC624\uB978\uCABD\uC5D0 \uBCF4\uC774\uB294 \uAC8C \"\uD0A4\uC6CC\uB4DC\"\uC57C. \uAC19\uC740 \uD0A4\uC6CC\uB4DC\uB97C \uAC00\uC9C4 \uBD80\uD488\uC744 \uC77C\uC815 \uAC1C\uC218 \uC774\uC0C1 \uBAA8\uC73C\uBA74 \uB2A5\uB825\uC774 \uCD94\uAC00\uB3FC! \uC544\uC774\uCF58\uC5D0 \uB9C8\uC6B0\uC2A4\uB97C \uC62C\uB9AC\uBA74 \uC790\uC138\uD55C \uC124\uBA85\uC744 \uBCFC \uC218 \uC788\uC5B4!||\uC778\uBCA4\uD1A0\uB9AC\uB97C \uB044\uACE0 \uC2F6\uC73C\uBA74 {Inventory} \uB85C \uB2EB\uC744 \uC218 \uC788\uC5B4."
     condition: 15
     gate: {fileID: 0}
     checkpoint: {fileID: 4974510857775946637}
@@ -29788,14 +29763,13 @@ MonoBehaviour:
     hitsNeeded: 3
     box: {fileID: 0}
     fillPauseGauge: 1
-    grantSkill: {fileID: 309512161303808426, guid: 90ca78251e437d14e9b75f3787e2ff2c, type: 3}
+    grantSkill: {fileID: 5893954653649380179, guid: 25578eceb1574f07af168604fe19e342, type: 3}
     moreGates:
     - {fileID: 0}
     startZone: {fileID: 1046995400016461043}
     passZone: {fileID: 0}
     preLines:
-    - "\uBAB8\uC774 \uAE30\uC5B5 \uBABB \uD574\uB3C4 \uD63C\uC790 \uAE30\uC5B5\uD558\uB294
-      \uAC8C \uC788\uC5B4. \uADF8\uAC78 \uBBFF\uC5B4."
+    - "\uAE30\uC5B5\uC740 \uC783\uC5C8\uC5B4\uB3C4 \uBAB8\uC740 \uAE30\uC5B5\uD558\uACE0 \uC788\uC744 \uAC70\uC57C!"
     keyHint: "{Attack} \uACF5\uACA9 \xB7 {Skill1} \uBB34\uAE30 \uC2A4\uD0AC \xB7
       {Skill2} \uC2A4\uD0AC \xB7 {WeaponSwap} \uBB34\uAE30 \uAD50\uCCB4 \xB7 {Pause}
       \uC81C\uB85C\uD3EC\uC778\uD2B8 \xB7 \u2190 \u2192 Space \uBAA8\uB4C8 \uACE0\uB974\uAE30
@@ -29807,11 +29781,8 @@ MonoBehaviour:
     \u2026\uC774\uC81C \uC9C4\uC9DC\uB85C \uAE68\uC6B8\uAC8C."
   doneLines:
   - "\uC88B\uC544, \uC774 \uC815\uB3C4\uBA74 \uC0B4\uC544\uB0A8\uACA0\uB2E4."
-  - "\uC544, \uC544\uAE4C \uB07C\uC6B4 \uBAA8\uB4C8 \uB9D0\uC774\uC57C. \uC88B\uC544\uD558\uB294
-    \uAC83 \uAC19\uC73C\uB2C8\uAE4C \uADF8\uB0E5 \uADF8\uB300\uB85C \uC720\uC9C0\uC2DC\uD0AC\uAC8C."
-  - "\uAE08\uBC29 \uBAB8\uCCB4\uC5D0 \uC5F0\uACB0\uD574 \uC904\uAC8C. \uC804\uC6D0\uC774
-    \uCF1C\uC9C0\uBA74 \uC778\uC0AC\uBD80\uD130 \uD558\uC790\uACE0. \uC5BC\uAD74\uC740\u2026
-    \uAC00\uC11C \uBCF4\uBA74 \uC54C \uAC70\uC57C."
+  - "\uC544, \uC544\uAE4C \uB07C\uC6B4 \uBAA8\uB4C8 \uB9D0\uC774\uC57C. \uC88B\uC544\uD558\uB294 \uAC83 \uAC19\uC73C\uB2C8\uAE4C \uC120\uBB3C\uB85C \uC904\uAC8C."
+  - "\uAE08\uBC29 \uBCF8\uCCB4\uC5D0 \uC5F0\uACB0\uD574 \uC904\uAC8C.. \uC804\uC6D0\uC774 \uCF1C\uC9C0\uBA74 \uC778\uC0AC\uBD80\uD130 \uD558\uC790\uACE0. \uC5BC\uAD74\uC740.. \uBB50 \uAC00\uC11C \uBCF4\uBA74 \uC54C \uAC70\uC57C."
   storyLineSeconds: 3
   keyHintColor: {r: 0.56, g: 0.72, b: 0.87, a: 1}
   keyHintSizePercent: 85

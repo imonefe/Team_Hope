@@ -2,70 +2,70 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// [2026-11-28] Stage 1, Room 06 (bindery) - paper blown by the wind.
-/// At runtime, automatically creates sheets of paper (curved grid quads) around the screen and blows them around. The paper is not saved.
-/// - Amount: number of sheets floating around the screen at once (front = same plane as the character, back = background depth)
-/// - Size: paper width (world units, character height ~ 2.5)
-/// - Bend: how much the paper is curled / Ripple: how much the surface undulates and how fast
-/// Changing this component's values during play is applied immediately. To keep values you like, right-click the component -> Copy Component,
-/// then after stopping play, use Paste Component Values to save them.
-/// Positions are based on the camera view, so the number of sheets on screen is the same wherever this object is.
+/// [2026-11-28] 1스테이지 06 제본실 — 바람에 날리는 종이.
+/// 실행할 때 종이(굴곡 있는 격자 판)를 화면 주변에 자동으로 만들어 날린다. 종이는 저장되지 않는다.
+/// - 양: 화면 주변에 동시에 떠 있는 종이 수 (앞쪽 = 캐릭터와 같은 면, 뒤쪽 = 배경 깊이)
+/// - 크기: 종이 가로 길이 (월드 단위, 캐릭터 키 ≈ 2.5)
+/// - 굴곡(bend): 종이가 휘어 말린 정도 / 일렁임(ripple): 표면이 물결치는 정도 · 빠르기
+/// 재생 중에 이 컴포넌트의 값을 바꾸면 바로 반영된다. 마음에 드는 값은 컴포넌트 우클릭 → Copy Component 로 복사해 두었다가,
+/// 재생을 멈춘 뒤 Paste Component Values 로 붙이면 저장된다.
+/// 위치는 카메라 화면을 기준으로 잡으므로, 어디에 있든 화면 안의 종이 수는 같다.
 /// </summary>
 [DisallowMultipleComponent]
 public class Room1SPaperFlutter : MonoBehaviour
 {
-    [Header("Paper material (assigned automatically - shader EventHorizon/Room1S/MoodPaper)")]
+    [Header("종이 재질 (자동으로 들어감 — 셰이더 EventHorizon/Room1S/MoodPaper)")]
     public Material paperMaterial;
-    [HideInInspector] public int presetVersion;   // Marks whether the editor tool (Room1SMoodBuilder) has applied the defaults once - hand-tuned values are not overwritten while this value matches
+    [HideInInspector] public int presetVersion;   // 에디터 도구(Room1SMoodBuilder)가 기본값을 한 번만 넣었는지 표시 — 직접 고친 값은 이 값이 같으면 덮어쓰지 않음
 
-    [Header("Amount")]
-    [Tooltip("Number of front sheets (same plane as the character) floating near the screen at once")]
+    [Header("양")]
+    [Tooltip("앞쪽(캐릭터와 같은 면) 종이 수. 화면 근처에 동시에 떠 있는 수")]
     [Range(0, 60)] public int frontAmount = 4;
-    [Tooltip("Number of back sheets (background depth)")]
+    [Tooltip("뒤쪽(배경 깊이) 종이 수")]
     [Range(0, 60)] public int farAmount = 4;
 
-    [Header("Size")]
-    [Tooltip("Paper width (min, max). World units at the front (character height ~ 2.5). Random per sheet between the two values")]
+    [Header("크기")]
+    [Tooltip("종이 가로 길이 (최소, 최대). 앞쪽 기준 월드 단위 (캐릭터 키 ≈ 2.5). 두 값 사이에서 장마다 무작위")]
     public Vector2 size = new Vector2(0.34f, 0.5f);
-    [Tooltip("Height / width ratio (A4 ~ 1.41)")]
+    [Tooltip("세로 / 가로 비율 (A4 ≈ 1.41)")]
     [Range(1f, 1.8f)] public float aspect = 1.38f;
-    [Tooltip("How many times larger the back sheets appear compared to the front ones")]
+    [Tooltip("뒤쪽 종이는 앞쪽의 몇 배 크기로 보일지")]
     [Range(0.3f, 1.5f)] public float farSizeScale = 0.8f;
 
-    [Header("Bend / Ripple")]
-    [Tooltip("How much the paper is curled (0 = flat paper)")]
+    [Header("굴곡 · 일렁임")]
+    [Tooltip("종이가 휘어 말린 정도 (0 = 판판한 종이)")]
     [Range(0f, 2f)] public float bend = 0.8f;
-    [Tooltip("Size of the ripples on the paper surface (0 = no rippling)")]
+    [Tooltip("종이 표면이 물결치며 일렁이는 크기 (0 = 안 일렁임)")]
     [Range(0f, 2f)] public float ripple = 0.9f;
-    [Tooltip("Ripple speed")]
+    [Tooltip("일렁이는 빠르기")]
     [Range(0f, 4f)] public float rippleSpeed = 1.4f;
 
-    [Header("Motion")]
-    [Tooltip("Speed flowing to the right (min, max)")]
+    [Header("움직임")]
+    [Tooltip("오른쪽으로 흐르는 속도 (최소, 최대)")]
     public Vector2 windX = new Vector2(0.3f, 1.2f);
-    [Tooltip("Vertical speed (min, max). Negative = downward")]
+    [Tooltip("위아래 속도 (최소, 최대). 음수 = 아래로")]
     public Vector2 fallY = new Vector2(-0.45f, 0.05f);
-    [Tooltip("Strength of the sway in the wind")]
+    [Tooltip("바람에 흔들리는 세기")]
     [Range(0f, 3f)] public float sway = 0.9f;
-    [Tooltip("Speed multiplier for the flipping spin (0 = no spin)")]
+    [Tooltip("뒤집히며 도는 빠르기 배율 (0 = 안 돎)")]
     [Range(0f, 3f)] public float tumble = 0.75f;
-    [Tooltip("How long (seconds) a single sheet flies around")]
+    [Tooltip("한 장이 날아다니는 시간 (초)")]
     public Vector2 life = new Vector2(9f, 14f);
 
-    [Header("Color")]
+    [Header("색")]
     public Color paperColor = new Color(0.9f, 0.86f, 0.74f, 1f);
     public Color paperColor2 = new Color(0.78f, 0.74f, 0.62f, 1f);
     public Color inkColor = new Color(0.27f, 0.25f, 0.23f, 1f);
-    [Tooltip("Overall brightness multiplier")]
+    [Tooltip("전체 밝기 배율")]
     [Range(0.2f, 1.5f)] public float brightness = 1f;
 
-    [Header("Drawing")]
-    [Tooltip("Sorting value for front sheets (greater than the player's 4000 = passes in front of the character)")]
+    [Header("그리기")]
+    [Tooltip("앞쪽 종이 정렬 값 (플레이어 4000 보다 크면 캐릭터 앞을 지나감)")]
     public int frontSortingOrder = 4300;
-    [Tooltip("Depth range of the back sheets (z relative to this object)")]
+    [Tooltip("뒤쪽 종이의 깊이 범위 (이 오브젝트 기준 z)")]
     public Vector2 farDepth = new Vector2(-5f, 45f);
-    // [2026-11-28] The 3D camera has a narrow field of view and sits close to the paper (z=-10), so paper created around depth -5 was right in front of the camera and looked large and distorted
-    [Tooltip("Keeps back sheets from coming closer than this to the 3D camera (the smaller the value, the closer they come and the larger they look)")]
+    // [2026-11-28] 3D 카메라는 시야각이 좁고 종이 가까이(z=-10)에 있어서, 깊이 -5 쪽에 생긴 종이는 카메라 코앞이라 크고 일그러져 보였음
+    [Tooltip("뒤쪽 종이가 3D 카메라에서 이보다 가까이 오지 않게 함 (값이 작을수록 가까이 와서 크게 보임)")]
     [Min(0f)] public float minCameraDistance = 26f;
 
     class Sheet
@@ -98,7 +98,7 @@ public class Room1SPaperFlutter : MonoBehaviour
         layerDefault = 0;
         layerRoom3D = LayerMask.NameToLayer("Room3D");
         if (layerRoom3D < 0) layerRoom3D = 0;
-        holder = new GameObject("Paper (auto-generated)").transform;
+        holder = new GameObject("종이 (자동 생성)").transform;
         holder.gameObject.hideFlags = HideFlags.DontSave;
         holder.SetParent(transform, false);
         camTimer = 0f;
@@ -129,7 +129,7 @@ public class Room1SPaperFlutter : MonoBehaviour
     void Update()
     {
         if (!Application.isPlaying || holder == null || paperMaterial == null) return;
-        float dt = Time.deltaTime;
+        float dt = PauseClock.Dt;   // [2026-12-03] 제로포인트 동안 멈춤
         if (dt <= 0f) return;
 
         camTimer -= dt;
@@ -146,7 +146,7 @@ public class Room1SPaperFlutter : MonoBehaviour
         Step(far, true, dt);
     }
 
-    // ───────────────────────────────────────────── Finding the camera
+    // ───────────────────────────────────────────── 카메라 찾기
     void FindCameras()
     {
         int n = Camera.GetAllCameras(camBuf);
@@ -172,7 +172,7 @@ public class Room1SPaperFlutter : MonoBehaviour
         cam3D = best3D;
     }
 
-    // ───────────────────────────────────────────── Mesh / material
+    // ───────────────────────────────────────────── 메시 · 재질
     void EnsureAssets()
     {
         if (mesh == null || !Mathf.Approximately(meshAspect, aspect))
@@ -201,7 +201,7 @@ public class Room1SPaperFlutter : MonoBehaviour
         m.SetFloat("_ZTest", ztest);
     }
 
-    // Grid quad with width 1 and height asp (vertices are bent by the shader). Front face = -z side
+    // 가로 1, 세로 asp 인 격자 판 (정점은 셰이더가 구부림). 앞면 = -z 쪽
     static Mesh BuildMesh(float asp)
     {
         const int cx = 9, cy = 12;
@@ -228,12 +228,12 @@ public class Room1SPaperFlutter : MonoBehaviour
         m.vertices = verts;
         m.uv = uvs;
         m.triangles = tris;
-        m.bounds = new Bounds(Vector3.zero, new Vector3(1.8f, asp + 0.8f, 1.2f));   // generous margin because the shader bends it
+        m.bounds = new Bounds(Vector3.zero, new Vector3(1.8f, asp + 0.8f, 1.2f));   // 셰이더가 구부리므로 여유 있게
         m.UploadMeshData(false);
         return m;
     }
 
-    // ───────────────────────────────────────────── Matching the count / motion
+    // ───────────────────────────────────────────── 장 수 맞추기 · 움직임
     void Adjust(List<Sheet> list, int target, bool isFar)
     {
         Camera cam = isFar ? cam3D : cam2D;
@@ -253,7 +253,7 @@ public class Room1SPaperFlutter : MonoBehaviour
 
     Sheet NewSheet(bool isFar)
     {
-        var go = new GameObject(isFar ? "Far Paper" : "Paper");
+        var go = new GameObject(isFar ? "먼 종이" : "종이");
         go.hideFlags = HideFlags.DontSave;
         go.layer = isFar ? layerRoom3D : layerDefault;
         go.transform.SetParent(holder, false);
@@ -272,12 +272,12 @@ public class Room1SPaperFlutter : MonoBehaviour
 
     enum SpawnMode
     {
-        Initial,    // First time / when the amount is increased: anywhere on screen, as if already flying
-        Anywhere,   // When a sheet's life ended: respawn anywhere on screen (keeps the number of sheets on screen constant)
-        Edge        // When it left the screen: from the edge the wind comes from (left / top)
+        Initial,    // 처음 / 양을 늘렸을 때: 화면 어디든, 이미 날던 중인 것처럼
+        Anywhere,   // 수명이 다해 사라졌을 때: 화면 어디든 새로 (화면 속 종이 수가 일정하게 유지됨)
+        Edge        // 화면 밖으로 나갔을 때: 바람이 불어오는 쪽(왼쪽 · 위쪽) 가장자리에서
     }
 
-    // Place one sheet of paper at the spot where it will be blown from
+    // 종이 한 장을 새로 날릴 자리에 놓는다
     void Respawn(Sheet s, bool isFar, SpawnMode mode)
     {
         Camera cam = isFar ? cam3D : cam2D;
@@ -296,7 +296,7 @@ public class Room1SPaperFlutter : MonoBehaviour
             float d;
             if (isFar)
             {
-                // Convert the depth range to camera distance, then cut off the part that is too close (below minCameraDistance)
+                // 깊이 범위를 카메라 거리로 바꾼 뒤, 너무 가까운 쪽(minCameraDistance 미만)은 잘라냄
                 float zA = transform.position.z + farDepth.x;
                 float zB = transform.position.z + Mathf.Max(farDepth.x, farDepth.y);
                 float dA = Mathf.Max(minCameraDistance, (zA - ct.position.z) / fz);
@@ -307,7 +307,7 @@ public class Room1SPaperFlutter : MonoBehaviour
             pos = cam.ViewportToWorldPoint(new Vector3(vx, vy, d));
             if (isFar && cam2D != null && cam3D != null)
             {
-                // So it looks a similar size on screen regardless of depth (relative to the front screen height)
+                // 깊이에 상관없이 화면에서 비슷한 크기로 보이도록 (앞쪽 기준 화면 높이 대비)
                 float h3 = 2f * d * Mathf.Tan(cam3D.fieldOfView * 0.5f * Mathf.Deg2Rad);
                 float h2 = 2f * Mathf.Max(0.1f, cam2D.orthographicSize);
                 k = h3 / h2;
@@ -336,7 +336,7 @@ public class Room1SPaperFlutter : MonoBehaviour
     {
         Camera cam = isFar ? cam3D : cam2D;
         if (cam == null) return;
-        float t = Time.time;
+        float t = PauseClock.Time;
         for (int i = 0; i < list.Count; i++)
         {
             Sheet s = list[i];
@@ -354,7 +354,7 @@ public class Room1SPaperFlutter : MonoBehaviour
             s.mr.SetPropertyBlock(s.mpb);
 
             Vector3 vp = cam.WorldToViewportPoint(s.tr.position);
-            // [2026-11-28] Back sheets that became too close because the camera moved or values changed are re-spawned
+            // [2026-11-28] 카메라가 움직이거나 값이 바뀌어 너무 가까워진 뒤쪽 종이는 새로 날림
             if (isFar && vp.z < minCameraDistance * 0.85f) Respawn(s, true, SpawnMode.Anywhere);
             else if (s.age >= s.life) Respawn(s, isFar, SpawnMode.Anywhere);
             else if (vp.z <= 0f || vp.x > 1.2f || vp.x < -0.25f || vp.y < -0.25f || vp.y > 1.3f) Respawn(s, isFar, SpawnMode.Edge);

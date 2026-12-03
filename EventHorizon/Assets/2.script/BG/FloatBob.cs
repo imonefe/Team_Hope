@@ -41,7 +41,7 @@ public class FloatBob : MonoBehaviour
     void Update()
     {
         // Accumulate progress instead of time, so changing the speed during play does not make the position pop
-        phase = Mathf.Repeat(phase + Time.deltaTime / cycleSeconds, 1f);
+        phase = Mathf.Repeat(phase + PauseClock.Dt / cycleSeconds, 1f);
         float offset = Mathf.Sin(phase * Mathf.PI * 2f) * height;
 
         // Convert to parent space so it always moves along world 'up', even if the parent is rotated/scaled

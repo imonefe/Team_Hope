@@ -1,0 +1,148 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7316402958817264101
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5521873390164452087}
+  - component: {fileID: 4182930476658213374}
+  - component: {fileID: 8843105927364718250}
+  m_Layer: 0
+  m_Name: Skill_HeatRelease
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5521873390164452087
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7316402958817264101}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4182930476658213374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7316402958817264101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2d0bcb2638383048b089655a506c8b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  skillType: 0
+  icon: {fileID: 0}
+  skillName: "\uC5F4 \uBC29\uCD9C"
+  tier: 1
+  description: "\uC8FC\uBCC0 \uC801\uC758 \uACFC\uC5F4\uC744 \uAC70\uB46C\uB4E4\uC774\uACE0, \uBAA8\uC740 \uC5F4\uB85C \uAC80\uAE30\uB97C \uB0A0\uB9BD\uB2C8\uB2E4."
+  attackStyle: "\uBC18\uACBD \uC548\uC758 \uC801\uC5D0\uAC8C \uD53C\uD574\uB97C \uC8FC\uBA70 \uACFC\uC5F4 \uC2A4\uD0DD\uC744 \uBAA8\uB450 \uD761\uC218. 0.75\uCD08 \uB4A4 \uD761\uC218\uD55C \uC591\uC5D0 \uB530\uB77C \uCEE4\uC9C0\uB294 \uAC80\uAE30\uB97C \uBC14\uB77C\uBCF4\uB294 \uBC29\uD5A5\uC73C\uB85C \uBC1C\uC0AC (0\uC2A4\uD0DD\uC774\uBA74 \uC544\uC8FC \uC791\uC740 \uAC80\uAE30, 5 \u00B7 10\uC2A4\uD0DD\uC5D0\uC11C \uD55C \uB2E8\uACC4\uC529 \uAC15\uD574\uC9D0)."
+  powerText: '{max}'
+  cooldown: 5
+  spawnOffset: {x: 0, y: 0}
+  lifetime: 0
+  flipByFacing: 0
+  snapToGround: 0
+  groundCheckDistance: 20
+  groundClearance: {x: 0.8, y: 1.8}
+  maxSideShift: 3
+  sideShiftStep: 0.25
+  spawnOnLaunch: 0
+  spawnEntries: []
+  isAttackBuff: 0
+  buffDuration: 5
+  buffDamageMultiplier: 1.5
+  buffAnimSpeedMultiplier: 1.3
+  buffAuraPrefab: {fileID: 0}
+  buffExtraHitEffectPrefab: {fileID: 0}
+--- !u!114 &8843105927364718250
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7316402958817264101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eda139598d7e42a780741d2201d0916e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  absorbRadius: 6.4
+  absorbBaseDamage: 4
+  absorbDamagePerStack: 2
+  absorbTime: 0.75
+  absorbColor: {r: 1, g: 0.45, b: 0.12, a: 1}
+  absorbFlamePrefab: {fileID: 1156415730339136829, guid: b0597b4c1f614ff9a08593935d2fdd6d, type: 3}
+  flareTime: 0.45
+  flameScaleMin: 0.7
+  flameScaleMax: 1.2
+  flameFullStacks: 10
+  flameCurve: 0.6
+  flameVanishTime: 0.1
+  zeroStack:
+    label: "0\uC2A4\uD0DD"
+    minStacks: 0
+    scale: 0.35
+    hitRadius: 0.45
+    damage: 8
+    colorAmount: 0
+    embers: 0
+    shake: 0
+  tiers:
+  - label: "1\uB2E8\uACC4"
+    minStacks: 1
+    scale: 0.7
+    hitRadius: 0.75
+    damage: 15
+    colorAmount: 0
+    embers: 0
+    shake: 0
+  - label: "2\uB2E8\uACC4"
+    minStacks: 5
+    scale: 1
+    hitRadius: 1
+    damage: 25
+    colorAmount: 0.5
+    embers: 1
+    shake: 0
+  - label: "3\uB2E8\uACC4"
+    minStacks: 10
+    scale: 1.4
+    hitRadius: 1.4
+    damage: 40
+    colorAmount: 1
+    embers: 1
+    shake: 1
+  waveFxPrefab: {fileID: 8642964165767729939, guid: 1ddbf2067322470ba8e26d84e0e10cfb, type: 3}
+  spawnOffset: {x: 0.9, y: 1}
+  speed: 16
+  life: 0.9
+  delayedLaunch: 1
+  holdTime: 0.15
+  holdSpeedMul: 0.1
+  accelTime: 0.2
+  knockbackX: 4
+  knockbackY: 1.5
+  stopAtWall: 1
+  distortFlowSpeed: 0.2
+  grayBrightness: 0.25
+  hitSparks: 1
+  absorbSfx: {fileID: 8300000, guid: ed6ff3d89c344da7adcb662cd3faf8c7, type: 3}
+  absorbSfxVolume: 0.8
+  releaseSfx: {fileID: 8300000, guid: 9d0f76c566aa43b59be9ebc19af9b16e, type: 3}
+  releaseSfxVolume: 0.8
+  drawDebug: 1

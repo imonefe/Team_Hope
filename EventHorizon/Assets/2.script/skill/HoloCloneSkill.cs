@@ -38,6 +38,10 @@ public class HoloCloneSkill : MonoBehaviour, ISkillMaxDamage
     [Tooltip("마지막 화면 가르기")]
     public AudioClip finalSfx;
 
+    [Header("[2026-12-03] 강탈 — 요구 기반 자원 할당")]
+    [Tooltip("이 스킬에 맞을 때마다 적에게 쌓이는 '요구 기반 자원 할당' 수 (참격 · 화면 가르기 모두). 평소엔 효과 없고, 그 적에게 과열 · 균열이 부여될 때 그 스택으로 바뀜. 0 = 안 쌓음")]
+    public int demandPerHit = 1;
+
     [Header("분신 위치 (적 기준)")]
     public Vector2 cloneOffset = Vector2.zero;   // x 는 들어온 방향 기준 (+면 적을 지나친 쪽)
 
@@ -194,8 +198,9 @@ public class HoloCloneSkill : MonoBehaviour, ISkillMaxDamage
             SkillSfx.Play(SkillSfx.Pick(chaseSfx), chaseVolume);   // [2026-11-09] 추격 참격
 
             if (hitDelay > 0f) yield return new WaitForSeconds(hitDelay);
-            if (h != null && h.gameObject.activeInHierarchy)
-                Hitbox.DealDirectHit(h, Dmg(hitDamage), stats, dir, hitKnockbackX, hitKnockbackY, tp, hitSfx, criticalSfx, "HoloClone", true);
+            if (h != null && h.gameObject.activeInHierarchy
+                && Hitbox.DealDirectHit(h, Dmg(hitDamage), stats, dir, hitKnockbackX, hitKnockbackY, tp, hitSfx, criticalSfx, "HoloClone", true))
+                GiveDemand(h);   // [2026-12-03] 맞았을 때만 요구 기반 자원 할당 부여
             float rest = perTargetTime - hitDelay;
             if (rest > 0f) yield return new WaitForSeconds(rest);
             prev = clonePos;
@@ -223,11 +228,22 @@ public class HoloCloneSkill : MonoBehaviour, ISkillMaxDamage
             int dir = h.transform.position.x >= origin.x ? 1 : -1;
             if (Hitbox.DealDirectHit(h, Dmg(finalDamage), stats, dir, finalKnockbackX, finalKnockbackY, h.transform.position,
                                      firstFinal ? hitSfx : null, firstFinal ? criticalSfx : null, "HoloCloneFinal", true))
+            {
                 firstFinal = false;
+                GiveDemand(h);   // [2026-12-03]
+            }
         }
 
         if (endTime > 0f) yield return new WaitForSeconds(endTime);
         Destroy(gameObject);
+    }
+
+    // [2026-12-03] 강탈: 맞은 적에게 '요구 기반 자원 할당' 부여 (EnemyStatus.AddDemand)
+    void GiveDemand(Health h)
+    {
+        if (demandPerHit <= 0 || h == null || h.IsDead) return;
+        var st = AugmentRuntime.StatusOf(h);
+        if (st != null) st.AddDemand(demandPerHit);
     }
 
     // [Faust 2026-11-09] 공격 순서 attackCount 개 만들기

@@ -184,6 +184,7 @@ public class HpUI : MonoBehaviour
 
     bool MatchesFilter(BossController b)
     {
+        if (b.isSummonedMinion) return false;   // [2026-12-01] 최종 보스가 소환한 하수인은 화면 위 체력바에 안 띄움 (코어 아래 작은 체력바로 보여 줌)
         if (bossFilter == HpUIBossFilter.Any) return true;
         bool isMid = b is MidBossController;
         return bossFilter == HpUIBossFilter.MidBossOnly ? isMid : !isMid;

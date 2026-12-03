@@ -133,6 +133,7 @@ public abstract class MidBossTestBase : MidBossController
         h = Physics2D.Raycast(o, Vector2.right, 60f, wallMask); right = h.collider != null ? h.point.x : o.x + 12f;
         h = Physics2D.Raycast(o, Vector2.down, 60f, wallMask); floor = h.collider != null ? h.point.y : from.y;
         h = Physics2D.Raycast(o, Vector2.up, 60f, wallMask); ceil = h.collider != null ? h.point.y : from.y + 12f;
+        ClampToArea(ref left, ref right);   // [2026-12-01] 최종 보스 하수인 활동 범위
     }
 
     // 순간이동 (사라짐 → 이동 → 나타남)

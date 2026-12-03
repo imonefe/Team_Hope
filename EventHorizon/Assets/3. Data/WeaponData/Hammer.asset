@@ -20,18 +20,21 @@ MonoBehaviour:
     atk: 0
     def: 0
     spd: 0
-    focus: 0
+    pauseDuration: 0
+    critChance: 0
+    critMultiplier: 0
     atkPercent: 0
     defPercent: 0
     spdPercent: 0
-    focusPercent: 0
+    pauseDurationPercent: 0
     hpPercent: 0
+  weaponSkill: {fileID: 5391414350492706196, guid: e6df058f11534779aa65b956564e26e0, type: 3}
   hitboxPrefab: {fileID: 4510192533594202741, guid: 4d3fd762d7d5a93489797f561a8d52f5, type: 3}
   damageMultiplier: 2.5
   attackSpeed: 1.44
+  pauseGaugePerHit: 5.25
   swapSfx: {fileID: 8300000, guid: 1f18516eb8214a5ba25fcdac287fc38c, type: 3}
   swapSfxVolume: 0.5
-  pauseGaugePerHit: 5.25
   swingSfx:
     clips:
     - {fileID: 8300000, guid: be522382695f4734b7eaba1ee9d66168, type: 3}
@@ -54,7 +57,9 @@ MonoBehaviour:
   - sfx:
       clips: []
     pieces:
-    - prefab: {fileID: 7189544702032346829, guid: 446c0e5384189b34f8962c38dcbd25f6, type: 3}
+    - prefab: {fileID: 7189544702032346829, guid: 4503b676628616d43a018a40a9b5ea8f, type: 3}
+      overheatPrefab: {fileID: 7189544702032346829, guid: 446c0e5384189b34f8962c38dcbd25f6, type: 3}
+      fracturePrefab: {fileID: 7189544702032346829, guid: 67eef35f7a34ea144b0c916e91dc3b8d, type: 3}
       posOffset: {x: -1.61, y: 1.1, z: 0}
       rotationZ: 0
       flipX: 0
@@ -63,7 +68,9 @@ MonoBehaviour:
   - sfx:
       clips: []
     pieces:
-    - prefab: {fileID: 7189544702032346829, guid: c96c1310d7c69d44f92f0a7c4b78726c, type: 3}
+    - prefab: {fileID: 7189544702032346829, guid: 21b3b1571e7498c4e8664323de64e492, type: 3}
+      overheatPrefab: {fileID: 7189544702032346829, guid: c96c1310d7c69d44f92f0a7c4b78726c, type: 3}
+      fracturePrefab: {fileID: 7189544702032346829, guid: c1b133923f17eaa4a9fd1174ef150501, type: 3}
       posOffset: {x: -1.46, y: 1, z: 0}
       rotationZ: 0
       flipX: 0
@@ -72,7 +79,9 @@ MonoBehaviour:
   - sfx:
       clips: []
     pieces:
-    - prefab: {fileID: 7189544702032346829, guid: 05cf9edd2d8a5dc45b05a585fa56cceb, type: 3}
+    - prefab: {fileID: 7189544702032346829, guid: 24147b1cc0a3a034aba3500e02d6d27d, type: 3}
+      overheatPrefab: {fileID: 7189544702032346829, guid: 05cf9edd2d8a5dc45b05a585fa56cceb, type: 3}
+      fracturePrefab: {fileID: 7189544702032346829, guid: f18bcd0c9ed2d9748bb62d4d02f3287c, type: 3}
       posOffset: {x: -2.42, y: 1.75, z: 0}
       rotationZ: 0
       flipX: 0

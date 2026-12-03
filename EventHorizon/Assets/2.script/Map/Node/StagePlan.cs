@@ -47,7 +47,14 @@ public static class StageSettings
     // [2026-11-28 오후] 스테이지 구성 다시 정함 (1S 전투·중보·전투·중보·전투·상점·보스 / 2S 전투×3·상점) → 저장 이름 다시 바꿈
     const string Prefix = "StageOn.v3.";
 
-    public static bool IsOn(StagePlan.Entry e) => e != null && PlayerPrefs.GetInt(Prefix + e.id, e.defaultOn ? 1 : 0) == 1;
+    // [2026-12-03] 관리자(TestMaster)가 꺼져 있으면 저장된 켜고 끈 값과 상관없이 모든 스테이지가 켜진 것으로 봄
+    //   (테스트하며 꺼 둔 스테이지가 배포 상태에서도 빠지던 것 — 그 상태에선 스테이지 선택 창도 숨겨져 다시 켤 방법이 없음)
+    public static bool IsOn(StagePlan.Entry e)
+    {
+        if (e == null) return false;
+        if (!DevKeys.AdminEnabled) return true;
+        return PlayerPrefs.GetInt(Prefix + e.id, e.defaultOn ? 1 : 0) == 1;
+    }
 
     public static void Set(StagePlan.Entry e, bool on)
     {
@@ -96,4 +103,22 @@ public static class StageFlow
     public static bool IsLast(int i) => i == run.Count - 1;
     public static bool CurrentIsLast => Active && Current >= 0 && IsLast(Current);
     public static void SetCurrent(int i) => Current = i;
+
+    /// <summary>[2026-12-03] 진행할수록 적이 강해짐 (모듈로 강해지는 플레이어에 맞춤).
+    /// 지금 칸 앞에 지나온 싸움 칸(전투 · 중간 보스 · 보스) 하나마다 체력 · 공격력 +5%. 보스는 따로 수치를 맞추므로 일반 적(Enemy)에만 씀</summary>
+    public const float EnemyGrowthPerStage = 0.05f;
+    public static float EnemyStatMul
+    {
+        get
+        {
+            if (!Active || Current <= 0) return 1f;
+            int n = 0;
+            for (int i = 0; i < Current && i < run.Count; i++)
+            {
+                StageKind k = run[i].kind;
+                if (k == StageKind.Combat || k == StageKind.MidBoss || k == StageKind.Boss) n++;
+            }
+            return 1f + EnemyGrowthPerStage * n;
+        }
+    }
 }

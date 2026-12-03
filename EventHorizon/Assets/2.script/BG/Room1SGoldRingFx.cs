@@ -221,7 +221,7 @@ public class Room1SGoldRingFx : MonoBehaviour
     void Update()
     {
         if (!Application.isPlaying || SkipPreviewCopyDuringPlay()) return;
-        try { if (DevKeys.On && Input.GetKeyDown(panelKey)) panelOpen = !panelOpen; }   // [2026-12-01] 제작자 키
+        try { if (DevKeys.On && false /* [2026-12-03] 조절 창 단축키 제거 */) panelOpen = !panelOpen; }   // [2026-12-01] 제작자 키
         catch { /* In a project that uses only the new Input System, just give up the panel key */ }
     }
 
@@ -230,9 +230,9 @@ public class Room1SGoldRingFx : MonoBehaviour
     {
         if (SkipPreviewCopyDuringPlay()) return;
         float now = Time.realtimeSinceStartup;
-        float dt = Application.isPlaying ? Mathf.Min(Time.deltaTime, 0.1f) : Mathf.Clamp(now - lastReal, 0f, 0.05f);
+        float dt = Application.isPlaying ? Mathf.Min(PauseClock.Dt, 0.1f) : Mathf.Clamp(now - lastReal, 0f, 0.05f);
         lastReal = now;
-        float time = Application.isPlaying ? Time.time : now;
+        float time = Application.isPlaying ? PauseClock.Time : now;   // [2026-12-03] 제로포인트 동안 멈춤
 
         Vector3 c; float R;
         if (!GetRing(out c, out R))
@@ -711,7 +711,7 @@ public class Room1SGoldRingFx : MonoBehaviour
 
     // ═════════════════════════ Tuning panel (F9) ═════════════════════════
 
-    void OnGUI()
+    void OnGUI_Removed()   // [2026-12-03] 조절 창 제거 — 이름을 바꿔 유니티가 더는 부르지 않음
     {
         if (!Application.isPlaying || SkipPreviewCopyDuringPlay()) return;
         if (!Application.isEditor && !Debug.isDebugBuild) return;

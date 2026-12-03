@@ -91,6 +91,10 @@ public class Skill : MonoBehaviour
     public string skillName;
     [Tooltip("[2026-11-16 추가] 스킬 등급 — 스킬 상점의 진열 확률·가격·카드 색에 쓰인다 (아이템 등급과 같은 단계)")]
     public ItemTier tier = ItemTier.Common;
+    [Tooltip("[2026-12-03] 이 스킬이 키워드 속성을 가지는지 (홀로 분신 = 강탈)")]
+    public bool hasKeyword = false;   // [2026-12-03]
+    [Tooltip("[2026-12-03] 키워드 속성 (위 칸을 켰을 때만 뜻이 있음)")]
+    public AugmentKeyword keyword = AugmentKeyword.Plunder;   // [2026-12-03]
     [Tooltip("스킬 설명·효과 (인벤토리 UI 표시용)")]
     [TextArea] public string description;
     [Tooltip("[2026-11-25] 어떤 방식으로 공격하는지 (설명창 본문)")]

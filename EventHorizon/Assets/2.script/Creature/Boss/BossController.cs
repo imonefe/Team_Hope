@@ -54,6 +54,8 @@ public abstract class BossController : MonoBehaviour
     [Header("[ 처치 집계 ]")]
     [Tooltip("죽었을 때 '보스 처치 수'에 넣을지. 중간보스는 끔 (2026-11-17 추가)")]
     public bool countAsBossKill = true;
+    [Tooltip("[2026-12-02] 중간보스(countAsBossKill 꺼짐)를 쓰러뜨리면 플레이어 최대 체력의 이 비율만큼 회복 (0 = 회복 없음)")]
+    [Range(0f, 1f)] public float midBossKillHeal = 1f;   // [2026-12-03] 0.3 → 1 (중간 보스 처치 시 체력 전부 회복)
 
     [Header("[ 재화 드랍 ]")]
     public int minCurrencyDrop = 100;
@@ -219,6 +221,7 @@ public abstract class BossController : MonoBehaviour
         while (true)
         {
             // 쿨다운 (대기)
+            IsInPattern = false;   // [2026-12-01] 패턴이 밖에서 끊긴 경우 대비
             state = BossState.Cooldown;
             rigid.velocity = Vector2.zero;
             OnCooldownStart();
@@ -226,9 +229,22 @@ public abstract class BossController : MonoBehaviour
             float cd = isPhase2 ? p2CooldownTime : cooldownTime;
             yield return PausableWait(cd);
 
+            // [2026-12-01] 순번 대기: 연결된 조건이 "기다려"라고 하는 동안 다음 패턴을 시작하지 않음 (최종 보스 하수인끼리 번갈아 공격)
+            while (waitTurn != null && waitTurn(this)) yield return null;
+
             // 패턴 선택 및 실행
+            int keepLast = lastPattern;   // [2026-12-01]
             int pattern = SelectPattern();
+            // [2026-12-01] 쓸 수 있는 패턴만 (최종 보스 하수인). 안 되는 패턴이 나오면 직전 기록을 되돌리고 다시 고름
+            for (int tries = 0; patternFilter != null && !patternFilter(pattern) && tries < 16; tries++)
+            {
+                lastPattern = keepLast;
+                pattern = SelectPattern();
+            }
+            if (patternFilter != null && !patternFilter(pattern)) { lastPattern = keepLast; yield return null; continue; }
+            IsInPattern = true;   // [2026-12-01]
             yield return StartCoroutine(ExecutePattern(pattern));
+            IsInPattern = false;   // [2026-12-01]
         }
     }
 
@@ -483,8 +499,67 @@ public abstract class BossController : MonoBehaviour
     /// CutsceneSequencer 가 보스전을 시작할 때 자기 '패배 연출'이 있으면 연결한다. 비어 있으면 원래대로 사망.</summary>
     [System.NonSerialized] public System.Action ScriptedDefeat;
 
+    /// <summary>[2026-12-01] 최종 보스(FinalBossController)가 소환한 하수인이면 켜짐 — 죽어도 보상 · 증강 창 · 슬로우 연출 없이 사라지기만 한다</summary>
+    [System.NonSerialized] public bool isSummonedMinion;
+
+    /// <summary>[2026-12-02] 소환된 하수인이 죽을 때 사라지는 연출 (비어 있으면 원래대로 deathDelay 뒤 바로 제거). 최종 보스가 글리치로 사라지게 넣음</summary>
+    [System.NonSerialized] public System.Action<BossController> minionDespawn;
+
+    /// <summary>[2026-12-01] 비어 있지 않으면, 쿨다운이 끝난 뒤 이것이 true 를 돌려주는 동안 다음 패턴을 시작하지 않고 기다린다</summary>
+    [System.NonSerialized] public System.Func<BossController, bool> waitTurn;
+
+    /// <summary>[2026-12-01] 비어 있지 않으면 이것이 true 를 돌려주는 패턴 번호만 씀 (최종 보스 하수인: 궁수 도탄 빼기 · 검사 발도 · 검기만)</summary>
+    [System.NonSerialized] public System.Func<int, bool> patternFilter;
+
+    /// <summary>[2026-12-01] 켜져 있으면 이 보스가 쓰는 '방 왼쪽 · 오른쪽 끝'을 areaMinX ~ areaMaxX 안으로 좁힘 (중간 보스의 GetRoomBounds 가 씀)</summary>
+    [System.NonSerialized] public bool hasAreaLimit;
+    [System.NonSerialized] public float areaMinX, areaMaxX;
+
+    /// <summary>[2026-12-01] 방 왼쪽 · 오른쪽 끝을 활동 범위 안으로 좁힘</summary>
+    protected void ClampToArea(ref float left, ref float right)
+    {
+        if (!hasAreaLimit) return;
+        left = Mathf.Max(left, areaMinX);
+        right = Mathf.Min(right, areaMaxX);
+    }
+
+    /// <summary>[2026-12-01] 지금 패턴(접근 · 공격 포함)을 쓰는 중인지</summary>
+    public bool IsInPattern { get; private set; }
+
+    // ── [2026-12-02] 그로기 (최종 보스 성창에 맞은 하수인 등) ──
+    /// <summary>[2026-12-02] 그로기 중인지 (패턴을 쓰지 않음)</summary>
+    public bool IsGroggy { get; private set; }
+
+    /// <summary>[2026-12-02] 지금 패턴을 끊고 seconds 초 동안 아무것도 하지 않음 → 끝나면 다시 패턴 순환. 다시 부르면 시간이 새로 시작</summary>
+    public void Groggy(float seconds)
+    {
+        if (IsDefeated || isReviving || state == BossState.Inactive || seconds <= 0f) return;
+        StopAllCoroutines();   // 패턴 · 패턴이 띄운 코루틴 모두 멈춤
+        IsInPattern = false;
+        IsGroggy = true;
+        state = BossState.Attacking;   // 쉬는 동안의 기본 동작(대기 그림 · 배회)이 끼어들지 않게
+        if (rigid != null) rigid.velocity = Vector2.zero;
+        OnGroggyStart(seconds);
+        bossLoopCo = StartCoroutine(GroggyRoutine(seconds));
+    }
+
+    IEnumerator GroggyRoutine(float seconds)
+    {
+        yield return PausableWait(seconds);
+        IsGroggy = false;
+        OnGroggyEnd();
+        bossLoopCo = StartCoroutine(BossLoop());
+    }
+
+    /// <summary>[2026-12-02] 그로기 시작 — 하위에서 패턴이 남긴 것 정리 · 그로기 그림</summary>
+    protected virtual void OnGroggyStart(float seconds) { }
+    /// <summary>[2026-12-02] 그로기 끝</summary>
+    protected virtual void OnGroggyEnd() { }
+
     protected virtual void OnTrueDeath()
     {
+        if (isSummonedMinion) { MinionDeath(); return; }   // [2026-12-01]
+        RecordMidBossDefeat();   // [2026-12-03] 최종 보스전 판정용 (중간 보스를 잡았는지)
         if (ScriptedDefeat != null) { ScriptedDefeatDeath(); return; }
         StopAllCoroutines();
         rigid.velocity = Vector2.zero;
@@ -504,6 +579,7 @@ public abstract class BossController : MonoBehaviour
         // 보스 처치 수 집계 + 재화 드랍(일반 적보다 많이)
         // [2026-11-17] 중간보스는 보스 처치 수에 넣지 않도록 끌 수 있게 (countAsBossKill)
         if (countAsBossKill) RunManager.Instance?.RegisterBossKilled();
+        else HealPlayerOnMidBossKill();   // [2026-12-02] 중간보스 처치 회복
         RunManager.Instance?.DropRandomCurrency(transform.position, minCurrencyDrop, maxCurrencyDrop);
         int shards = countAsBossKill ? bossShardDrop : midBossShardDrop;
         RunManager.Instance?.DropShards(transform.position, 1f, shards, shards);
@@ -522,6 +598,25 @@ public abstract class BossController : MonoBehaviour
 
         // 딜레이 후 오브젝트 제거 (제거되면 Room이 자동으로 포탈 오픈)
         StartCoroutine(DeathRoutine());
+    }
+
+    /// <summary>[2026-12-03] 진짜 중간 보스(궁수 · 검사)가 죽으면 이번 판 기록을 남김 → 최종 보스전 하수인이 달라짐 (FinalBossController.MidBossBeaten).
+    ///  소환된 하수인은 여기 오기 전에 빠짐. 기록은 새 판(RunManager.ResetRun)에 지워짐</summary>
+    void RecordMidBossDefeat()
+    {
+        if (RunManager.Instance == null) return;
+        if (this is ArcherMidBoss) RunManager.Instance.SetUpgradeLevel(BossCore.DefeatKey(BossCoreKind.Archer), 1);
+        else if (this is SwordsmanMidBoss) RunManager.Instance.SetUpgradeLevel(BossCore.DefeatKey(BossCoreKind.Swordsman), 1);
+    }
+
+    // [2026-12-02] 중간보스 처치 회복 (회복 이펙트 · 소리 포함)
+    void HealPlayerOnMidBossKill()
+    {
+        if (midBossKillHeal <= 0f || PlayerController.Instance == null) return;
+        var ps = PlayerController.Instance.GetComponent<Stats>();
+        if (ps == null || ps.currentHp <= 0) return;
+        int amount = Mathf.Max(1, Mathf.RoundToInt(ps.maxHp * midBossKillHeal));
+        ps.HealWithEffect(amount);
     }
 
     // [2026-11-28] 각본 패배: 보상은 똑같이 주고, 사망 이펙트 · 제거 없이 제자리에 멈춘 채 연출로 넘긴다
@@ -549,6 +644,27 @@ public abstract class BossController : MonoBehaviour
         var act = ScriptedDefeat;
         ScriptedDefeat = null;
         act();
+    }
+
+    // [2026-12-01] 소환된 하수인의 죽음: 보상 · 처치 수 · 증강 창 · 슬로우 없이 사망 이펙트 후 사라짐
+    void MinionDeath()
+    {
+        StopAllCoroutines();
+        rigid.velocity = Vector2.zero;
+        state = BossState.Inactive;
+        IsDefeated = true;
+        rigid.simulated = true;
+        if (spriteRenderer != null) spriteRenderer.enabled = true;
+        if (animator != null) animator.speed = 1f;
+
+        OnDied?.Invoke();
+        var bh = GetComponent<Health>();
+        if (bh != null) CombatEvents.RaiseKilled(bh, transform.position);   // 증강 '처치 시' 효과는 그대로
+
+        if (deathEffectPrefab != null)
+            Instantiate(deathEffectPrefab, transform.position, Quaternion.identity);
+        if (minionDespawn != null) { minionDespawn(this); return; }   // [2026-12-02] 사라지는 연출이 제거까지 맡음
+        StartCoroutine(DeathRoutine());
     }
 
     IEnumerator DeathRoutine()

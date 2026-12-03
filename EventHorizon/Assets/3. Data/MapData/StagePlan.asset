@@ -71,10 +71,10 @@ MonoBehaviour:
     defaultOn: 1
   - id: 1s_12
     group: 1S
-    label: "7. \uBCF4\uC2A4\uBC29"
+    label: "7. \uBCF4\uC2A4\uBC29 (\uCD5C\uC885 \uBCF4\uC2A4)"
     kind: 5
     room: {fileID: 0}
-    roomData: {fileID: 11400000, guid: a7a69df3d4a7efe4294e61da39729519, type: 2}
+    roomData: {fileID: 11400000, guid: 3e15e8322cc64d87b1d4f678f9f4b9c0, type: 2}
     defaultOn: 1
   - id: 2s_lobby
     group: 2S

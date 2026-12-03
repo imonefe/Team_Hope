@@ -218,7 +218,9 @@ public class ScreenSlashEffect : MonoBehaviour
     void BeginHitStop()
     {
         if (_inHitStop || GamePause.IsPaused) return;
-        _savedTimeScale = Time.timeScale;
+        // [2026-12-03] 시작할 때의 속도를 저장했다 되돌리던 것 → 늘 1 로 되돌림.
+        //  처형 연출(5%) · 보스 슬로모션 도중에 시작되면 느린 값을 저장했다가 그대로 되돌려 '갑자기 슬로모션'이 굳던 원인
+        _savedTimeScale = 1f;
         Time.timeScale = hitStopTimeScale;
         _inHitStop = true;
     }
@@ -326,6 +328,7 @@ public class ScreenSlashEffect : MonoBehaviour
         var field = typeof(UniversalRenderPipelineAsset).GetField("m_RendererDataList",
             BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
         var list = field?.GetValue(urp) as ScriptableRendererData[];
+        bool drawnByGlitch = false;   // [2026-12-01] HitGlitchScreenFeature 가 slashMaterial 로 화면 가르기를 대신 그리는지
         if (list != null)
         {
             foreach (var data in list)
@@ -338,9 +341,14 @@ public class ScreenSlashEffect : MonoBehaviour
                         _feature = feat;
                         return _feature;
                     }
+                    if (feat is HitGlitchScreenFeature g && g.slashMaterial != null) drawnByGlitch = true;   // [2026-12-01]
                 }
             }
         }
+
+        // [2026-12-01] 따로 켜고 끌 ScreenSlash 패스가 없어도, HitGlitchScreenFeature 가 그려 주면 정상 — 경고 안 냄
+        //   (그 층은 _Intensity 가 0 보다 클 때만 그리므로 켜고 끌 필요가 없음)
+        if (drawnByGlitch) return null;
 
         Debug.LogWarning($"[ScreenSlashEffect] 렌더러에서 '{rendererFeatureName}' 패스를 못 찾았어요. " +
                          "Renderer2D 에 Full Screen Pass Renderer Feature 가 있고 켜져 있는지 확인하세요.", this);

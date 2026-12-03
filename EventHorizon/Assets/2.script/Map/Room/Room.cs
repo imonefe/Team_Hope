@@ -19,6 +19,8 @@ public class Room : MonoBehaviour
     public Vector2 roomCameraSize = new Vector2(24f, 14f);
     [Tooltip("카메라가 바라볼 중심점(비워두면 이 Room 오브젝트 자신의 위치를 중심으로 사용)")]
     public Transform roomCameraCenter;
+    [Tooltip("[2026-12-01] 0 보다 크고 화면 가로보다 넓으면: 화면은 roomCameraSize 그대로, 카메라가 이 가로 폭(roomCameraCenter 기준) 안에서 플레이어를 따라 좌우로 움직인다 (가로로 긴 보스방). 0 = 기존처럼 고정")]
+    public float cameraFollowWidth = 0f;
     [Tooltip("[2026-11-01] 보스방에 들어왔을 때 플레이어가 바라볼 대상. 비우면 이 방의 보스 → 이 방 컷신의 스파인 보스 순서로 자동으로 찾는다")]
     public Transform bossLookTarget;
 
@@ -73,7 +75,7 @@ public class Room : MonoBehaviour
         if (isBossRoom && CameraFollow.Instance != null)
         {
             Vector3 center = roomCameraCenter != null ? roomCameraCenter.position : transform.position;
-            CameraFollow.Instance.HoldRoom(center, roomCameraSize);
+            CameraFollow.Instance.HoldRoom(center, roomCameraSize, cameraFollowWidth);   // [2026-12-01] 가로로 긴 방은 따라가기
         }
     }
 

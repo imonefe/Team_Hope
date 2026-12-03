@@ -1,0 +1,171 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5798198093065313504
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4675739425838938601}
+  - component: {fileID: 8738453534483356836}
+  - component: {fileID: 2710342120487764199}
+  m_Layer: 0
+  m_Name: Skill_Judgement
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4675739425838938601
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5798198093065313504}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8738453534483356836
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5798198093065313504}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2d0bcb2638383048b089655a506c8b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  skillType: 0
+  icon: {fileID: 21300000, guid: 7c9d2e33f4a54b7cad1e2f3a4b5c6d82, type: 3}
+  skillName: "\uCC98\uD615 \uC120\uACE0"
+  tier: 2
+  hasKeyword: 1
+  keyword: 4
+  description: "\uD654\uBA74 \uC548\uC758 \uBAA8\uB4E0 \uC801\uC744 \uCC9C\uCE6D\uC5D0 \uC62C\uB824 \uCC98\uD615\uC744 \uC120\uACE0\uD569\uB2C8\uB2E4."
+  attackStyle: "\uD654\uBA74 \uC548\uC758 \uBAA8\uB4E0 \uC801\uC744 \uCC9C\uCE6D\uC5D0 \uAC78\uC5B4 \uB744\uC6B4 \uB4A4 \uCC3D \uB450 \uC790\uB8E8\uB85C \uCC0C\uB974\uACE0 \uB0B4\uB824\uBCB1\uB2C8\uB2E4. \uCC14\uB9B0 \uC801\uC740 \uCC98\uD615 \uC120\uACE0\uB97C \uBC1B\uACE0, \uB0B4\uB824\uBCA4 \uB4A4 \uCCB4\uB825\uC774 \uC808\uBC18 \uC774\uD558\uC778 \uC801\uC740 \uCC98\uD615\uB429\uB2C8\uB2E4. \uBCF4\uC2A4\uC5D0\uAC8C\uB294 8\uCD08 \uB3D9\uC548 '\uC8C4 \uC0AC\uD568 \uBC1B\uC73C\uB77C'(\uBC1B\uB294 \uD53C\uD574 +50%)\uB97C \uAC81\uB2C8\uB2E4."
+  powerText: '{max}'
+  cooldown: 6
+  spawnOffset: {x: 0, y: 0}
+  lifetime: 0
+  flipByFacing: 1
+  snapToGround: 0
+  groundCheckDistance: 20
+  groundClearance: {x: 0.8, y: 1.8}
+  maxSideShift: 3
+  sideShiftStep: 0.25
+  spawnOnLaunch: 0
+  spawnEntries: []
+  isAttackBuff: 0
+  buffDuration: 5
+  buffDamageMultiplier: 1.5
+  buffAnimSpeedMultiplier: 1.3
+  buffAuraPrefab: {fileID: 0}
+  buffExtraHitEffectPrefab: {fileID: 0}
+--- !u!114 &2710342120487764199
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5798198093065313504}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 001305dca909409dba901b6056c96763, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bindDelay: 1
+  firstHitDelay: 2
+  secondHitDelay: 0.8
+  endTime: 0.6
+  scaleAppearDelay: 0.45
+  handDissolveTime: 0.35
+  weighLead: 0.7
+  weighTime: 0.5
+  spearLead: 0.15
+  firstDamage: 40
+  secondDamage: 60
+  executeHpRatio: 0.5
+  executeMarkDuration: 8
+  absolveDuration: 8
+  liftHeight: 1.6
+  liftTime: 0.35
+  tiltAngle: 14
+  screenMargin: 0.3
+  handPrefab: {fileID: 5831565771081013959, guid: 09bc7564d0ce0314c8cb36e84eb65ad7, type: 3}
+  handFrames:
+  - {fileID: 21300000, guid: 69e496e2a1f49474cb7b5f64888c5e81, type: 3}
+  - {fileID: 21300000, guid: 2371a3b7094e443458e01068e7f94ece, type: 3}
+  - {fileID: 21300000, guid: 60b20a5b9a6e05449b08847e037c3528, type: 3}
+  - {fileID: 21300000, guid: 48785ede16d70214fb2f031e384182b1, type: 3}
+  handLiftTilt: 12
+  handOffset: {x: -3.4, y: 2.4}
+  scalePrefab: {fileID: 4052809011174263471, guid: ba61cec5890fbdf419921322beb69840, type: 3}
+  scaleHeadGap: 1.7
+  panChainLength: 0.45
+  chainPoints: 12
+  chainSlack: 1.04
+  chainGravity: 25
+  chainDamping: 0.97
+  chainIterations: 15
+  chainDropTime: 0.3
+  wrapTurns: 2
+  wrapPoints: 40
+  wrapSize: 0.6
+  spearPrefab: {fileID: 7254164632609696057, guid: e6a1d2291e0049d43b92cb61722eab87, type: 3}
+  spearReach: 4.5
+  spearSlashDrop: 1.3
+  spearPierce: 1.1
+  swordTipX: 0.3
+  swordPommelX: -3.66
+  slashSweep: 210
+  slashPivot: 0.14
+  slashSwingTime: 0
+  swingOutward: 0
+  bloodFlowMat: {fileID: 2100000, guid: 0ec85eaba33c4a319e236961604a22e8, type: 2}
+  bloodFlowOnChains: 1
+  bloodFlowOnSlash: 1
+  chainFlow: {x: 0.6, y: 0.05}
+  thrustFxPrefab: {fileID: 6751569031379040576, guid: 427ac2b2098e09244922c95ae47a405e, type: 3}
+  thrustFxLength: 4.9
+  thrustFxThickness: 0.35
+  thrustFxLife: 1.2
+  crossFlashPrefab: {fileID: 2614365005985720285, guid: 594dae9d19694197aed2716865354d16, type: 3}
+  crossFlashSize: 1
+  crossFlashTime: 0.45
+  crossFlashRotation: 0
+  swingArc: 0
+  swingArcWidth: 0
+  swingArcRadius: 0
+  swingArcPoints: 8
+  slashFxPrefab: {fileID: 0}
+  slashFxSize: 2
+  slashFxReach: 0.5
+  slashFxOffset: {x: 0, y: 0}
+  slashFxRotation: 0
+  slashFxMirrorB: 1
+  slashFxFlipY: 1
+  slashFxSwapSides: 0
+  slashFxLifetime: 0.8
+  swingFxPrefab: {fileID: 7189544702032346829, guid: 9bc8bd70bcfb4e019528233a30a88afc, type: 3}
+  swingFxScale: 1
+  swingFxRotation: 0
+  swingFxThickAtStart: 0
+  swingFxLifetime: 0.8
+  fxColor: {r: 1.2124529, g: 0.24782832, b: 0.24782832, a: 1}
+  bindSfx: {fileID: 8300000, guid: 8d0e3f44a5b64c8dbe2f3a4b5c6d7e92, type: 3}
+  bindSfxVolume: 0.65
+  bindSfxPitch: 1
+  firstHitSfx: {fileID: 8300000, guid: 5a7b0c11d2e34f5a8b9c0d1e2f3a4b61, type: 3}
+  secondHitSfx: {fileID: 8300000, guid: 8d0e3f44a5b64c8dbe2f3a4b5c6d7e91, type: 3}
+  secondHitSfxVolume: 1
+  executeSfx: {fileID: 8300000, guid: cbfb7b8758644051a1da3ee367165829, type: 3}

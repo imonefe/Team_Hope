@@ -76,6 +76,9 @@ public class PauseGlitchEffect : MonoBehaviour
         instance.settings = s;
     }
 
+    // [2026-12-03] 플레이 중 스크립트가 다시 컴파일되면 static instance 가 비워져 화면 효과가 안 그려지던 문제 → 다시 등록
+    void OnEnable() { if (instance == null) instance = this; }
+
     void OnDestroy()
     {
         if (instance == this)

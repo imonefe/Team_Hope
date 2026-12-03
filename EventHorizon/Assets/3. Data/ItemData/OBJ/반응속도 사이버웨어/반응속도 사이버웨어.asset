@@ -22,10 +22,11 @@ MonoBehaviour:
   effects:
   - {fileID: 11400000, guid: 5e4268ecc15c4241aea3a514b6f763b8, type: 2}
   keywords:
+  - 6
   - 3
-  summary: "[\uC5F0\uACA9]\uC774 \uC313\uC77C\uC218\uB85D \uACF5\uACA9 \uC18D\uB3C4\uAC00 \uC624\uB978\uB2E4."
+  summary: "[\uC5F0\uACA9]\uC774 \uC313\uC77C\uC218\uB85D \uD5E4\uB124\uC2DC\uC758 \uC2DC\uAC04\uC774 \uBE68\uB77C\uC9C4\uB2E4."
   abilityName: "\uC5F0\uACA9 \uCE74\uC6B4\uD130"
-  abilityText: "[\uC5F0\uACA9] 1\uAC1C\uB2F9 \uACF5\uACA9 \uC18D\uB3C4 + {1/1.5/2}%."
+  abilityText: "[\uC5F0\uACA9] 1\uAC1C\uB2F9 \uACF5\uACA9 \uC18D\uB3C4 + {1/1.5/2}%. \uD5E4\uB124\uC2DC\uC758 \uC2DC\uAC04\uB9CC \uC870\uAE08\uC529 \uBE68\uB77C\uC9C4\uB2E4."
   levelValues:
   - "+2%"
   - "+3%"

@@ -58,9 +58,11 @@ public class TestMaster : MonoBehaviour
             PauseManager.Instance?.AddGauge(100f);  // 퍼즈 게이지 풀차징
         }
 
-        // 3번: 몬스터 전체 삭제
+        // 3번: 모든 적에게 999999 피해
+        // [2026-12-03] 예전엔 적 오브젝트를 그냥 지워서(DestroyAllEnemies) 처치 보상 · 보스 처치 연출 · 다음 스테이지 진행이 전혀 안 돌았음
+        //  → 실제로 맞는 경로(Health.TakeDamage)로 보냄. 넉백 없음. 보호막 · 무적 중인 적은 평소처럼 피해가 막힘
         if (Input.GetKeyDown(KeyCode.Alpha3))
-            DestroyAllEnemies();
+            DamageAllEnemies(999999);
 
         // 4번: 플레이어에게 체력 10 피해
         // [2026-11-26] 체력 숫자만 빼던 것 → 실제로 맞는 경로(Health.TakeDamage)로 보냄.
@@ -95,6 +97,19 @@ public class TestMaster : MonoBehaviour
         }
     }
 
+    void DamageAllEnemies(int damage)
+    {
+        int enemyLayer = LayerMask.NameToLayer("Enemy");
+        foreach (Health hp in FindObjectsOfType<Health>())
+        {
+            if (hp == null || hp.IsDead) continue;
+            if (hp.CompareTag("Player")) continue;
+            if (hp.gameObject.layer != enemyLayer) continue;
+            hp.TakeDamage(damage, 0, 0f, 0f, true);
+        }
+    }
+
+    // (안 씀 — 예전 3번 키. 필요하면 다시 연결)
     void DestroyAllEnemies()
     {
         int enemyLayer = LayerMask.NameToLayer("Enemy");

@@ -348,6 +348,15 @@ public class ArcherMidBoss : MidBossController
     Health playerHealth;
     float pushTimer;
     bool rainForceUsed, forceRain;
+    /// <summary>[2026-12-01] 최종 보스 하수인: 종공격(화살비)을 쓰지 않음 (횡 일격만)</summary>
+    [System.NonSerialized] public bool noRain;
+    [System.NonSerialized] public bool lineFromLeft;   // [2026-12-02] 횡 일격을 왼쪽 끝에서 오른쪽으로 (최종 보스 왼쪽 하수인)
+    /// <summary>[2026-12-02] 화살비 안전 구간 수 (기본 1 = 중간 보스 그대로). 2 이상이면 방을 그 수만큼 나눠 칸마다 하나씩</summary>
+    [System.NonSerialized] public int rainSafeCount = 1;
+    /// <summary>[2026-12-02] 켜면 화살비 범위 = 방 전체 (벽 ~ 벽, 활동 범위로 좁히지 않음) — 최종 보스 하수인</summary>
+    [System.NonSerialized] public bool rainFullRoom;
+    /// <summary>[2026-12-02] rainFullRoom 일 때 화살 수 기준: 위험 구간 길이가 이만큼일 때 rainArrowCount 개 (넓은 방에서도 화살 밀도가 같게)</summary>
+    const float RainRefDangerLen = 16f;
     Vector2 wanderTarget;
     float wanderTimer, wanderClock;
     bool hasWander;
@@ -451,6 +460,16 @@ public class ArcherMidBoss : MidBossController
         SetUnderground(false);
     }
 
+    // [2026-12-02] 그로기 (최종 보스 성창): 패턴이 남긴 것 정리 + 바닥 위 · 대기 그림
+    protected override void OnGroggyStart(float seconds)
+    {
+        foreach (var g in live) if (g != null) Destroy(g);
+        live.Clear();
+        if (isUnder) { transform.position += Vector3.up * underDepth; rigid.position = transform.position; }
+        SetUnderground(false);
+        ShowVisual(idleVisual);
+    }
+
     protected override void OnTrueDeath()
     {
         foreach (var g in live) if (g != null) Destroy(g);
@@ -467,9 +486,9 @@ public class ArcherMidBoss : MidBossController
 
     protected override int SelectPattern()
     {
-        if (debugAlwaysRain) { forceRain = true; return P_LINE; }   // [2026-12-01] 테스트용
+        if (debugAlwaysRain && !noRain) { forceRain = true; return P_LINE; }   // [2026-12-01] 테스트용
         // [2026-11-19] 체력이 절반(rainForceHpRatio) 아래로 처음 내려가면 무조건 화살비
-        if (!rainForceUsed && stats != null && stats.maxHp > 0 && stats.currentHp <= stats.maxHp * rainForceHpRatio)
+        if (!noRain && !rainForceUsed && stats != null && stats.maxHp > 0 && stats.currentHp <= stats.maxHp * rainForceHpRatio)   // [2026-12-01] noRain
         {
             rainForceUsed = true;
             forceRain = true;
@@ -881,28 +900,29 @@ public class ArcherMidBoss : MidBossController
     // ───────────────────────── 패턴 2 — 횡·종 일격 ─────────────────────────
     IEnumerator LinePattern()
     {
-        bool horizontal = !forceRain && Random.value < 0.5f;
+        bool horizontal = noRain || (!forceRain && Random.value < 0.5f);   // [2026-12-01] 하수인은 늘 횡 일격
         forceRain = false;
         if (!horizontal) { yield return RainPattern(); yield break; }   // [2026-11-19] 종 공격 = 화살비
         Vector3 pp = player.position;
         GetRoomBounds(pp, out float left, out float right, out float floor, out float ceil);
+        GetWallBounds(pp, out float wallL, out float wallR);   // [2026-12-02] 활동 구역으로 좁히지 않은 진짜 좌우 벽 (횡 경고 박스 · 화살 끝)
 
         // 횡: 활 높이가 플레이어 몸 가운데에 오도록 (바닥 아래로는 내려가지 않음) / 종: 플레이어 아래 바닥
         float bandY = PlayerCenter().y;
         Vector3 dest;
-        if (horizontal) dest = new Vector3(right - edgeMargin, Mathf.Max(floor + 0.05f, bandY - bowOffsetH.y), 0f);
+        if (horizontal) dest = new Vector3(lineFromLeft ? left + edgeMargin : right - edgeMargin, Mathf.Max(floor + 0.05f, bandY - bowOffsetH.y), 0f);   // [2026-12-02] lineFromLeft 면 왼쪽 끝
         else dest = new Vector3(pp.x, floor - underDepth, 0f);   // [2026-11-19] 종: 타일맵 밑으로 내려가 위로 쏨
         if (!horizontal) SetUnderground(true);
         yield return TeleportTo(dest);
 
-        if (horizontal) FlipTo(-1); else FacePlayer();
+        if (horizontal) FlipTo(lineFromLeft ? 1 : -1, lineFromLeft); else FacePlayer();   // [2026-12-02] lineFromLeft 면 오른쪽을 봄 (회전 제한 무시)
         ShowVisual(horizontal ? idleVisual : skyIdleVisual);
         if (!horizontal && skyIdleSpine != null && skyIdleSpine.AnimationState != null)
             skyIdleSpine.AnimationState.SetAnimation(0, "idle", true);
 
         // 경고 박스
         Vector3 center; Vector2 size;
-        if (horizontal) { center = new Vector3((left + right) * 0.5f, bandY, 0f); size = new Vector2(right - left, lineThickness); }
+        if (horizontal) { center = new Vector3((wallL + wallR) * 0.5f, bandY, 0f); size = new Vector2(wallR - wallL, lineThickness); }   // [2026-12-02] 벽 끝까지
         else { center = new Vector3(transform.position.x, (floor + ceil) * 0.5f, 0f); size = new Vector2(lineThickness, ceil - floor); }
         WarningZone wz = null;
         GameObject warnPf = (horizontal && lineWarningPrefab != null) ? lineWarningPrefab : warningPrefab;   // [2026-12-01] 횡은 보스 쪽 끝이 투명한 박스
@@ -949,9 +969,9 @@ public class ArcherMidBoss : MidBossController
         if (horizontal) SpawnLineShotFx();   // [2026-11-30] 횡: 시위를 당기기 시작할 때 활시위 이펙트
         if (horizontal) yield return PlayShotHoldRelease(shotH, shotHReleaseFrame, lineDrawHold);   // [2026-11-30] 시위 당긴 채 lineDrawHold 초 멈춤
         else yield return PlayShotUntilRelease(seq, shotVReleaseFrame);
-        // 횡: 활에서 왼쪽 벽까지 / 종: 바닥에서 천장까지
+        // 횡: 활에서 반대쪽 벽까지 ([2026-12-02] lineFromLeft 면 오른쪽 벽) / 종: 바닥에서 천장까지
         Vector3 from, to;
-        if (horizontal) { from = new Vector3(Bow(bowOffsetH).x, center.y, 0f); to = new Vector3(left, center.y, 0f); }
+        if (horizontal) { from = new Vector3(Bow(bowOffsetH).x, center.y, 0f); to = new Vector3(lineFromLeft ? wallR : wallL, center.y, 0f); }   // [2026-12-02] 벽까지
         else { from = new Vector3(center.x, transform.position.y + bowOffsetV.y * 0.6f, 0f); to = new Vector3(center.x, ceil, 0f); }   // 땅속 활에서 시작해 바닥을 뚫고 올라감
         yield return LineStreak(from, to, center, size);
         yield return WaitSeqEnd(seq);
@@ -965,6 +985,7 @@ public class ArcherMidBoss : MidBossController
 
     // ───────────────────────── 패턴 2-종 — 화살비 ─────────────────────────
     // 맵 가운데로 순간이동 → 하늘로 사격 → 안전 구간 하나만 남기고 경고 → 화살비 (안전 구간 밖이면 피해)
+    // [2026-12-02] 안전 구간 수 rainSafeCount (최종 보스 하수인 3개) · rainFullRoom 이면 범위 = 방 전체
     // [2026-12-01] 경고 박스의 투명한 끝 방향 (1 = 오른쪽, -1 = 왼쪽) — WarningZone 이 매 프레임 같은 프로퍼티 블록을 읽어 쓰므로 유지됨
     static readonly int SideFadeDirId = Shader.PropertyToID("_SideFadeDir");
     static void SetWarnFadeSide(WarningZone wz, float dir)
@@ -992,22 +1013,44 @@ public class ArcherMidBoss : MidBossController
         yield return TeleportTo(dest);
         FacePlayer();
 
-        // 안전 구간 (벽에서 조금 떨어진 무작위 위치)
-        float half = rainSafeWidth * 0.5f;
-        float sx = Random.Range(left + half + 0.5f, right - half - 0.5f);
-        float safeL = sx - half, safeR = sx + half;
+        // [2026-12-02] 최종 보스 하수인: 화살비 범위 = 방 전체 (궁수 자리 잡기 · 순간이동은 위에서 활동 범위 기준 그대로)
+        if (rainFullRoom) GetWallBounds(player.position, out left, out right);
 
-        // 위험 구간 경고 (안전 구간 양옆) — [2026-12-01] 자리 잡자마자 바로 띄우고, 화살비가 끝나면 Hide() 로 내림
-        float h = ceil - floor, cy = (floor + ceil) * 0.5f;
-        Vector3 cL = new Vector3((left + safeL) * 0.5f, cy, 0f), cR = new Vector3((safeR + right) * 0.5f, cy, 0f);
-        Vector2 sL = new Vector2(safeL - left, h), sR = new Vector2(right - safeR, h);
-        GameObject rainWarn = rainWarningPrefab != null ? rainWarningPrefab : warningPrefab;   // [2026-11-30] 화살비 전용 경고 박스 (위 글자 띠 없음 · 위로 투명)
-        WarningZone wzL = null, wzR = null;
-        if (rainWarn != null)
+        // 안전 구간 (벽에서 조금 떨어진 무작위 위치) — [2026-12-02] rainSafeCount 개: 방을 그 수만큼 나눠 칸마다 하나
+        float half = rainSafeWidth * 0.5f;
+        int safeN = Mathf.Max(1, rainSafeCount);
+        float cell = (right - left) / safeN;
+        var safes = new List<Vector2>();   // (왼쪽, 오른쪽)
+        for (int s = 0; s < safeN; s++)
         {
+            float cl = left + cell * s, cr = cl + cell;
+            float lo = cl + half + 0.5f, hi = cr - half - 0.5f;
+            float sx = lo <= hi ? Random.Range(lo, hi) : (cl + cr) * 0.5f;
+            safes.Add(new Vector2(sx - half, sx + half));
+        }
+
+        // 위험 구간 = 안전 구간 사이사이 (왼쪽 벽 ~ 첫 안전, 안전 사이, 마지막 안전 ~ 오른쪽 벽)
+        var dangers = new List<Vector2>();
+        float cursor = left;
+        foreach (var sz in safes)
+        {
+            if (sz.x - cursor > 0.2f) dangers.Add(new Vector2(cursor, sz.x));
+            cursor = Mathf.Max(cursor, sz.y);
+        }
+        if (right - cursor > 0.2f) dangers.Add(new Vector2(cursor, right));
+
+        // 위험 구간 경고 — [2026-12-01] 자리 잡자마자 바로 띄우고, 화살비가 끝나면 Hide() 로 내림
+        float h = ceil - floor, cy = (floor + ceil) * 0.5f;
+        GameObject rainWarn = rainWarningPrefab != null ? rainWarningPrefab : warningPrefab;   // [2026-11-30] 화살비 전용 경고 박스 (위 글자 띠 없음 · 위로 투명)
+        var warns = new List<WarningZone>();
+        float dangerLen = 0f;
+        foreach (var d in dangers)
+        {
+            dangerLen += d.y - d.x;
+            if (rainWarn == null) continue;
             // 유지 시간은 넉넉히 (패턴이 끊겨도 언젠가 사라지게), 실제로는 화살비가 끝날 때 Hide()
-            if (sL.x > 0.2f) { wzL = WarningZone.Spawn(rainWarn, cL, sL, 12f); if (wzL != null) live.Add(wzL.gameObject); }
-            if (sR.x > 0.2f) { wzR = WarningZone.Spawn(rainWarn, cR, sR, 12f); if (wzR != null) live.Add(wzR.gameObject); }
+            var wz = WarningZone.Spawn(rainWarn, new Vector3((d.x + d.y) * 0.5f, cy, 0f), new Vector2(d.y - d.x, h), 12f);
+            if (wz != null) { live.Add(wz.gameObject); warns.Add(wz); }
         }
 
         // 하늘로 사격 — [2026-11-30] 시위를 당긴 그림에서 rainDrawHold 초 더 멈췄다가 놓음 + 활시위 이펙트(작게)
@@ -1034,11 +1077,17 @@ public class ArcherMidBoss : MidBossController
 
         // 화살비 — 위험 구간 안 무작위 x 에서 천장 위부터 바닥까지 (그림), 판정은 위험 구간 전체
         int n = Mathf.Max(1, rainArrowCount);
-        float lenL = Mathf.Max(0f, safeL - left), lenR = Mathf.Max(0f, right - safeR);
-        for (int i = 0; i < n; i++)
+        if (rainFullRoom) n = Mathf.Max(1, Mathf.RoundToInt(rainArrowCount * dangerLen / RainRefDangerLen));   // [2026-12-02] 넓은 방 = 화살도 그만큼 더
+        for (int i = 0; i < n && dangerLen > 0f; i++)
         {
-            float r = Random.Range(0f, lenL + lenR);
-            float x = r < lenL ? left + r : safeR + (r - lenL);
+            float r = Random.Range(0f, dangerLen);
+            float x = dangers[dangers.Count - 1].y;
+            foreach (var d in dangers)
+            {
+                float len = d.y - d.x;
+                if (r < len) { x = d.x + r; break; }
+                r -= len;
+            }
             StartCoroutine(RainArrow(x, ceil + 1.5f, floor, Random.Range(0f, rainDuration)));
         }
         bool hit = false; float t = 0f;
@@ -1048,12 +1097,12 @@ public class ArcherMidBoss : MidBossController
             {
                 t += Time.deltaTime;
                 if (!hit && t > 0.12f)
-                    hit = (sL.x > 0.2f && HitPlayerBox(cL, sL, rainDamage, 0, 4f, 4f)) || (sR.x > 0.2f && HitPlayerBox(cR, sR, rainDamage, 0, 4f, 4f));
+                    foreach (var d in dangers)
+                        if (HitPlayerBox(new Vector3((d.x + d.y) * 0.5f, cy, 0f), new Vector2(d.y - d.x, h), rainDamage, 0, 4f, 4f)) { hit = true; break; }
             }
             yield return null;
         }
-        if (wzL != null) wzL.Hide();   // [2026-12-01] 화살비가 끝나면 경고를 내림
-        if (wzR != null) wzR.Hide();
+        foreach (var wz in warns) if (wz != null) wz.Hide();   // [2026-12-01] 화살비가 끝나면 경고를 내림
         yield return PausableWait(0.3f);
     }
 
@@ -1742,7 +1791,8 @@ public class ArcherMidBoss : MidBossController
         ShowParry(player != null && player.position.x < transform.position.x ? -1 : 1);
         yield return PausableWait(0.12f);
         Vector3 c = transform.position + new Vector3(pushBox.x * 0.5f * lockedDir, pushBox.y * 0.5f, 0f);
-        HitPlayerBox(c, pushBox, pushDamage, lockedDir, pushKnockX, pushKnockY);
+        if (pushDamage > 0f) HitPlayerBox(c, pushBox, pushDamage, lockedDir, pushKnockX, pushKnockY);
+        else KnockPlayerBox(c, pushBox, lockedDir, pushKnockX, pushKnockY);   // [2026-12-02] 피해 없이 밀어내기만
         Make(sparkFx, c, Quaternion.identity, 0.6f);
         yield return PausableWait(0.35f);
         ShowVisual(idleVisual);
@@ -1803,10 +1853,32 @@ public class ArcherMidBoss : MidBossController
     {
         Vector2 o = from + Vector3.up * 0.8f;
         RaycastHit2D h;
-        h = Physics2D.Raycast(o, Vector2.left, 60f, wallMask); left = h.collider != null ? h.point.x : o.x - 12f;
-        h = Physics2D.Raycast(o, Vector2.right, 60f, wallMask); right = h.collider != null ? h.point.x : o.x + 12f;
+        left = WallX(o, -1, o.x - 12f);    // [2026-12-02] 최종 보스 성창은 벽으로 안 봄
+        right = WallX(o, +1, o.x + 12f);   // [2026-12-02]
         h = Physics2D.Raycast(o, Vector2.down, 60f, wallMask); floor = h.collider != null ? h.point.y : from.y;
         h = Physics2D.Raycast(o, Vector2.up, 60f, wallMask); ceil = h.collider != null ? h.point.y : from.y + 12f;
+        ClampToArea(ref left, ref right);   // [2026-12-01] 최종 보스 하수인 활동 범위
+    }
+
+    // [2026-12-02] 활동 구역으로 좁히지 않은 진짜 좌우 벽 (최종 보스 하수인의 횡 일격 경고 박스 · 화살이 벽까지 닿게)
+    void GetWallBounds(Vector3 from, out float left, out float right)
+    {
+        Vector2 o = from + Vector3.up * 0.8f;
+        left = WallX(o, -1, o.x - 12f);    // [2026-12-02] 성창에 막히지 않음
+        right = WallX(o, +1, o.x + 12f);
+    }
+
+    // [2026-12-02] 옆으로 쏴서 찾은 벽 x — 최종 보스 성창(HolySpear, ground 레이어)은 지나침 (횡 일격 · 경고 박스가 성창에 막히지 않게)
+    float WallX(Vector2 o, int dir, float fallback)
+    {
+        RaycastHit2D[] hits = Physics2D.RaycastAll(o, dir < 0 ? Vector2.left : Vector2.right, 60f, wallMask);
+        foreach (var h in hits)   // 가까운 순서
+        {
+            if (h.collider == null) continue;
+            if (h.collider.GetComponentInParent<HolySpear>() != null) continue;
+            return h.point.x;
+        }
+        return fallback;
     }
 
     Vector3 PlayerCenter()
@@ -1876,6 +1948,20 @@ public class ArcherMidBoss : MidBossController
                 return Hitbox.DealDirectHit(h, Mathf.RoundToInt(stats.Atk * mul), stats, dir.x < 0 ? -1 : 1, 5f, 2f, cp, null, null, "ArcherMidBoss", false);
         }
         return false;
+    }
+
+    // [2026-12-02] 피해 0 — 넉백만 (DealDirectHit 는 최소 피해 1 이 들어가서 Health.TakeDamage(0) 으로 직접)
+    bool KnockPlayerBox(Vector3 center, Vector2 size, int dir, float kbX, float kbY)
+    {
+        Health h = PlayerHealth();
+        if (h == null) return false;
+        Collider2D col = player.GetComponent<Collider2D>();
+        Bounds pb = col != null ? col.bounds : new Bounds(player.position, Vector3.one);
+        Bounds box = new Bounds(center, new Vector3(size.x, size.y, 100f));
+        pb.center = new Vector3(pb.center.x, pb.center.y, 0f);
+        if (!box.Intersects(pb) || !h.CanBeHit()) return false;
+        h.TakeDamage(0, dir, kbX, kbY);
+        return true;
     }
 
     bool HitPlayerBox(Vector3 center, Vector2 size, float mul, int dir, float kbX, float kbY)

@@ -27,7 +27,8 @@ public partial class AugmentRuntime : MonoBehaviour
     public static float OverheatDuration => Instance != null && Instance.Kw(AugmentKeyword.Overheat) >= AugmentRules.Stage2 ? 6f : 4f;
     public static int FractureMax => Instance != null && Instance.Kw(AugmentKeyword.Fracture) >= AugmentRules.Stage2 ? 4 : 3;
     /// <summary>[2026-11-23] 탈취 데이터 최대치 (설명 글의 %M데이터% 자리)</summary>
-    public static int DataMax => Instance != null ? Instance.FragmentMax : 3;
+    public static int DataMax => SocketBase;   // [2026-12-03] 강탈 개편: 확장 소켓 기준 개수(5 · 4 · 3)로만 씀
+    public const int SocketBase = 5;
     public static float FractureDuration => 6f;
     public static float PlayerAtk => Instance != null && Instance.PStats != null ? Instance.PStats.Atk : 10f;
     public static TMP_FontAsset Font => Instance != null ? Instance.font : null;
@@ -59,9 +60,19 @@ public partial class AugmentRuntime : MonoBehaviour
     bool forcedCrit;
     int fragments;                         // 탈취 데이터
     // [2026-11-23] 강탈 B안 '모으고 터뜨리기': 가득 차면 방출 시작 → 방출 중에만 데이터를 씀 → 0개가 되면 다시 모으기
-    bool releasing;
-    float releaseDrain;                    // 방출 중 저절로 줄어드는 시간 (쓰는 증강이 없어도 방출이 끝나게)
-    const float ReleaseDrainSeconds = 2f;
+    bool releasing;   // [2026-12-03] 강탈 개편: '방출' = [강탈]이 PlunderReady(3)개 이상인 상태 (예전: 가득 차면 방출 → 2초마다 줄어듦)
+    static readonly bool OldReleaseTrail = false;
+    static readonly bool OldAfterimageSplit = false;   // [2026-12-03] 예전 잔상 5개 '잔상 연쇄' (서브 키워드가 되며 끔)   // [2026-12-03] 옛 방출 모드 연출 (등 뒤 초록 잔상) — 끔
+    const int PlunderMax = 20;            // [2026-12-03] 강탈 스택 최대치
+    /// <summary>[2026-12-03] [강탈]이 3개 이상 쌓여 있는 동안 회복 구(체력 구슬) 드랍 확률에 더하는 값 (0.1 = +10%p)</summary>
+    public const float PlunderHealOrbBonus = 0.10f;
+    public float HealOrbDropBonus => fragments >= PlunderReady ? PlunderHealOrbBonus : 0f;
+    const int PlunderReady = 3;           // [2026-12-03] 이 개수 이상이면 '방출' 조건 모듈이 [강탈]을 씀
+    // [2026-12-03] 강탈: 처치한 적에게서 빼앗은 능력치 (이번 판 동안 유지)
+    const float StealRatio = 0.04f;
+    const float StealCapAtk = 6f, StealCapDef = 4f, StealCapSpd = 0.8f;
+    float stolenAtk, stolenDef, stolenSpd;
+    int stealCount;   // [2026-12-03] 이번 판에 적의 능력치를 빼앗은 횟수 (머리 위 '강탈 N')
     Vector3 releaseLastPos; float releaseTrail, releaseGhost;   // [2026-11-23] 방출 중 등 뒤 잔상 · 파편
     static readonly Color PlunderIconColor = new Color(0.337f, 0.839f, 0.671f, 1f);   // 강탈 아이콘 바탕색 #56D6AB
     /// <summary>탈취 데이터 방출 중인지 (머리 위 결정이 회전하며 빛남)</summary>
@@ -153,7 +164,8 @@ public partial class AugmentRuntime : MonoBehaviour
     void ResetRunState()
     {
         combo = 0; comboTimer = 0; comboSinceForced = 0; forcedCrit = false; fragments = 0; fragKinds.Clear(); fragTimes.Clear(); nextAttackBonus = 0;
-        releasing = false; releaseDrain = 0f;
+        releasing = false;
+        stolenAtk = stolenDef = stolenSpd = 0f; stealCount = 0;   // [2026-12-03]
         pierceUntil = 0; lostThisRoom = 0; emergencyUsed = false; organRegenRunning = false; pauseMarks.Clear(); afterimagesAlive = 0;
         pc = null; psprite = null;
         ResetAdvancedState();
@@ -234,12 +246,15 @@ public partial class AugmentRuntime : MonoBehaviour
                 if (d.keywords != null) foreach (var k in d.keywords) kw[(int)k]++;
                 if (seen.Add(d)) gained.Add(d);
             }
+        AugmentRules.AddSkillKeywords(kw);   // [2026-12-03] 가진 키워드 스킬도 시너지 개수에 포함
+        lastSkillKwSig = AugmentRules.SkillKeywordSignature();   // [2026-12-03]
 
         // 키워드로 정해지는 값
         CombatEvents.PauseGaugeMultiplier = Kw(AugmentKeyword.Stasis) >= AugmentRules.Stage1 ? 1.1f : 1f;
         CombatEvents.PauseDurationBonus = Kw(AugmentKeyword.Stasis) >= AugmentRules.Stage3 ? 1f : 0f;
         CombatEvents.PauseCritBonus = Kw(AugmentKeyword.Stasis) >= AugmentRules.Stage3 ? 0.2f : 0f;
         CombatEvents.DashExtraInvuln = 0f;   // [2026-11-21] 잔상 1개 효과는 '대시하면 잔상'으로 바뀜
+        CombatEvents.AttackFx = PickAttackFx(list);   // [2026-12-03] 기본 공격 이펙트 색 (과열 주홍 · 균열 보라 · 없으면 회색)
         RefreshAdvancedModifiers();
         while (fragments > FragmentMax) RemoveFragmentAt(fragments - 1);
 
@@ -248,16 +263,41 @@ public partial class AugmentRuntime : MonoBehaviour
         foreach (var d in gained) ShowGain(d);
         for (int k = 0; k < 8; k++)
         {
+            if (AugmentRules.IsSub((AugmentKeyword)k)) continue;   // [2026-12-03] 서브 키워드: 단계 달성 알림 · 파동 없음 (인벤토리 점만)
             int tb = AugmentRules.KeywordTier(before[k]), ta = AugmentRules.KeywordTier(kw[k]);
             if (ta > tb)   // [2026-11-28] 3개(1단계)도 알림 + 무엇이 열렸는지 글자로 (예전: 4·5개만, 글자 없음)
             {
-                ScreenNotice.Show($"{AugmentRules.KeywordName((AugmentKeyword)k)} {kw[k]}개 달성 — {AugmentRules.KeywordTierShort[k, ta - 1]}");
+                // [2026-12-03] 좌측 상단 "○○ N개 달성 — …" 글자 알림 제거 (요청). 아이콘 맥동 · 발밑 파동은 그대로
                 var c = KC((AugmentKeyword)k);
                 AugmentFx.HudPop(KeywordIcon((AugmentKeyword)k), c, ta - 1);
                 if (pc != null) AugmentFx.Ring(PFeet, c, 3.2f, 0.6f, 0.12f, 2, 0.45f);
             }
         }
         UpdateHead();
+    }
+
+    // ── [2026-12-03] 기본 공격 이펙트 색 고르기 ──
+    //  단계: 그 키워드 아이템이 없으면 0, 하나라도 있으면 최소 1 (계획: 과열 · 균열은 1개부터 1시너지). 2 · 3단계는 AugmentRules 문턱 그대로
+    //  둘 다 0 = 회색 / 한쪽이 높으면 그쪽 / 같으면 마지막에 얻은 쪽 (인벤토리 passives 는 얻은 순서대로 쌓임)
+    static int AttackFxTier(int count) => count <= 0 ? 0 : Mathf.Max(1, AugmentRules.KeywordTier(count));
+
+    AttackFxTheme PickAttackFx(List<ItemData> items)
+    {
+        int heat = AttackFxTier(Kw(AugmentKeyword.Overheat)), frac = AttackFxTier(Kw(AugmentKeyword.Fracture));
+        if (heat == 0 && frac == 0) return AttackFxTheme.Neutral;
+        if (heat != frac) return heat > frac ? AttackFxTheme.Overheat : AttackFxTheme.Fracture;
+        AttackFxTheme last = AttackFxTheme.Overheat;
+        if (items != null)
+            foreach (var d in items)
+            {
+                if (d == null || d.keywords == null) continue;
+                foreach (var k in d.keywords)
+                {
+                    if (k == AugmentKeyword.Overheat) last = AttackFxTheme.Overheat;
+                    else if (k == AugmentKeyword.Fracture) last = AttackFxTheme.Fracture;
+                }
+            }
+        return last;
     }
 
     void ShowGain(ItemData d)
@@ -321,11 +361,19 @@ public partial class AugmentRuntime : MonoBehaviour
         if (h == null || h.CompareTag("Player")) return false;
         var st = h.GetComponent<Stats>();
         if (st == null || st.maxHp <= 0) return false;
+        if (st.currentHp > 0 && ForcedExecute(h)) return true;   // [2026-12-03] 심판의 천칭이 지정한 처형 대상 (체력 기준 무시)
         return st.currentHp > 0 && st.currentHp <= st.maxHp * ExecuteThreshold;
     }
 
+    // [2026-12-03] 스킬이 체력과 상관없이 처형 대상으로 지정해 둔 적인지
+    static bool ForcedExecute(Health h)
+    {
+        var es = h != null ? h.GetComponent<EnemyStatus>() : null;
+        return es != null && es.ForcedExecute;
+    }
+
     /// <summary>상태 띠에 처형 아이콘을 띄울지 (처형 키워드를 가졌고 처형 대상일 때)</summary>
-    public bool ShowsExecuteMark(Health h) => Kw(AugmentKeyword.Execute) > 0 && IsExecuteTarget(h);
+    public bool ShowsExecuteMark(Health h) => (Kw(AugmentKeyword.Execute) > 0 || ForcedExecute(h)) && IsExecuteTarget(h);   // [2026-12-03] 스킬이 지정한 대상은 처형 키워드가 없어도 표시
 
     static readonly Collider2D[] buf = new Collider2D[48];
     static List<Health> EnemiesIn(Vector3 pos, float radius)
@@ -410,6 +458,7 @@ public partial class AugmentRuntime : MonoBehaviour
     {
         if (headRoot != null) Destroy(headRoot.gameObject);
         headRoot = null; crystals.Clear(); recallShards.Clear(); comboArc = comboArcBack = backupArc = null;
+        plunderBadge = null; plunderIcon = null; plunderCount = null; plunderShown = -1;   // [2026-12-03] plunderPlaced = false;
     }
 
     void EnsureHead()
@@ -434,44 +483,76 @@ public partial class AugmentRuntime : MonoBehaviour
 
     void UpdateHead() { }   // 매 프레임 LateUpdate 에서 그림
 
+    // [2026-12-03] 강탈 표시: 아이콘 + 가진 탈취 데이터 수 (EnemyStatus 의 상태 띠와 같은 크기 · 글꼴). 방출 중에는 아이콘이 맥동
+    Transform plunderBadge;
+    SpriteRenderer plunderIcon;
+    TextMeshPro plunderCount;
+    int plunderShown = -1;
+    Vector3 plunderLocal; bool plunderPlaced;
+
+    void UpdatePlunderBadge(bool show, Vector3 head)
+    {
+        if (!show) { if (plunderBadge != null) plunderBadge.gameObject.SetActive(false); return; }
+        if (plunderBadge == null)
+        {
+            plunderBadge = new GameObject("PlunderBadge").transform;
+            plunderBadge.SetParent(headRoot, false);
+            plunderBadge.gameObject.AddComponent<KeepUprightBadge>();   // 플레이어가 좌우로 뒤집혀도 표시는 그대로
+            plunderIcon = new GameObject("Icon").AddComponent<SpriteRenderer>();
+            plunderIcon.transform.SetParent(plunderBadge, false);
+            plunderIcon.sortingOrder = AugmentFx.SortFront + 3;
+            plunderCount = new GameObject("Count").AddComponent<TextMeshPro>();
+            plunderCount.transform.SetParent(plunderBadge, false);
+            if (Font != null) plunderCount.font = Font;
+            plunderCount.fontSize = 1.5f;
+            plunderCount.alignment = TextAlignmentOptions.TopLeft;
+            plunderCount.rectTransform.pivot = new Vector2(0f, 1f);
+            plunderCount.rectTransform.sizeDelta = new Vector2(0.5f, 0.25f);
+            plunderCount.fontStyle = FontStyles.Bold;
+            plunderCount.outlineWidth = 0.3f;
+            plunderCount.outlineColor = Color.black;
+            plunderCount.sortingOrder = AugmentFx.SortFront + 4;
+            plunderShown = -1;
+        }
+        plunderBadge.gameObject.SetActive(true);
+        if (plunderIcon.sprite == null)
+        {
+            Sprite sp = KeywordIcon(AugmentKeyword.Plunder);
+            if (sp != null) { plunderIcon.sprite = sp; plunderIcon.color = Color.white; }
+            else { plunderIcon.sprite = AugmentFx.Diamond; plunderIcon.color = CPlunder; }
+            Vector3 ext = plunderIcon.sprite.bounds.extents * 0.3f;
+            plunderCount.transform.localPosition = new Vector3(ext.x * 0.8f, -ext.y * 0.55f, -0.01f);
+            plunderCount.color = Color.Lerp(CPlunder, Color.white, 0.35f);
+        }
+        if (plunderShown != fragments) { plunderShown = fragments; plunderCount.text = fragments.ToString(); }
+        float pulse = releasing ? 1f + 0.18f * Mathf.Sin(Time.unscaledTime * 9f) : 1f;
+        plunderIcon.transform.localScale = Vector3.one * 0.3f * pulse;
+        // [2026-12-03] 끊기듯 따라오던 것: 머리 위치(head)는 충돌체 범위에서 구해 물리 박자(초당 50번)로만 바뀌는데 그걸 그대로 월드 위치로 넣었음
+        //  → 플레이어 밑(부드럽게 움직이는 transform)의 '로컬 위치'로 두고, 머리 높이 변화만 천천히 따라감
+        Vector3 want = headRoot.InverseTransformPoint(head + new Vector3(0f, 0.2f, 0f));
+        want.x = 0f; want.z = 0f;
+        if (!plunderPlaced) { plunderLocal = want; plunderPlaced = true; }
+        else plunderLocal = Vector3.Lerp(plunderLocal, want, 1f - Mathf.Exp(-5f * Time.unscaledDeltaTime));
+        plunderBadge.localPosition = plunderLocal;
+    }
+
+    /// <summary>[2026-12-03] 92퍼센트 '떠올림' 개수를 등 뒤 흰 빛 조각으로 보여 줄지. 뜻을 알 수 없는 흰 점으로 보여서 끔 (공격력 +3% · 잔상 효과는 그대로)</summary>
+    const bool ShowRecallShards = false;
+
     void LateUpdate()
     {
         if (pc == null) return;
         // [2026-11-28 수정] 스택이 0이면 빈 칸(어두운 결정 · 빈 반원)도 안 보이게
         bool showFrag = FragmentMax > 0 && UsesData() && fragments > 0;
-        bool showCombo = Kw(AugmentKeyword.Combo) > 0 && (combo > 0 || savedCombo > 0);
-        bool showRecall = recall > 0;
+        bool showCombo = (UsesCombo() || Kw(AugmentKeyword.Combo) > 0) && (combo > 0 || savedCombo > 0);   // [2026-12-03] 연격 키워드 은퇴 → 연타 수를 쓰는 모듈이 있을 때
+        bool showRecall = ShowRecallShards && recall > 0;   // [2026-12-03] 떠올림 빛 조각 표시 끔 (효과는 그대로)
         if (!showFrag && !showCombo && !showRecall) { if (headRoot != null) headRoot.gameObject.SetActive(false); return; }
         EnsureHead();
         headRoot.gameObject.SetActive(true);
         Vector3 head = PHead;
 
-        // 탈취 데이터: 머리 주위를 도는 초록 결정 (빈 칸은 어두운 테두리만)
-        int cmax = showFrag ? FragmentMax : 0;
-        while (crystals.Count < cmax)
-        {
-            var r = new GameObject("Data").AddComponent<SpriteRenderer>();
-            r.transform.SetParent(headRoot, false);
-            r.sprite = AugmentFx.Diamond; r.sortingOrder = AugmentFx.SortFront + 3;
-            if (AugmentFx.SpriteMat != null) r.sharedMaterial = AugmentFx.SpriteMat;
-            crystals.Add(r);
-        }
-        for (int i = 0; i < crystals.Count; i++)
-        {
-            var r = crystals[i];
-            bool on = i < cmax;
-            r.gameObject.SetActive(on && i < fragments);   // [2026-11-28] 빈 칸은 숨김
-            if (!on || i >= fragments) continue;
-            float a = Time.time * 1.6f + i * Mathf.PI * 2f / cmax;
-            r.transform.position = head + new Vector3(Mathf.Cos(a) * 0.62f, Mathf.Sin(a) * 0.18f, Mathf.Sin(a) < 0 ? -0.6f : 0.3f);
-            bool lit = i < fragments;
-            int kind = lit && i < fragKinds.Count ? fragKinds[i] : 0;
-            Color c = kind == 2 ? new Color(0.3f, 0.95f, 0.95f) : kind == 3 ? new Color(1f, 0.85f, 0.4f) : CPlunder;
-            bool fullGlow = releasing;   // [2026-11-23] 방출 중에 빛남
-            float pulse = fullGlow ? 1f + 0.25f * Mathf.Sin(Time.time * 9f) : 1f;
-            r.color = lit ? c : new Color(c.r * 0.25f, c.g * 0.25f, c.b * 0.25f, 0.55f);
-            r.transform.localScale = Vector3.one * (lit ? 0.22f : 0.14f) * pulse;
-        }
+        // [2026-12-03] 탈취 데이터: 머리 주위를 도는 초록 결정 → 머리 위 강탈 아이콘 + 숫자 (적 머리 위 균열 · 과열 표시와 같은 모양)
+        UpdatePlunderBadge(showFrag, head);
 
         // 연격: 발밑 반원 게이지 (10에서 금색으로 빛남) + 스택 백업의 반투명 복사본
         Vector3 feet = PFeet;
@@ -482,13 +563,13 @@ public partial class AugmentRuntime : MonoBehaviour
             DrawArc(comboArc, feet, fill);
             Color cc = combo >= 10 ? Color.Lerp(CCombo, Color.white, 0.4f + 0.3f * Mathf.Sin(Time.time * 12f)) : CCombo;
             comboArc.startColor = comboArc.endColor = cc;
-            comboArc.startWidth = comboArc.endWidth = combo >= 10 ? 0.1f : 0.07f;
+            comboArc.startWidth = comboArc.endWidth = combo >= 10 ? 0.05f : 0.035f;   // [2026-12-03] 서브 연출 최소화: 절반 굵기
             DrawArc(backupArc, feet, savedCombo > 0 ? savedCombo / 10f : 0f);
         }
         else { comboArc.positionCount = 0; comboArcBack.positionCount = 0; backupArc.positionCount = 0; }
 
         // 떠올림: 등 뒤 작은 빛 조각 (최대 6, 3개부터 빛남) [2026-12-02] 12 · 6 → 6 · 3
-        while (recallShards.Count < recall)
+        while (ShowRecallShards && recallShards.Count < recall)
         {
             var r = new GameObject("Recall").AddComponent<SpriteRenderer>();
             r.transform.SetParent(headRoot, false);
@@ -499,7 +580,7 @@ public partial class AugmentRuntime : MonoBehaviour
         for (int i = 0; i < recallShards.Count; i++)
         {
             var r = recallShards[i];
-            bool on = i < recall;
+            bool on = ShowRecallShards && i < recall;
             r.gameObject.SetActive(on);
             if (!on) continue;
             float ang = Mathf.Lerp(110f, 250f, recall > 1 ? i / (float)(recall - 1) : 0.5f) * Mathf.Deg2Rad;
@@ -529,10 +610,19 @@ public partial class AugmentRuntime : MonoBehaviour
 
     // ══════════════ 매 프레임 ══════════════
 
+    int lastSkillKwSig;   // [2026-12-03] 스킬 칸의 키워드 구성 (바뀌면 시너지를 다시 셈)
+
     void Update()
     {
         Bind();
         RefreshPlayer();
+        // [2026-12-03] 키워드 스킬을 얻거나 바꿨으면 키워드 개수를 다시 셈 (인벤토리 화면 · 단계 알림도 같이 갱신)
+        int skillSig = AugmentRules.SkillKeywordSignature();
+        if (skillSig != lastSkillKwSig)
+        {
+            lastSkillKwSig = skillSig;   // 먼저 적어 둠 (알림이 안 닿아도 매 프레임 되풀이하지 않게)
+            if (Inventory.Instance != null) Inventory.Instance.NotifyChanged(); else Refresh();
+        }
         bool paused = Paused;
 
         // 연격: 시간 안에 못 맞히면 끊김 (연격 3개면 절반만 잃음)
@@ -543,14 +633,14 @@ public partial class AugmentRuntime : MonoBehaviour
         }
         // 연격 카운터 · 연격 5개 · 조준 고정
         float spd = 1f + (L("연격 카운터") > 0 ? combo * ByLevel(L("연격 카운터"), 0.01f, 0.015f, 0.02f) : 0f);   // [2026-12-02] 2/3/4% → 1/1.5/2% (연격 10개에 최대 +20%)
-        if (Kw(AugmentKeyword.Combo) >= AugmentRules.Stage3) spd += 0.25f;                   // [2026-11-25] 연격 5: 공격 속도 + 25% (상시)
-        if (Kw(AugmentKeyword.Combo) >= AugmentRules.Stage3 && combo >= 10) spd += 0.30f;
+        // [2026-12-03] 연격은 서브 키워드 (2 · 4개 단계만) — 예전 5개 '공격 속도 + 25% · 상한 + 30%' 없앰
         CombatEvents.AttackSpeedMultiplier = spd;
         // [2026-11-21 수정] 조준 고정: 연격 5 · 10 에서 평타 판정 · 무기 궤적 · 투사체가 단계적으로 커짐 (눈에 보이게)
         int lvAim = L("조준 고정");
         float aim = 1f;
         if (lvAim > 0 && combo >= 10) aim += ByLevel(lvAim, 0.30f, 0.45f, 0.60f);
         else if (lvAim > 0 && combo >= 5) aim += ByLevel(lvAim, 0.15f, 0.22f, 0.30f);
+        if (lvAim > 0 && aim > 1f && HuntNearby()) aim = 1f + (aim - 1f) * 1.5f;   // [2026-12-03] 메인(처형)과 묶음: 주변 6m 에 [처형 대상]이 있으면 증가량 × 1.5
         if (lvAim > 0 && aim > aimShown + 0.01f && pc != null) { Proc("조준 고정"); AugmentFx.Ring(PCenter, CCombo, 1.8f, 0.3f, 0.1f, 2); AugmentFx.BodyFlash(pc, CCombo, 0.6f, 0.25f); }
         aimShown = aim;
         CombatEvents.PlayerProjectileScale = aim;
@@ -570,7 +660,7 @@ public partial class AugmentRuntime : MonoBehaviour
 
         // [2026-11-23] 방출 중에는 데이터가 2초마다 1개씩 저절로 줄어듦 (쓰는 증강이 없어도 방출이 끝나고 다시 모이게)
         // [2026-11-23] 방출 중 표식: 움직이는 동안 등 뒤로 강탈 색 파편이 흩날림 (원거리 관측 대시 잔상처럼 '지금 켜져 있음'을 보여 줌)
-        if (releasing && !paused && pc != null)
+        if (OldReleaseTrail && releasing && !paused && pc != null)   // [2026-12-03] 강탈 개편: 옛 방출 모드 연출(등 뒤 초록 잔상 · 파편) 끔 — 예전 그대로 보여서 바뀐 게 안 보였음
         {
             Vector3 now = PPos;
             float moved = Time.deltaTime > 0f ? (now - releaseLastPos).magnitude / Time.deltaTime : 0f;
@@ -599,19 +689,10 @@ public partial class AugmentRuntime : MonoBehaviour
             }
         }
 
-        if (releasing && !paused)
-        {
-            releaseDrain -= Time.deltaTime;
-            if (releaseDrain <= 0f)
-            {
-                releaseDrain = ReleaseDrainSeconds;
-                if (fragments > 0) RemoveFragmentAt(fragments - 1);
-                CheckReleaseEnd();
-            }
-        }
+        // [2026-12-03] 강탈 개편: 방출 중 저절로 줄어드는 것 없앰 ([강탈]은 스킬 · 방출 조건 모듈이 씀)
 
         // 통신_도발: 방출 중이면 주변 적이 끌려옴 ([2026-11-23] 조건: 가득 → 방출 중)
-        int lvTaunt = L("통신_도발");
+        int lvTaunt = 0;   // [2026-12-03] 통신장비 YHS-927 효과가 '공격력을 빼앗을 확률 증가'로 바뀜 (StealStat) — 끌어당기기 끔
         if (lvTaunt > 0 && releasing && FragmentMax > 0 && pc != null && !paused)
         {
             float r = ByLevel(lvTaunt, 4f, 5f, 6f);
@@ -632,6 +713,8 @@ public partial class AugmentRuntime : MonoBehaviour
     }
 
     float tauntPulse, aimShown = 1f;
+    /// <summary>[2026-12-03] 주변 6m 에 [처형 대상]이 있는지 (집중력 증폭기)</summary>
+    bool HuntNearby() { foreach (var e in EnemiesIn(PPos, 6f)) if (IsExecuteTarget(e)) return true; return false; }
     float AimScale = 1f;
 
     void BreakCombo()
@@ -640,12 +723,12 @@ public partial class AugmentRuntime : MonoBehaviour
         // 스택 백업: 끊기기 직전 스택 저장
         comboTurretUsed = false;   // [2026-11-25] 조준 터렛: 연격이 끊기면 다시 소환 가능
         if (TryBackupCombo(before)) { combo = 0; comboTimer = ComboWindow; return; }
-        combo = Kw(AugmentKeyword.Combo) >= AugmentRules.Stage2 ? combo / 2 : 0;
+        combo = Kw(AugmentKeyword.Combo) >= AugmentRules.SubStage2 ? combo / 2 : 0;   // [2026-12-03] 서브 4개: 절반 유지
         comboTimer = ComboWindow;
     }
 
-    float ComboWindow => (GauntletRhythm() ? 4f : 2f) + (Kw(AugmentKeyword.Combo) >= AugmentRules.Stage1 ? 0.5f : 0f);
-    int FragmentMax => (Kw(AugmentKeyword.Plunder) >= AugmentRules.Stage2 ? 5 : 3) + (Has("보급 우선권") ? 1 : 0);
+    float ComboWindow => (GauntletRhythm() ? 4f : 2f) + (Kw(AugmentKeyword.Combo) >= AugmentRules.SubStage1 ? 0.5f : 0f);   // [2026-12-03] 서브 2개
+    int FragmentMax => PlunderMax;   // [2026-12-03] 강탈 개편 (예전: 3개 · 강탈 4개면 5개 · 보급 우선권 +1)
 
     void AddCombo(int n, Vector3 from)
     {
@@ -690,24 +773,85 @@ public partial class AugmentRuntime : MonoBehaviour
             Color c = kind == 2 ? new Color(0.3f, 0.95f, 0.95f) : kind == 3 ? new Color(1f, 0.85f, 0.4f) : CPlunder;
             if (pc != null) AugmentFx.Fly(from, pc.transform, c, 1, 0.45f, null, 0.24f);   // 처치 자리에서 헤네시에게 빨려 듦 (곡선)
         }
-        // [2026-11-23] 가득 차는 순간 방출 시작
-        if (!releasing && FragmentMax > 0 && fragments >= FragmentMax) StartRelease();
+        SyncRelease();   // [2026-12-03] 3개 이상이 되는 순간 '방출'
+    }
+
+    /// <summary>[2026-12-03] 강탈 개편: [강탈]이 3개 이상이면 방출 상태, 아래로 내려가면 끝</summary>
+    void SyncRelease()
+    {
+        bool now = fragments >= PlunderReady;
+        if (now && !releasing) StartRelease();
+        else if (!now && releasing) { releasing = false; OnReleaseEnd(); }
+    }
+
+    // [2026-12-03] 연타 수(예전 연격)를 쓰는 모듈 — 발밑 반원 게이지를 보여 줄지
+    bool UsesCombo() => Has("강철 리듬") || Has("접속 단자") || Has("연격 카운터") || Has("스택 백업") || Has("히어로 착지")
+                        || Has("조준 터렛") || Has("조준 고정") || Has("박자 칼날");
+
+    /// <summary>[2026-12-03] 강탈: 처치한 적의 공격력 · 방어력 · 이동속도 중 하나를 StealRatio 만큼 빼앗아 이번 판 동안 가짐 (상한 있음, 강탈 4개면 상한 × 1.5)</summary>
+    void StealStat(Health h)
+    {
+        if (h == null || PStats == null) return;
+        var es = h.GetComponent<Stats>();
+        if (es == null) return;
+        float capMul = Kw(AugmentKeyword.Plunder) >= AugmentRules.Stage2 ? 1.5f : 1f;
+        // 아직 상한이 남은 능력치 중에서 무작위
+        var open = new List<int>(3);
+        if (stolenAtk < StealCapAtk * capMul && es.Atk > 0f) open.Add(0);
+        if (stolenDef < StealCapDef * capMul && es.Def > 0f) open.Add(1);
+        if (stolenSpd < StealCapSpd * capMul && es.spd > 0f) open.Add(2);
+        if (open.Count == 0) return;
+        int pick = open[Random.Range(0, open.Count)];
+        // [2026-12-03] 통신장비 YHS-927: [강탈] 3개 이상이라면 공격력을 빼앗을 확률 {50/65/80}%
+        int lvTalk = L("통신_도발");
+        if (lvTalk > 0 && fragments >= PlunderReady && open.Contains(0) && open.Count > 1)
+        {
+            pick = Random.value < ByLevel(lvTalk, 0.50f, 0.65f, 0.80f) ? 0 : open[Random.Range(1, open.Count)];
+            Proc("통신_도발");
+        }
+        string label; float amt;
+        // [2026-12-03] 데이터 주입기: [연격]이 5개 이상이라면 빼앗는 능력치 + {30/45/60}%
+        int lvData = L("불명의 데이터");
+        float stealMul = lvData > 0 && combo >= 5 ? 1f + ByLevel(lvData, 0.30f, 0.45f, 0.60f) : 1f;
+        if (stealMul > 1f) Proc("불명의 데이터");
+        if (pick == 0) { amt = Mathf.Min(es.Atk * StealRatio * stealMul, StealCapAtk * capMul - stolenAtk); stolenAtk += amt; pstats.Atk += amt; label = "공격력"; }
+        else if (pick == 1) { amt = Mathf.Min(es.Def * StealRatio * stealMul, StealCapDef * capMul - stolenDef); stolenDef += amt; pstats.Def += amt; label = "방어력"; }
+        else { amt = Mathf.Min(es.spd * StealRatio * stealMul, StealCapSpd * capMul - stolenSpd); stolenSpd += amt; pstats.spd += amt; label = "이동속도"; }
+        // [2026-12-03] 피드백 '강탈이 바뀐 게 안 보임' → 빼앗은 능력치를 머리 위 글자로 (예: 강탈 공격력 +0.45)
+        stealCount++;
+        if (pc != null)
+        {
+            AugmentFx.BodyFlash(pc, CPlunder, 0.6f, 0.22f);
+            FloatingTextSpawner.SpawnText(PHead, $"강탈 {stealCount}", CPlunder);   // [2026-12-03] 무엇을 얼마나가 아니라 '지금까지 몇 번 빼앗았는지'만 (요청)
+        }
+        Debug.Log($"[강탈] {label} +{amt:0.##} 빼앗음 (누적 공격력 {stolenAtk:0.##} · 방어력 {stolenDef:0.##} · 이동속도 {stolenSpd:0.##})");
+    }
+
+    /// <summary>[2026-12-03] 강탈: 스킬을 쓸 때 [강탈] 1개당 피해 + 8%, 쓴 만큼 소모 (강탈 3 · 4 · 5개면 소모 25 · 50 · 75% 덜)</summary>
+    float PlunderSkillScale()
+    {
+        if (Kw(AugmentKeyword.Plunder) <= 0 || fragments <= 0) return 0f;
+        int n = fragments;
+        int kwN = Kw(AugmentKeyword.Plunder);
+        float spend = kwN >= AugmentRules.Stage3 ? 0.25f : kwN >= AugmentRules.Stage2 ? 0.5f : kwN >= AugmentRules.Stage1 ? 0.75f : 1f;
+        int use = Mathf.Clamp(Mathf.CeilToInt(n * spend), 1, n);
+        for (int i = 0; i < use; i++) RemoveFragmentAt(fragments - 1);
+        if (pc != null)
+        {
+            AugmentFx.Ring(PCenter, CPlunder, 1.4f + n * 0.05f, 0.35f, 0.08f, 2); AugmentFx.Sparks(PHead, CPlunder, Mathf.Min(16, 4 + n), 3f, 0.35f, 2f, 0.14f);
+        }
+        Debug.Log($"[강탈] 스킬 강화: 보유 {n}개 → 피해 +{n * 8}% · {use}개 소모 · 남음 {fragments}");
+        return n * 0.08f;
     }
 
     void StartRelease()
     {
         releasing = true;
-        releaseDrain = ReleaseDrainSeconds;
         releaseLastPos = PPos; releaseTrail = 0f;
         if (pc != null) { AugmentFx.BodyFlash(pc, CPlunder, 0.7f, 0.25f); AugmentFx.Ring(PCenter, CPlunder, 1.8f, 0.35f, 0.08f, 2); }
     }
 
-    void CheckReleaseEnd()
-    {
-        if (!releasing || fragments > 0) return;
-        releasing = false;
-        OnReleaseEnd();
-    }
+    void CheckReleaseEnd() => SyncRelease();
 
     void RemoveFragmentAt(int i)
     {
@@ -715,6 +859,7 @@ public partial class AugmentRuntime : MonoBehaviour
         fragments--;
         if (i >= 0 && i < fragKinds.Count) fragKinds.RemoveAt(i);
         if (i >= 0 && i < fragTimes.Count) fragTimes.RemoveAt(i);
+        SyncRelease();   // [2026-12-03]
     }
 
     /// <summary>이 시각 전에 얻은 데이터 수 (이번 공격 중에 얻은 건 빼고 셈)</summary>
@@ -733,8 +878,7 @@ public partial class AugmentRuntime : MonoBehaviour
         for (int i = Mathf.Min(fragments, fragTimes.Count) - 1; i >= 0; i--) if (fragTimes[i] < before) { idx = i; break; }
         if (idx < 0) return -1;
         int kind = idx < fragKinds.Count ? fragKinds[idx] : 0;
-        bool keep = Kw(AugmentKeyword.Plunder) >= AugmentRules.Stage3 && Random.value < 0.5f;
-        if (!keep) RemoveFragmentAt(idx);
+        RemoveFragmentAt(idx);   // [2026-12-03] 강탈 5단계 '50% 확률로 안 잃음'은 스킬 소모 감소로 바뀜
         if (pc != null) AugmentFx.Sparks(PHead, CPlunder, 5, 2f, 0.3f, 2f, 0.12f);
         OnFragmentUsed(kind);
         CheckReleaseEnd();
@@ -757,6 +901,7 @@ public partial class AugmentRuntime : MonoBehaviour
             mult += 0.05f * st.fracture;
             if (Kw(AugmentKeyword.Fracture) >= AugmentRules.Stage3 && st.IsMaxFracture) mult += 0.20f;
         }
+        if (st != null && st.Absolved) mult += EnemyStatus.AbsolveDamageBonus;   // [2026-12-03] 죄 사함 받으라: 받는 피해 + 50%
         bool exec = IsExecuteTarget(target);
         if (exec)
         {
@@ -769,7 +914,7 @@ public partial class AugmentRuntime : MonoBehaviour
         float hpRatio = PStats != null && pstats.maxHp > 0 ? (float)pstats.currentHp / pstats.maxHp : 1f;
         int lvFuse = L("과부하 퓨즈");
         if (lvFuse > 0 && hpRatio <= 0.5f) mult += ByLevel(lvFuse, 0.15f, 0.22f, 0.30f);
-        if (Kw(AugmentKeyword.Overload) >= AugmentRules.Stage3 && hpRatio <= 0.25f) mult += 0.25f;
+        // [2026-12-03] 과부하는 서브 키워드 — 예전 5개 '체력 25% 이하 공격력 + 25%' 없앰
 
         if (nextAttackBonus > 0f && !CombatEvents.AbilityDamageInProgress) { mult += nextAttackBonus; nextAttackBonus = 0f; }
         mult += AdvancedOutgoing(target, crit, exec);
@@ -781,7 +926,7 @@ public partial class AugmentRuntime : MonoBehaviour
         RefreshPlayer();
         if (pstats == null) return dmg;
         float hpRatio = pstats.maxHp > 0 ? (float)pstats.currentHp / pstats.maxHp : 1f;
-        if (Kw(AugmentKeyword.Overload) >= AugmentRules.Stage1 && hpRatio <= 0.5f) dmg = Mathf.RoundToInt(dmg * 0.95f);
+        if (Kw(AugmentKeyword.Overload) >= AugmentRules.SubStage1 && hpRatio <= 0.5f) dmg = Mathf.RoundToInt(dmg * 0.95f);   // [2026-12-03] 서브 2개
         return AdvancedIncoming(dmg);
     }
 
@@ -969,8 +1114,7 @@ public partial class AugmentRuntime : MonoBehaviour
         // [2026-11-21] 강탈 키워드가 있으면 처치마다 1개 (예전 20% 확률로는 거의 안 쌓였음), 기억 갈고리는 1개 더
         int got = 0;
         // [2026-11-29] 강탈 1개부터 처치마다 +1 (예전: 3개 이상부터 → 강탈 모듈 1~2개면 데이터가 안 쌓여 방출 모듈이 전혀 발동하지 않았음)
-        if (Kw(AugmentKeyword.Plunder) > 0) got++;
-        if (Kw(AugmentKeyword.Plunder) >= AugmentRules.Stage1) got++;   // [2026-11-29] 3단계 보너스: 1개 더
+        if (Kw(AugmentKeyword.Plunder) > 0) { got++; StealStat(h); }   // [2026-12-03] 강탈 개편: 처치마다 [강탈] 1개 + 능력치 빼앗기 (단계 보너스 '1개 더'는 없앰)
         if (L("기억 갈고리") > 0) got++;
         if (got > 0) AddFragment(got, EC(h), 0);
 
@@ -1017,7 +1161,7 @@ public partial class AugmentRuntime : MonoBehaviour
 
     void OnDashStart(Vector3 pos, float dir)
     {
-        float extra = Kw(AugmentKeyword.Afterimage) >= AugmentRules.Stage2 ? 1f : 0f;
+        float extra = Kw(AugmentKeyword.Afterimage) >= AugmentRules.SubStage1 ? 0.5f : 0f;   // [2026-12-03] 서브 2개: 잔상 유지 + 0.5초
         int lvCloak = L("잔상 발생기");
         float ratio = lvCloak > 0 ? ByLevel(lvCloak, 0.4f, 0.6f, 0.8f) : 0.6f;
         if (lvCloak > 0) Proc("잔상 발생기");
@@ -1027,11 +1171,11 @@ public partial class AugmentRuntime : MonoBehaviour
         // [2026-11-22] 이번 대시에 고장난 비서 홀로그램이 같은 자리에 서면 잔상 그림은 그리지 않음 (두 그림이 겹쳐 지저분하던 문제) — 피해는 그대로
         bool drawGhost = !SecretaryWillSpawn();
         if (lvCloak > 0) using (QuietIf("잔상 발생기")) SpawnAfterimage(pos, 1.5f + extra, ratio, CAfter, true, drawGhost);
-        else if (Kw(AugmentKeyword.Afterimage) >= AugmentRules.Stage1) SpawnAfterimage(pos, 1f + extra, 0.4f, CAfter, false, drawGhost);
+        // [2026-12-03] 잔상은 서브 키워드 — 키워드만으로 생기던 기본 잔상 없앰 (잔상은 모듈이 만듦)
         lastDashTime = Time.time;
 
-        // 가스 분사: 대시하는 자리에 작은 붉은 폭발
-        if (L("가스 분사") > 0) using (QuietIf("가스 분사")) AugmentFx.Burst(DashFx(pos), GasColor, 0.45f, 1.4f);
+        // 가스 분사(→ 불장판, 2026-12-03): 대시하는 자리에 작은 불꽃 폭발 (과열 색)
+        if (L("가스 분사") > 0) using (QuietIf("가스 분사")) AugmentFx.Burst(DashFx(pos), OverheatColor, 0.45f, 1.4f);
 
         // 기억 갈고리: 데이터 하나를 써서 대시 경로를 꿰뚫음 — 청록 잔상이 빠르게 지워지며 이어붙는 대시 잔상
         int lvHook = L("기억 갈고리");
@@ -1055,7 +1199,7 @@ public partial class AugmentRuntime : MonoBehaviour
     void OnDashEnd(Vector3 pos)
     {
         int lvGas = L("가스 분사");
-        if (lvGas > 0) using (QuietIf("가스 분사")) StartCoroutine(GasCloud(pos, ByLevel(lvGas, 2f, 3f, 4f)));   // 연기는 yield 전에 만들어짐
+        if (lvGas > 0) using (QuietIf("가스 분사")) StartCoroutine(GasCloud(pos, ByLevel(lvGas, 2f, 3f, 4f) + (Kw(AugmentKeyword.Afterimage) >= AugmentRules.SubStage1 ? 0.5f : 0f)));   // [2026-12-03] 서브 잔상 2개: 대시가 남기는 것 유지 + 0.5초   // 연기는 yield 전에 만들어짐
         AdvancedOnDashEnd(pos);
         Keyword5OnDashEnd(pos);   // [2026-11-25] 과열 5: 대시한 길에 불길
     }
@@ -1065,40 +1209,18 @@ public partial class AugmentRuntime : MonoBehaviour
     static readonly Color GasColor = new Color(0.95f, 0.18f, 0.12f, 1f);
     const float GasWidth = 4.2f, GasHeight = 1.8f;
 
+    // [2026-12-03] 가스 구름 → 불장판 (요청): 대시가 끝난 자리 바닥에 불길이 깔림. 판정(가로 4.2 × 세로 1.8) · 0.5초마다 [과열] 1개는 그대로
+    //  그림 = 바닥 불길(AugmentFx.FloorGlow, 번제 불길과 같은 것) · 과열 색. 예전 가스 구름(KW2_Gas_Cloud · FxSmokePulse)은 안 씀 (파일은 그대로 둠)
     IEnumerator GasCloud(Vector3 pos, float seconds)
     {
         Vector3 at = pos + (PFeet - PPos);
-        // [2026-11-27] 만화풍 2톤 검붉은 연기 구름 (뭉치 모양이 매번 다름 · 0.5초 과열 박자에 속이 달아오름) — 메뉴 EventHorizon/이펙트 v2 만들기
-        FxSmokePulse pulse = null;
-        GameObject fx = null;
-        var gasPrefab = Resources.Load<GameObject>("KeywordFx/KW2_Gas_Cloud");
-        if (gasPrefab != null)
-        {
-            fx = Instantiate(gasPrefab, at + Vector3.up * 0.75f, Quaternion.identity);   // 뭉치 범위 가운데 = 판정 상자 가운데(발 + 0.6)
-            pulse = fx.GetComponent<FxSmokePulse>();
-            foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>(true)) { ps.Clear(true); ps.Play(true); }
-            Destroy(fx, seconds + 2.5f);
-        }
-        else fx = AugmentFx.Smoke(at + Vector3.up * 0.3f, GasColor, 0.8f, seconds + 1f);   // 예전 연기
-        if (fx != null && gasPrefab == null)
-            foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>(true))
-            {
-                var sh = ps.shape;
-                sh.scale = new Vector3(sh.scale.x * 2.8f, sh.scale.y * 0.8f, sh.scale.z);
-                var em = ps.emission;
-                em.rateOverTimeMultiplier *= 1.8f;   // [2026-11-22] 입자 양 180% (130% → 더 눈에 띄게)
-                var main = ps.main;
-                var c = main.startColor.color; main.startColor = new ParticleSystem.MinMaxGradient(new Color(c.r, c.g, c.b, Mathf.Clamp01(c.a * 1.0f)));   // [2026-11-22] 불투명도 원래대로 (예전 45%)
-            }
-        // [2026-11-21] 위험 표시 상자 없앰
+        AugmentFx.FloorGlow(at, GasWidth, OverheatColor, seconds);
         float end = Time.time + seconds;
         while (Time.time < end)
         {
             foreach (var e in EnemiesInBox(at + Vector3.up * 0.6f, new Vector2(GasWidth, GasHeight))) StatusOf(e).AddOverheat(1);
-            if (pulse != null) pulse.Pulse();   // 과열 박자: 구름 속이 달아오름
             yield return new WaitForSeconds(0.5f);
         }
-        if (fx != null) foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>()) ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
     }
 
     // ── 잔상 (PauseAfterimage 셰이더로 헤네시 그림 복사) ──
@@ -1109,7 +1231,8 @@ public partial class AugmentRuntime : MonoBehaviour
     }
 
     /// <summary>추진 부츠: 잔상 피해 +20% (Lv2 +30%, Lv3 +40%)</summary>
-    float AfterimageDamageMul => 1f + (L("이단 분사") > 0 ? ByLevel(L("이단 분사"), 0.20f, 0.30f, 0.40f) : 0f);
+    float AfterimageDamageMul => 1f + (L("이단 분사") > 0 ? ByLevel(L("이단 분사"), 0.20f, 0.30f, 0.40f) : 0f)
+                                   + (Kw(AugmentKeyword.Afterimage) >= AugmentRules.SubStage2 ? 0.20f : 0f);   // [2026-12-03] 서브 잔상 4개: 피해 + 20%
 
     IEnumerator Afterimage(Vector3 pos, float life, float ratio, bool canSplit, Color color, bool burst, bool drawGhost = true)
     {
@@ -1125,11 +1248,11 @@ public partial class AugmentRuntime : MonoBehaviour
             foreach (var e in EnemiesIn(center, 0.9f))
             {
                 if (!hitSet.Add(e)) continue;
-                AbilityHit(e, ratio, pos, 2f, 1f);
+                AbilityHit(e, ratio * (Has("이단 분사") && IsExecuteTarget(e) ? 1.5f : 1f), pos, 2f, 1f);   // [2026-12-03] 추진 부츠(처형 · 잔상): [처형 대상]에게 × 1.5
                 using (AugmentFx.Hush(quiet)) AugmentFx.Sparks(EC(e), color, 6, 3.5f, 0.25f, 0f, 0.13f);
                 OnAfterimageHit(e, ghost != null ? ghost.transform : null);
                 // 잔상 5개: 잔상이 적을 맞히면 잔상 하나 더 (동시에 최대 3)
-                if (canSplit && Kw(AugmentKeyword.Afterimage) >= AugmentRules.Stage3 && afterimagesAlive < 3)
+                if (OldAfterimageSplit && canSplit && afterimagesAlive < 3)   // [2026-12-03] 서브 키워드: 예전 잔상 5개 '잔상 연쇄' 없앰
                     using (AugmentFx.Hush(quiet)) StartCoroutine(Afterimage(EFeet(e) + (PPos - PFeet) + new Vector3(Random.Range(-1f, 1f), 0f, 0f), 1.5f, ratio, false, color, burst, true));
             }
             yield return new WaitForSeconds(0.1f);
@@ -1202,8 +1325,8 @@ public partial class AugmentRuntime : MonoBehaviour
             bool low = pstats.currentHp <= pstats.maxHp * 0.5f;
             heal += Mathf.RoundToInt(pstats.maxHp * (low ? ByLevel(lvCan, 0.08f, 0.11f, 0.15f) : 0.03f));   // [2026-11-25] 회복 축소 (회복 구가 계속 필요하게)
         }
-        if (Kw(AugmentKeyword.Overload) >= AugmentRules.Stage2) heal += Mathf.RoundToInt(lostThisRoom * 0.1f);   // [2026-11-25] 20% → 10%
-        if (heal > 0) using (AugmentFx.Hush(lvCan > 0 && IsCommon("비상식량") && Kw(AugmentKeyword.Overload) < AugmentRules.Stage2)) HealPlayer(heal, HealGreen);
+        if (Kw(AugmentKeyword.Overload) >= AugmentRules.SubStage2) heal += Mathf.RoundToInt(lostThisRoom * 0.1f);   // [2026-12-03] 서브 4개
+        if (heal > 0) using (AugmentFx.Hush(lvCan > 0 && IsCommon("비상식량") && Kw(AugmentKeyword.Overload) < AugmentRules.SubStage2)) HealPlayer(heal, HealGreen);
         lostThisRoom = 0;
         AdvancedOnRoomCleared(room);
     }

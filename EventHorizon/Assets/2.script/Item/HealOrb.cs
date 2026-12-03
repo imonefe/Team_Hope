@@ -40,7 +40,7 @@ public class HealOrb : MonoBehaviour
     Vector2 vel;
     bool landed;
     float groundY, age, bobPhase;
-    SpriteRenderer[] renderers;
+    Renderer[] renderers;   // [2026-12-03] 스프라이트만 → 모든 그림 (구 메쉬 · 별빛도 같이 깜빡이게)
     Transform player;
     Stats playerStats;
     float findTimer;
@@ -52,14 +52,17 @@ public class HealOrb : MonoBehaviour
     public static void TryDrop(Vector3 pos, Transform roomParent)
     {
         if (!templateLoaded) { template = Resources.Load<HealOrb>("HealOrb"); templateLoaded = true; }
-        if (template == null || Random.value >= template.dropChance) return;
+        if (template == null) return;
+        // [2026-12-03] [강탈] 3개 이상(방출 상태)이면 드랍 확률이 오름 (AugmentRuntime.HealOrbDropBonus — 기본 25% → 35%)
+        float chance = template.dropChance + (AugmentRuntime.Instance != null ? AugmentRuntime.Instance.HealOrbDropBonus : 0f);
+        if (Random.value >= chance) return;
         pos.z -= TowardCamera;
         Instantiate(template, pos, Quaternion.identity, roomParent);
     }
 
     void Start()
     {
-        renderers = GetComponentsInChildren<SpriteRenderer>();
+        renderers = GetComponentsInChildren<Renderer>();
         vel = new Vector2(Random.Range(-sideSpeed, sideSpeed), popSpeed);
         bobPhase = Random.value * 6.28f;
     }

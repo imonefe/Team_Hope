@@ -44,6 +44,14 @@ public class SwordFlurrySkill : MonoBehaviour, ISkillMaxDamage
     public GameObject[] flurryEffectPrefabs = new GameObject[0];
     public GameObject dashEffectPrefab;          // 돌진 시작 지점에 생성
     public GameObject dashEndEffectPrefab;       // 돌진 끝 지점에 생성
+    // [2026-12-03] 기본 공격처럼 과열 · 균열 시너지에 따라 색이 다른 이펙트 (CombatEvents.AttackFx).
+    //   위 flurryEffectPrefabs · dashEffectPrefab = 시너지 없음(회색). 아래 칸이 비어 있으면 위 것이 나옴
+    [Header("[2026-12-03] 과열 시너지일 때 (주홍) — 비우면 기본")]
+    public GameObject[] flurryEffectPrefabsOverheat = new GameObject[0];
+    public GameObject dashEffectPrefabOverheat;
+    [Header("[2026-12-03] 균열 시너지일 때 (보라 + 금 · 왜곡) — 비우면 기본")]
+    public GameObject[] flurryEffectPrefabsFracture = new GameObject[0];
+    public GameObject dashEffectPrefabFracture;
     [Tooltip("[2026-11-27] 돌진 시작·끝 이펙트를 몇 초 뒤 지울지 (0 = 안 지움)")]
     public float spawnedFxLifetime = 3f;         // [2026-11-27]
     [Header("캐릭터 모션 — 클립을 직접 넣으면 스킬 동안 플레이어 Animator 위에 덮어서 재생 (컨트롤러는 안 건드림)")]
@@ -155,8 +163,9 @@ public class SwordFlurrySkill : MonoBehaviour, ISkillMaxDamage
         if (startDelay > 0f) yield return new WaitForSeconds(startDelay);
 
         // ── 1) 다단히트 ──
-        if (flurryEffectPrefabs != null)
-            foreach (var prefab in flurryEffectPrefabs)
+        var flurryPrefabs = ThemedFlurry();   // [2026-12-03] 시너지 색에 맞는 연타 이펙트
+        if (flurryPrefabs != null)
+            foreach (var prefab in flurryPrefabs)
             {
                 if (prefab == null) continue;
                 var fx = Instantiate(prefab, pc.transform.position, Quaternion.identity, pc.transform);
@@ -216,7 +225,8 @@ public class SwordFlurrySkill : MonoBehaviour, ISkillMaxDamage
                 }
             }
             Vector2 end = start + new Vector2(facing * travel, 0f);
-            if (dashEffectPrefab != null) SpawnFx(dashEffectPrefab, start);
+            GameObject dashFx = ThemedDash();   // [2026-12-03] 시너지 색에 맞는 돌진 이펙트
+            if (dashFx != null) SpawnFx(dashFx, start);
             SkillSfx.Play(SkillSfx.Pick(dashStartSfx), 1f, pitchJitter);   // [2026-11-09] 강한 참격 시작
             if (passThroughEnemies) SetEnemyCollision(false);
 
@@ -247,6 +257,23 @@ public class SwordFlurrySkill : MonoBehaviour, ISkillMaxDamage
         if (remain > 0f) yield return WaitHolding(remain);
         Finish();
         Destroy(gameObject);
+    }
+
+    // [2026-12-03] 지금 기본 공격 이펙트 색(과열 주홍 · 균열 보라 · 없으면 회색)에 맞는 프리팹. 그 색 칸이 비었으면 기본 칸
+    GameObject[] ThemedFlurry()
+    {
+        var theme = CombatEvents.AttackFx;
+        if (theme == AttackFxTheme.Overheat && flurryEffectPrefabsOverheat != null && flurryEffectPrefabsOverheat.Length > 0) return flurryEffectPrefabsOverheat;
+        if (theme == AttackFxTheme.Fracture && flurryEffectPrefabsFracture != null && flurryEffectPrefabsFracture.Length > 0) return flurryEffectPrefabsFracture;
+        return flurryEffectPrefabs;
+    }
+
+    GameObject ThemedDash()
+    {
+        var theme = CombatEvents.AttackFx;
+        if (theme == AttackFxTheme.Overheat && dashEffectPrefabOverheat != null) return dashEffectPrefabOverheat;
+        if (theme == AttackFxTheme.Fracture && dashEffectPrefabFracture != null) return dashEffectPrefabFracture;
+        return dashEffectPrefab;
     }
 
     void DestroyFlurryFx()

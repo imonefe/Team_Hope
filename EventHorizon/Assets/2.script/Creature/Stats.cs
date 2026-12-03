@@ -75,6 +75,21 @@ public class Stats : MonoBehaviour
     [Header("속성 (참격 → 관통 → 타격 → 참격 순으로 앞쪽이 유리)")]
     public NowAdvantage advantage;
 
+    // [2026-12-02] 스탯 카드 추가 옵션 (카드를 고를 때마다 누적, 판이 새로 시작되면 플레이어와 함께 초기화). 적은 모두 0
+    [System.NonSerialized] public float[] weaponDamageBonus = new float[4];   // Weapontype 순서(없음 · 검 · 해머 · 건틀릿) — 그 무기로 공격할 때 피해 +%
+    [System.NonSerialized] public int advantageWinFlat;    // 유리한 상성으로 공격할 때 피해 +n
+    [System.NonSerialized] public int advantageLoseFlat;   // 불리한 상성으로 공격할 때 피해 +n
+    [System.NonSerialized] PlayerController cardPc; [System.NonSerialized] bool cardPcChecked;
+
+    /// <summary>지금 들고 있는 무기의 카드 옵션 피해 보너스 (플레이어가 아니면 0)</summary>
+    public float CurrentWeaponDamageBonus()
+    {
+        if (!cardPcChecked) { cardPc = GetComponent<PlayerController>(); cardPcChecked = true; }
+        if (cardPc == null || cardPc.EquippedWeapon == null || weaponDamageBonus == null) return 0f;
+        int i = (int)cardPc.EquippedWeapon.weapontype;
+        return i >= 0 && i < weaponDamageBonus.Length ? weaponDamageBonus[i] : 0f;
+    }
+
     [Header("힐 이펙트 (선택 — 캐릭터를 따라다님)")]
     public GameObject healEffectPrefab;
     [Tooltip("[2026-11-25] 즉시 회복(회복 구 · 회복 오브젝트 등)할 때 소리")]
@@ -206,6 +221,15 @@ public class Stats : MonoBehaviour
     public const float AdvantageWin = 1.5f;    // 유리
     public const float AdvantageLose = 0.5f;   // 불리
 
+    /// <summary>[2026-12-03] 이 대상이 '약점 속성'(공격자가 유리)으로 맞을 때 받는 피해에 한 번 더 곱하는 값. 1 = 그대로.
+    /// 최종 보스방의 하수인(중간 보스)이 0.9 로 받음 (FinalBossController.minionWeakDamageMul)</summary>
+    [System.NonSerialized] public float advantageWinTakenMul = 1f;
+    /// <summary>[2026-12-03] 이 공격자가 '유리한 속성'으로 때릴 때 주는 피해에 한 번 더 곱하는 값. 1 = 그대로(×1.5).
+    /// 최종 보스방 하수인이 플레이어를 때릴 때 ×1.5 대신 ×1.25 가 되게 넣음 (FinalBossController.minionAdvantageMul)</summary>
+    [System.NonSerialized] public float advantageWinDealtMul = 1f;
+    /// <summary>[2026-12-03] 이 공격자가 주는 피해 전체에 곱하는 값 (속성과 무관). 1 = 그대로. 최종 보스방 하수인 0.95 (FinalBossController.minionDamageMul)</summary>
+    [System.NonSerialized] public float damageDealtMul = 1f;
+
     public static float GetAdvantageMultiplier(NowAdvantage attackerType, NowAdvantage defenderType)
     {
         if (attackerType == NowAdvantage.None || defenderType == NowAdvantage.None || attackerType == defenderType)
@@ -226,7 +250,17 @@ public class Stats : MonoBehaviour
         float attributeMultiplier = GetAdvantageMultiplier(
             attackerStats != null ? attackerStats.advantage : NowAdvantage.None,
             targetStats != null ? targetStats.advantage : NowAdvantage.None);
-        int finalDamage = Mathf.RoundToInt(baseDamage * attributeMultiplier);
+        // [2026-12-02] 스탯 카드 옵션: 무기 피해 +% → 유리 / 불리 상성 피해 +n
+        float weaponBonus = attackerStats != null ? attackerStats.CurrentWeaponDamageBonus() : 0f;
+        float takenMul = attributeMultiplier > 1f && targetStats != null ? targetStats.advantageWinTakenMul : 1f;   // [2026-12-03]
+        if (attributeMultiplier > 1f && attackerStats != null) takenMul *= attackerStats.advantageWinDealtMul;   // [2026-12-03]
+        if (attackerStats != null) takenMul *= attackerStats.damageDealtMul;   // [2026-12-03]
+        int finalDamage = Mathf.RoundToInt(baseDamage * attributeMultiplier * (1f + weaponBonus) * takenMul);
+        if (attackerStats != null)
+        {
+            if (attributeMultiplier > 1f) finalDamage += attackerStats.advantageWinFlat;
+            else if (attributeMultiplier < 1f) finalDamage += attackerStats.advantageLoseFlat;
+        }
 
 #if UNITY_EDITOR   // [2026-11-10] 타격마다 남는 기록 — 빌드에서는 빼서 전투 중 끊김 방지 (에디터에서만 확인용)
         Debug.Log($"[{logTag}] {(attackerStats != null ? attackerStats.name : "Unknown")}" +

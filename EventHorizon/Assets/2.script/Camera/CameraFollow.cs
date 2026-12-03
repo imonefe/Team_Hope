@@ -99,8 +99,40 @@ public class CameraFollow : MonoBehaviour
         camera2D.orthographicSize = base2DSize * proCam.ScreenSizeInWorldCoordinates.y / baseScreenH;
     }
 
+    // ── [2026-12-01] 가로로 긴 보스방: 고정 범위를 플레이어를 따라 옮김 ──
+    [Header("[2026-12-01] 가로로 긴 보스방 따라가기")]
+    [Tooltip("고정 범위가 플레이어 x 를 따라가는 부드러움 (초)")]
+    public float roomFollowSmooth = 0.25f;
+    float followHalfRange, followBaseX, followCenterX, followVel, followStartTime, followHalfW;
+    bool followSavedAuto, savedAutoRoom;
+    ProCamera2DNumericBoundaries proCamBounds;
+
+    void RestoreAutoRoom()
+    {
+        if (!followSavedAuto || proCamRooms == null) return;
+        proCamRooms.AutomaticRoomActivation = savedAutoRoom;
+        followSavedAuto = false;
+    }
+
+    void UpdateRoomFollow()
+    {
+        if (followHalfRange <= 0f || Time.time < followStartTime || PlayerController.Instance == null) return;
+        if (proCamBounds == null) proCamBounds = GetComponent<ProCamera2DNumericBoundaries>();
+        if (proCamBounds == null) return;
+        float want = Mathf.Clamp(PlayerController.Instance.transform.position.x, followBaseX - followHalfRange, followBaseX + followHalfRange);
+        followCenterX = Mathf.SmoothDamp(followCenterX, want, ref followVel, roomFollowSmooth);
+        var s = proCamBounds.Settings;
+        s.UseNumericBoundaries = true;
+        s.UseLeftBoundary = true;
+        s.UseRightBoundary = true;
+        s.LeftBoundary = followCenterX - followHalfW;
+        s.RightBoundary = followCenterX + followHalfW;
+        proCamBounds.Settings = s;
+    }
+
     void Update()
     {
+        UpdateRoomFollow();   // [2026-12-01]
         if (proCam == null) return;
 
         bool isDashingNow = PlayerController.Instance != null && PlayerController.Instance.IsDashing;
@@ -135,7 +167,9 @@ public class CameraFollow : MonoBehaviour
 
     // ── 방 홀드 (보스방 등에서 플레이어 대신 방 전체를 잡아줄 때, Room.cs에서 호출) ──
     // center: 방을 비출 중심 좌표(월드), viewSize: 화면에 담고 싶은 방의 가로×세로 크기(월드 단위)
-    public void HoldRoom(Vector3 center, Vector2 viewSize)
+    // [2026-12-01] followWidth > 화면 가로: 화면 크기는 그대로 두고, 고정 범위를 플레이어 x 를 따라 옮긴다 (가로로 긴 최종 보스방)
+    //   화면 중심은 center.x ± (followWidth − 화면 가로)/2 안에서만 움직임
+    public void HoldRoom(Vector3 center, Vector2 viewSize, float followWidth = 0f)
     {
         if (proCamRooms == null) return;
 
@@ -145,8 +179,21 @@ public class CameraFollow : MonoBehaviour
         Camera cam = GetComponent<Camera>();
         float aspect = cam != null && cam.aspect > 0.01f ? cam.aspect : 16f / 9f;
         viewSize = new Vector2(Mathf.Max(viewSize.x, viewSize.y * aspect), Mathf.Max(viewSize.y, viewSize.x / aspect));
+
+        // [2026-12-01] 방 안에서 따라가기 준비
+        followHalfRange = followWidth > viewSize.x ? (followWidth - viewSize.x) * 0.5f : 0f;
+        followBaseX = followCenterX = center.x;
+        followVel = 0f;
+        followStartTime = Time.time + 0.35f;   // 방 진입 전환(0.3초)이 끝난 뒤부터
+        if (followHalfRange > 0f)
+        {
+            if (!followSavedAuto) { savedAutoRoom = proCamRooms.AutomaticRoomActivation; followSavedAuto = true; }
+            proCamRooms.AutomaticRoomActivation = false;   // 플레이어가 고정 범위 밖으로 가도 '방에서 나감'으로 보지 않게
+        }
+        else RestoreAutoRoom();
         // ProCamera2D 기준 크기로 바꿈 (2D 카메라가 실제로 그 범위를 보여 주도록)
         viewSize /= k2D;
+        followHalfW = viewSize.x * 0.5f;   // [2026-12-01] ProCamera2D 기준 고정 범위 반폭
 
         // 매번 새로 등록/진입 — 이전에 등록해둔 방이 있으면 지우고 딱 하나만 유지한다.
         proCamRooms.Rooms.Clear();
@@ -161,7 +208,9 @@ public class CameraFollow : MonoBehaviour
     // 방 홀드 해제 — 다시 target을 따라가는 원래 모드로 복귀 (보스 처치 등)
     public void ReleaseRoom()
     {
+        followHalfRange = 0f;   // [2026-12-01]
         if (proCamRooms == null) return;
+        RestoreAutoRoom();   // [2026-12-01]
         proCamRooms.ExitRoom();
     }
 

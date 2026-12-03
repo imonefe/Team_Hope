@@ -1081,12 +1081,12 @@ MonoBehaviour:
   rainBeamSmokeChance: 1
   ricochetSpeed: 17
   returnSpeed: 19
-  batSpeed: 22
+  batSpeed: 17.6
   returnAngle: 35
   ricoTrackTime: 1.5
   ricoLockTime: 0.2
   ricoPortalCount: 3
-  ricoPairCount: 3
+  ricoPairCount: 2
   ricoPairTilt: 0.8
   ricoPairRise: {x: 4, y: 6}
   ricoPortalInterval: 0.12
@@ -1097,7 +1097,7 @@ MonoBehaviour:
   ricoEdgeWidths: 2
   ricoEdgeInset: 0.4
   ricoWallPortalGap: 1.2
-  ricoRelaySpeed: 140
+  ricoRelaySpeed: 112
   ricoWarnDrawTime: 0.5
   ricoWarnHold: 0.2
   ricoDrawHold: 1.2
@@ -1143,7 +1143,7 @@ MonoBehaviour:
   wanderBobSpeed: 0.5
   pushRange: 2
   pushCooldown: 6
-  pushDamage: 0.6
-  pushKnockX: 14
-  pushKnockY: 5
+  pushDamage: 0
+  pushKnockX: 26
+  pushKnockY: 8
   pushBox: {x: 3, y: 2.2}

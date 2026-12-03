@@ -37,6 +37,7 @@ Shader "EventHorizon/FogSphere"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
+            float _EHPauseOffset;   // [2026-12-03] 전역 (PauseClock): 제로포인트로 멈춘 시간
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
                 half _Density, _EdgeSoftness, _NoiseScale, _NoiseContrast;
@@ -92,7 +93,7 @@ Shader "EventHorizon/FogSphere"
                 float rim = pow(1.0 - ndv, _RimPower) * _RimIntensity;            // [2026-11-24] 테두리에서만 빛나는 림라이트
 
                 // 무늬가 _Flow 방향으로 움직이게: 샘플 위치를 반대로 민다
-                float3 p = (i.positionWS - _Flow.xyz * _Time.y) * _NoiseScale;
+                float3 p = (i.positionWS - _Flow.xyz * (_Time.y - _EHPauseOffset)) * _NoiseScale;
                 float fog = Fbm(p);
                 // [2026-11-24] 물결: 흐르는 방향과 수직인 물결선이 노이즈로 휘며 흘러감
                 float warp = Fbm(p * 0.7 + 5.3) * _WaveDistortion;

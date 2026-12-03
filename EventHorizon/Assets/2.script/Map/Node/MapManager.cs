@@ -670,7 +670,7 @@ public class MapManager : PersistentSingleton<MapManager>
         {
             views.Add(new AugmentOfferWindow.CardView
             {
-                header = "전 투", color = ShopColors.Hex("B08CE0"),
+                header = "전 투", color = DoorBaseGray, selectedColor = DoorCombatColor,   // [2026-12-02] 평소 회색, 고르면 전투방 색
                 icon = augmentRoomIcon != null ? augmentRoomIcon : NodeIcon(MapType.Combat),   // [2026-11-28] 전투방 카드 두 장 아이콘 통일 (예전: 모듈 조각 그림)
                 name = "모듈 방",
                 // [2026-11-28] 설정 글 + 규칙 (스테이지마다 다른 글)
@@ -680,7 +680,7 @@ public class MapManager : PersistentSingleton<MapManager>
             });
             views.Add(new AugmentOfferWindow.CardView
             {
-                header = "전 투", color = ShopColors.Gold,
+                header = "전 투", color = DoorBaseGray, selectedColor = DoorCombatColor,
                 icon = statRoomIcon != null ? statRoomIcon : NodeIcon(MapType.Combat),
                 name = "스탯 방",
                 body = DoorBody(stage2 ? "반쯤 살아 있는 정비 설비가 남은 구역. 맞는 부품만 찾으면 몸을 보강할 수 있다."
@@ -713,6 +713,10 @@ public class MapManager : PersistentSingleton<MapManager>
             StartCoroutine(EnterPlannedRoutine(index, next));
         });
     }
+
+    // [2026-12-02] 문 선택(전투방 두 장) 카드 색: 평소 회색, 고른 카드만 전투방 색 (예전: 모듈 방 보라 · 스탯 방 금색으로 서로 달랐음)
+    static readonly Color DoorBaseGray = new Color32(0x8C, 0x87, 0x80, 0xFF);
+    static readonly Color DoorCombatColor = ShopColors.Gold;   // [2026-12-03] 노랑 #E8C15A 너무 진함 → 예전 스탯 방 금색 #E3C27E (요청)
 
     // [2026-11-28] 문 카드 설명: 설정 글(회색) + 빈 줄 + 규칙 한 줄
     static string DoorBody(string flavor, string rule)

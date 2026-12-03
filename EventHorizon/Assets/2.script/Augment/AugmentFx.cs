@@ -682,11 +682,16 @@ public static class AugmentFx
 
     // ══════════════ 대상 표식 · 바닥 범위 ══════════════
 
+    /// <summary>[2026-12-03] 보스급에 붙는 표식의 크기 · 진하기 배율 (1 = 일반 적과 같음)</summary>
+    public static float BossMarkSize = 0.55f, BossMarkAlpha = 0.4f;
+
     /// <summary>대상 표식 (FX_BossSnipeMark 를 키워드 색으로, 대상에 붙어 반복). 반환된 것을 Destroy 하면 사라짐</summary>
     public static GameObject Mark(Transform target, Color c, float scale = 1f, bool loop = true, float yOffset = 0.9f)
     {
         if (target == null) return null;
         float qa = QA; scale = QS(scale); c = QC(c);   // [2026-11-26] 조용한 연출
+        // [2026-12-03] 보스급(중간 보스 · 최종 보스 · 하수인)에 붙는 표식은 작고 옅게 — 보스 몸 위에서 뜻 모를 큰 보랏빛 원으로 보였음
+        if (target.GetComponentInParent<BossController>() != null) { scale *= BossMarkSize; qa *= BossMarkAlpha; }
         GameObject fx;
         var v2 = V2("FX2_Mark");   // [v2] 크게 나타나 조여 듦 · 고리 2겹 + 눈금 + 별빛 · 맥박 (FxMarkMotion)
         if (v2 != null)
@@ -713,7 +718,7 @@ public static class AugmentFx
         }
         else
         {
-            fx = Circle(null, 0.7f * scale, c, 0.05f).gameObject;
+            fx = Circle(null, 0.7f * scale, A(c, c.a * qa), 0.05f).gameObject;
             fx.transform.position = target.position + Vector3.up * yOffset;
         }
         var f = fx.AddComponent<FxFollow>();

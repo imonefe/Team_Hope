@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5798198093065313504
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4675739425838938601}
+  - component: {fileID: 8738453534483356836}
+  - component: {fileID: 2710342120487764199}
+  m_Layer: 0
+  m_Name: Skill_FractureChains
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4675739425838938601
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5798198093065313504}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8738453534483356836
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5798198093065313504}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2d0bcb2638383048b089655a506c8b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  skillType: 0
+  icon: {fileID: 21300000, guid: 7c9d2e33f4a54b7cad1e2f3a4b5c6d81, type: 3}
+  skillName: "\uADE0\uC5F4 \uACB0\uBC15"
+  tier: 2
+  hasKeyword: 1
+  keyword: 1
+  description: "\uADE0\uC5F4\uC5D0\uC11C \uBED7\uC740 \uC0AC\uC2AC\uB85C \uC801\uC744 \uACB0\uBC15\uD558\uACE0 \uB09C\uB3C4\uC9C8\uD569\uB2C8\uB2E4."
+  attackStyle: "\uAC00\uAE4C\uC6B4 \uC801 \uCD5C\uB300 3\uBA85\uC758 \uC704\uC544\uB798\uC5D0 \uADE0\uC5F4\uC744 \uC5F4\uACE0, \uADE0\uC5F4\uC5D0\uC11C \uBED7\uC5B4 \uB098\uC628 \uC0AC\uC2AC\uB85C \uAFF0\uB6AB\uC5B4 \uACB0\uBC15\uD55C \uB4A4 \uB300\uC0C1\uB9C8\uB2E4 30\uBC88 \uBCB1\uB2C8\uB2E4."
+  powerText: '{max}'
+  cooldown: 7.5
+  spawnOffset: {x: 0, y: 0}
+  lifetime: 0
+  flipByFacing: 1
+  snapToGround: 0
+  groundCheckDistance: 20
+  groundClearance: {x: 0.8, y: 1.8}
+  maxSideShift: 3
+  sideShiftStep: 0.25
+  spawnOnLaunch: 0
+  spawnEntries: []
+  isAttackBuff: 0
+  buffDuration: 5
+  buffDamageMultiplier: 1.5
+  buffAnimSpeedMultiplier: 1.3
+  buffAuraPrefab: {fileID: 0}
+  buffExtraHitEffectPrefab: {fileID: 0}
+--- !u!114 &2710342120487764199
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5798198093065313504}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78d1d645fc1540cf9c53440aa2fd1ecd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxTargets: 3
+  screenMargin: 0.3
+  portalOpenTime: 0.35
+  chainShootTime: 0.12
+  chainStagger: 0.04
+  hitsDelay: 0.15
+  hitInterval: 0.08
+  endTime: 0.35
+  totalHits: 30
+  basicAttacksWorth: 15
+  swordMultiplier: 1.3
+  portalPrefab: {fileID: 2099065386350794571, guid: 352d86a0c55047b29c0c6ed4ebf508d2, type: 3}
+  portalScale: 0.6
+  portalGap: 1.2
+  portalAnimSpeed: 3
+  portalHoldAt: 2.4
+  portalAnimLength: 3.5
+  chainPrefab: {fileID: 502567094868276628, guid: 732811559b09439aad43e50875774361, type: 3}
+  chainsPerTarget: 4
+  chainSpread: 0.9
+  chainWidth: 0.2
+  slashPrefabs:
+  - {fileID: 7189544702032346829, guid: 60525d090e271d04b841ca401666818a, type: 3}
+  - {fileID: 7189544702032346829, guid: 55cee28e584fed44da8ae6365ef19055, type: 3}
+  - {fileID: 7189544702032346829, guid: 1dc4ae614cc74144bae2c2e282ad129b, type: 3}
+  slashSize: 4.5
+  slashOnOuterEdge: 1
+  slashContactRange: {x: 0.35, y: 0.85}
+  slashJitter: 0.35
+  slashLifetime: 0.7
+  bindSfx: {fileID: 8300000, guid: fb5f0005a1b24c3d9e8f7a6b5c4d3e25, type: 3}
+  hitSfx: {fileID: 8300000, guid: a0facd5246cc4f2cbaffe9b27ea53f26, type: 3}
+  hitSfxEvery: 3

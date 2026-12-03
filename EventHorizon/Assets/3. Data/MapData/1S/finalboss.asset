@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 163d3dca2f53def4bbd56b83a0cc5407, type: 3}
+  m_Name: finalboss
+  m_EditorClassIdentifier: 
+  description: "\uBC29 \uD55C\uAC00\uC6B4\uB370, \uD669\uAE08 \uACE0\uB9AC\uB97C \uB4F1\uC9C4 \uCD5C\uC885 \uBCF4\uC2A4\uAC00 \uAE30\uB2E4\uB9B0\uB2E4. (1\uD398\uC774\uC988 \uC2DC\uD5D8\uD310)"
+  displayName: "\uCD5C\uC885 \uBCF4\uC2A4"
+  tier: 0
+  type: 0
+  roomPrefabs:
+  - {fileID: 8548028022454420013, guid: 8b79b4eca75a481eac9150e7b4062acc, type: 3}

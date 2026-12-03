@@ -29,8 +29,18 @@ public class GameOverUI : MonoBehaviour
     [Header("제목 (2026-11-21) — 게임 클리어 때 바뀜")]
     public TMP_Text titleText;
     [Tooltip("켜 둔 마지막 스테이지를 끝냈을 때 제목")]
-    public string clearTitle = "Thank you for playing.";
+    public string clearTitle = "ALL CLEAR";   // [2026-12-03] "Thank you for playing." 삭제 (요청) → 진행 칸 연출 제목과 같게. 비우면 클리어 때 제목 줄을 숨김
+    [Tooltip("[2026-12-03] 클리어 때 제목 색 (금색)")]
+    public Color clearTitleColor = new Color32(0xE3, 0xC2, 0x7E, 0xFF);
     string gameOverTitle;
+    Color gameOverTitleColor = Color.white;
+
+    [Header("결과 창 전 연출 (2026-12-03 · 진행 칸 채우기)")]
+    [Tooltip("DimBackground/RouteIntro. 비우면 자식에서 찾음. 없거나 스테이지 순서가 없으면 연출 없이 바로 결과 창")]
+    public GameOverRouteIntro routeIntro;
+    [Tooltip("연출 뒤 결과 창이 나타나는 시간 (실제 시간 초)")]
+    public float panelIn = 0.45f;
+    bool introRunning;
 
     [Header("버튼")]
     public Button retryButton;
@@ -66,7 +76,7 @@ public class GameOverUI : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        if (titleText != null) gameOverTitle = titleText.text;   // [2026-11-21] 원래 제목 (GAME OVER) 기억
+        if (titleText != null) { gameOverTitle = titleText.text; gameOverTitleColor = titleText.color; }   // [2026-11-21] 원래 제목 (GAME OVER) 기억 · [2026-12-03] 색도
         gameObject.SetActive(false);
 
         if (retryButton != null)
@@ -94,13 +104,52 @@ public class GameOverUI : MonoBehaviour
     }
 
     /// <summary>게임오버 시 CharacterManager.GameOver()에서 호출. finalStats는 마지막으로 죽은 캐릭터의 Stats.</summary>
-    public void Show(Stats finalStats)
+    public void Show(Stats finalStats) => Open(finalStats, false);
+
+    /// <summary>[2026-12-03] 게임오버 · 클리어 공용: 결과 창 채우기 → (진행 칸 연출 →) 결과 창</summary>
+    void Open(Stats finalStats, bool clear)
     {
-        if (titleText != null && gameOverTitle != null) titleText.text = gameOverTitle;   // [2026-11-21]
+        if (introRunning) return;
+        if (titleText != null && gameOverTitle != null) { titleText.text = gameOverTitle; titleText.color = gameOverTitleColor; titleText.gameObject.SetActive(true); }   // [2026-11-21] · [2026-12-03] 클리어 때 바꾼 제목 되돌림
         gameObject.SetActive(true);
         GamePause.Push(GamePause.GameOver);
-        StartCoroutine(SelectRetryLater());   // [2026-12-02] 키보드로 바로 다시하기
+        FillTexts(finalStats);
+        if (clear) ApplyClearTexts();
 
+        // [2026-12-03] 결과 창 전 '진행 칸 채우기' 연출
+        if (routeIntro == null) routeIntro = GetComponentInChildren<GameOverRouteIntro>(true);
+        if (routeIntro != null && GameOverRouteIntro.CanPlay) StartCoroutine(IntroThenPanel(clear));
+        else StartCoroutine(SelectRetryLater());   // [2026-12-02] 키보드로 바로 다시하기
+    }
+
+    System.Collections.IEnumerator IntroThenPanel(bool clear)
+    {
+        introRunning = true;
+        Transform dimT = transform.Find("DimBackground");
+        Image dim = dimT != null ? dimT.GetComponent<Image>() : null;
+        float dimAlpha = dim != null ? dim.color.a : 0.92f;
+        Transform panelT = dimT != null ? dimT.Find("Panel") : null;
+        CanvasGroup panel = null;
+        if (panelT != null) { panel = panelT.GetComponent<CanvasGroup>(); if (panel == null) panel = panelT.gameObject.AddComponent<CanvasGroup>(); }
+        if (panel != null) { panel.alpha = 0f; panel.interactable = false; panel.blocksRaycasts = false; }
+
+        yield return routeIntro.Play(clear, dim);
+
+        for (float t = 0f; t < panelIn; t += Time.unscaledDeltaTime)
+        {
+            float k = Mathf.SmoothStep(0f, 1f, t / panelIn);
+            if (panel != null) panel.alpha = k;
+            if (dim != null) { var c = dim.color; c.a = Mathf.Lerp(1f, dimAlpha, k); dim.color = c; }
+            yield return null;
+        }
+        if (panel != null) { panel.alpha = 1f; panel.interactable = true; panel.blocksRaycasts = true; }
+        if (dim != null) { var c = dim.color; c.a = dimAlpha; dim.color = c; }
+        introRunning = false;
+        StartCoroutine(SelectRetryLater());
+    }
+
+    void FillTexts(Stats finalStats)
+    {
         float playTime = RunManager.Instance != null ? RunManager.Instance.GetPlayTime() : 0f;
         int enemies = RunManager.Instance != null ? RunManager.Instance.EnemiesKilled : 0;
         int bosses = RunManager.Instance != null ? RunManager.Instance.BossesKilled : 0;
@@ -186,10 +235,11 @@ public class GameOverUI : MonoBehaviour
     }
 
     /// <summary>[2026-11-21] 게임 클리어 — 같은 화면을 'Thank you for playing.' 제목으로 띄운다 (MapManager.GameClear)</summary>
-    public void ShowClear(Stats finalStats)
+    public void ShowClear(Stats finalStats) => Open(finalStats, true);
+
+    void ApplyClearTexts()
     {
-        Show(finalStats);
-        if (titleText != null) titleText.text = clearTitle;
+        if (titleText != null) { titleText.text = clearTitle; titleText.color = clearTitleColor; titleText.gameObject.SetActive(!string.IsNullOrEmpty(clearTitle)); }   // [2026-12-03] 비면 숨김 · 금색
         if (subtitleText != null)
         {
             float playTime = RunManager.Instance != null ? RunManager.Instance.GetPlayTime() : 0f;

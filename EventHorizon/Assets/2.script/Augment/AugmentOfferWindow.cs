@@ -71,6 +71,10 @@ public class AugmentOfferWindow : ShopWindow
         public Vector2 basePos;          // [2026-11-24] 등장 연출이 돌아올 원래 자리
         public Tween scaleTween;         // [2026-11-24] 선택 확대 · 축소
         public int shownSel = -1;        // 마지막으로 적용한 선택 상태 (-1 = 아직 없음, 0 = 아님, 1 = 선택)
+        // [2026-12-02] 스탯 카드 추가 옵션 띠 (Body/OptionBand — 프리팹에 있음, 없으면 무시)
+        public GameObject optionBand;
+        public Image optionBandBg, optionBandLine;
+        public TMP_Text optionLabel, optionText;
     }
 
     class OwnedRow
@@ -91,6 +95,8 @@ public class AugmentOfferWindow : ShopWindow
         public string body;          // 가운데 설명 (리치 텍스트)
         public string footerLeft;    // 아래 왼쪽 (예: 대가)
         public string footerRight;   // 아래 오른쪽
+        public string option;        // [2026-12-02] 아래 '추가 옵션' 띠 글 (비우면 띠 숨김)
+        public Color selectedColor = Color.clear;   // [2026-12-02] 고른 카드일 때만 쓰는 색 (투명이면 color 그대로) — 문 선택 카드: 평소 회색, 고르면 전투방 색
     }
 
     readonly Card[] cards = new Card[CardCount];
@@ -161,6 +167,15 @@ public class AugmentOfferWindow : ShopWindow
             c.levelValues = Txt(body, "LevelValues");
             c.footerLeft = Txt(body, "FooterLeft");
             c.footerRight = Txt(body, "FooterRight");
+            var band = body.Find("OptionBand");   // [2026-12-02]
+            if (band != null)
+            {
+                c.optionBand = band.gameObject;
+                c.optionBandBg = band.GetComponent<Image>();
+                c.optionBandLine = band.Find("TopLine")?.GetComponent<Image>();
+                c.optionLabel = Txt(band, "OptionLabel");
+                c.optionText = Txt(band, "OptionText");
+            }
             for (int k = 0; k < 2; k++)
             {
                 var ch = body.Find($"Chip_{k}");
@@ -679,7 +694,7 @@ public class AugmentOfferWindow : ShopWindow
         float w = 1f;
         if (owned == null || it.keywords == null) return w;
         foreach (var k in it.keywords)
-            if ((int)k < owned.Length && owned[(int)k] > 0) w += keywordWeight;
+            if (!AugmentRules.IsSub(k) && (int)k < owned.Length && owned[(int)k] > 0) w += keywordWeight;
         return w;
     }
 
@@ -757,6 +772,7 @@ public class AugmentOfferWindow : ShopWindow
             SetText(c.levelValues, string.IsNullOrEmpty(lv) ? "" : $"강화  {lv}");
             SetText(c.footerLeft, "");
             SetText(c.footerRight, KeywordDelta(d, counts));
+            if (c.optionBand != null) c.optionBand.SetActive(false);   // [2026-12-02] 사이버웨어 카드엔 옵션 띠 없음
         }
 
         // 선택 표시 화살표
@@ -847,8 +863,9 @@ public class AugmentOfferWindow : ShopWindow
             bool sel = i == selected;
             ApplySelectScale(c, sel);
             if (c.selectFrame != null) c.selectFrame.SetActive(sel);
-            if (c.border != null) c.border.color = v.color;
-            if (c.header != null) c.header.color = v.color;
+            Color col = sel && v.selectedColor.a > 0f ? v.selectedColor : v.color;   // [2026-12-02]
+            if (c.border != null) c.border.color = col;
+            if (c.header != null) c.header.color = col;
             SetText(c.headerText, v.header);
             if (c.icon != null) { c.icon.sprite = v.icon; c.icon.enabled = v.icon != null; }
             SetText(c.name, v.name);
@@ -859,9 +876,24 @@ public class AugmentOfferWindow : ShopWindow
             SetText(c.levelValues, "");
             SetText(c.footerLeft, v.footerLeft ?? "");
             SetText(c.footerRight, v.footerRight ?? "");
+            ApplyOptionBand(c, v);
         }
         if (arrow != null && selected >= 0 && selected < CardCount && cards[selected] != null)
             arrow.anchoredPosition = new Vector2(cards[selected].basePos.x, arrow.anchoredPosition.y);
+    }
+
+    /// <summary>[2026-12-02] 카드 맨 아래 '추가 옵션' 띠 — 바탕은 카드 몸통 색에 등급 색을 20% 섞고, 위 선 · 라벨은 등급 색</summary>
+    static readonly Color OptionBodyColor = new Color32(0x1E, 0x1B, 0x17, 0xFF);
+    void ApplyOptionBand(Card c, CardView v)
+    {
+        if (c.optionBand == null) return;
+        bool on = !string.IsNullOrEmpty(v.option);
+        c.optionBand.SetActive(on);
+        if (!on) return;
+        if (c.optionBandBg != null) c.optionBandBg.color = Color.Lerp(OptionBodyColor, v.color, 0.2f);
+        if (c.optionBandLine != null) c.optionBandLine.color = v.color;
+        if (c.optionLabel != null) c.optionLabel.color = Color.Lerp(v.color, Color.white, 0.45f);
+        SetText(c.optionText, v.option);
     }
 
     /// <summary>[2026-11-26] 증강 파편 칸의 그림 (다음 방 카드 '사이버웨어 방' 아이콘으로 씀)</summary>

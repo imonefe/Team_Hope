@@ -25,6 +25,10 @@ public static class SkillSfx
     public static void Play(AudioClip clip, float volume, float pitchJitter, SfxTier tier, string group = null)
         => SfxBus.Play(clip, volume, pitchJitter, tier, group, null);
 
+    /// <summary>[2026-12-03] 기준 음높이를 정해서 재생 (1 = 원래, 0.8 = 낮게)</summary>
+    public static void PlayPitched(AudioClip clip, float volume, float pitch, float pitchJitter = 0f)
+        => SfxBus.Play(clip, volume, pitchJitter, SfxTier.Action, null, null, pitch);
+
     /// <summary>목록에서 무작위 하나 (비어 있으면 null)</summary>
     public static AudioClip Pick(AudioClip[] clips)
     {
@@ -75,7 +79,7 @@ public class SfxBus : MonoBehaviour
     }
 
     /// <summary>position 을 주면 그 자리에서 3D 로 재생 (타격음 — 예전 PlayClipAtPoint 와 같은 거리 감쇠)</summary>
-    public static void Play(AudioClip clip, float volume, float pitchJitter, SfxTier tier, string group, Vector3? position)
+    public static void Play(AudioClip clip, float volume, float pitchJitter, SfxTier tier, string group, Vector3? position, float basePitch = 1f)   // [2026-12-03] basePitch: 기준 음높이 (1 = 원래)
     {
         if (clip == null) return;
         var b = I;
@@ -90,7 +94,7 @@ public class SfxBus : MonoBehaviour
         var src = go.AddComponent<AudioSource>();
         src.playOnAwake = false;
         src.spatialBlend = position.HasValue ? 1f : 0f;
-        src.pitch = 1f + (pitchJitter > 0f ? Random.Range(-pitchJitter, pitchJitter) : 0f);
+        src.pitch = Mathf.Max(0.1f, basePitch + (pitchJitter > 0f ? Random.Range(-pitchJitter, pitchJitter) : 0f));
         float baseVol = Mathf.Clamp01(volume) * GameSettings.SfxVolume;
         src.volume = baseVol * (tier == SfxTier.Critical ? 1f : b.duck);
         src.clip = clip;

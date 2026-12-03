@@ -56,7 +56,7 @@ public class TutorialController : MonoBehaviour
         [TextArea(2, 3)] public string guideAugment;
         [Tooltip("[2026-11-21] CombatBasics: 증강을 고른 뒤 인벤토리 안내")]
         [TextArea(2, 3)] public string guideInventory;
-        [Tooltip("[2026-11-25] CombatBasics: 인벤토리를 연 뒤 키워드 설명 (인벤토리를 닫으면 구간 끝)")]
+        [Tooltip("[2026-11-25] CombatBasics: 인벤토리를 연 뒤 키워드 설명 (인벤토리를 닫으면 구간 끝). [2026-12-02] || 로 나누면 앞 글을 먼저 띄우고 keywordSecondDelay 초 뒤 뒤 글로 바꿈")]
         [TextArea(2, 4)] public string guideKeyword;
         public Condition condition;
         [Tooltip("이 구간을 통과하면 꺼지는 막이")]
@@ -102,6 +102,8 @@ public class TutorialController : MonoBehaviour
     [Tooltip("[2026-11-20] 키 안내 줄 색 · 크기(%)")]
     public Color keyHintColor = new Color(0.56f, 0.72f, 0.87f, 1f);
     public int keyHintSizePercent = 85;
+    [Tooltip("[2026-12-02] 키워드 설명(guideKeyword)을 || 로 나눴을 때, 앞 글을 보여 주는 시간 (초, 실제 시간 — 인벤토리가 시간을 멈춰도 흐름)")]
+    public float keywordSecondDelay = 4f;
 
     [Header("통신창 안내 (2026-11-18 추가)")]
     [Tooltip("통신창 머리글에 나오는 이름. 아직 정체를 모르므로 ???")]
@@ -133,6 +135,9 @@ public class TutorialController : MonoBehaviour
     bool attackDone;  // [2026-11-21] AttackSkillPause 용 (허수아비를 다 때렸는지)
     int phase;        // [2026-11-21] CombatBasics 진행 단계 0 공격 · 1 스킬 · 2 무기 교체 · 3 퍼즈 켜기 · 4 퍼즈 중 · 5 증강 고르기 · 6 인벤토리 열기 · 7 인벤토리 안 키워드 설명 [2026-11-25]
     Sequence keywordPulse;   // [2026-11-25] 7단계: 인벤토리 키워드 아이콘 깜빡임
+    int keywordPart;          // [2026-12-02] 7단계 키워드 설명 중 몇 번째 글인지 (|| 로 나눈 것)
+    bool keywordGap;          // [2026-12-02] 앞 글을 내리고 다음 글을 띄우기 전 잠깐 비운 상태
+    float keywordPartAt;      // [2026-12-02] 지금 글(또는 빈 틈)을 띄운 실제 시각
     // [2026-11-26] 줄 전체 → 키워드 아이콘 하나하나가 각자 제자리에서 커졌다 작아짐
     readonly List<Transform> pulseTargets = new List<Transform>();
     readonly List<Vector3> pulseBaseScales = new List<Vector3>();
@@ -248,7 +253,17 @@ public class TutorialController : MonoBehaviour
         if (s != null && s.condition == Condition.AugmentAndInventory && AugmentSandbox.GainedCount > 0 && !string.IsNullOrEmpty(s.guide2))
             text = s.guide2;
         if (s != null && s.condition == Condition.CombatBasics)
+        {
+            // [2026-12-02] 모듈 고르기 단계(5) 안내를 비워 두면 영복 통신창을 내림 (다른 단계 글로 대신 채우지 않음)
+            if (phase == 5 && string.IsNullOrEmpty(s.guideAugment))
+            {
+                if (titleText != null) titleText.text = $"{index + 1} / {steps.Count}  {s.title}";
+                if (guideText != null) guideText.text = "";
+                YoungbokChatter.HideGuide();
+                return;
+            }
             text = PhaseText(s);
+        }
         string line = WithHint(Keys(text), s);
         if (titleText != null) titleText.text = s != null ? $"{index + 1} / {steps.Count}  {s.title}" : doneTitle;
         if (guideText != null) guideText.text = line;
@@ -268,13 +283,40 @@ public class TutorialController : MonoBehaviour
             case 4: return Pick(s.guidePaused, s.guide3);
             case 5: return Pick(s.guideAugment, s.guide);
             case 6: return Pick(s.guideInventory, s.guide);
-            default: return Pick(s.guideKeyword, s.guideInventory);
+            default:
+            {
+                // [2026-12-02] 대사 피드백: 키워드 설명이 너무 길다 → || 로 나눠 차례로 (앞 글 몇 초 → 잠깐 내림 → 뒤 글)
+                string kw = Pick(s.guideKeyword, s.guideInventory);
+                if (string.IsNullOrEmpty(kw) || !kw.Contains("||")) return kw;
+                string[] parts = kw.Split(new[] { "||" }, System.StringSplitOptions.None);
+                return parts[Mathf.Clamp(keywordPart, 0, parts.Length - 1)].Trim();
+            }
+        }
+    }
+
+    // [2026-12-02] 키워드 설명을 || 로 나눴으면: 앞 글 keywordSecondDelay 초 → 통신창 내림 0.35초 → 다음 글
+    void TickKeywordParts(Step s)
+    {
+        if (string.IsNullOrEmpty(s.guideKeyword) || !s.guideKeyword.Contains("||")) return;
+        int count = s.guideKeyword.Split(new[] { "||" }, System.StringSplitOptions.None).Length;
+        if (keywordPart >= count - 1 && !keywordGap) return;
+        float since = Time.unscaledTime - keywordPartAt;
+        if (!keywordGap && since >= keywordSecondDelay)
+        {
+            keywordGap = true; keywordPartAt = Time.unscaledTime;
+            YoungbokChatter.HideGuide();
+        }
+        else if (keywordGap && since >= 0.35f)
+        {
+            keywordGap = false; keywordPart++; keywordPartAt = Time.unscaledTime;
+            RefreshText();
         }
     }
 
     void SetPhase(int p)
     {
         phase = p;
+        if (p == 7) { keywordPart = 0; keywordGap = false; keywordPartAt = Time.unscaledTime; }   // [2026-12-02]
         RefreshText();
         // [2026-11-25] 7단계(인벤토리 안 키워드 설명) 동안 키워드 아이콘 줄이 은은하게 커졌다 작아짐 — 어디를 보라는지
         StopKeywordPulse();
@@ -350,6 +392,8 @@ public class TutorialController : MonoBehaviour
     {
         Step s = Current;
         if (s == null) return;
+        // [2026-12-02] 키워드 설명 나눠 띄우기 — 인벤토리가 열려 플레이어를 못 찾는 프레임에도 돌도록 맨 앞에서
+        if (!waitingStart && phase == 7 && s.condition == Condition.CombatBasics) TickKeywordParts(s);
         if (player == null || !player.isActiveAndEnabled) player = FindPlayer();
         if (player == null) return;
 

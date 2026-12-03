@@ -107,6 +107,8 @@ public class YoungbokChatter : MonoBehaviour
     readonly HashSet<string> onceRoom = new HashSet<string>();
 
     Room currentRoom;
+    bool inBossRoom;   // [2026-12-03] 보스가 있는 방(최종 보스 · 중간 보스)에서는 잡담 통신을 띄우지 않음
+    bool CheckBossRoom() => currentRoom != null && (currentRoom.isBossRoom || currentRoom.GetComponentInChildren<BossController>() != null);
     int lastEnemyCount;
     bool sawEnemiesInRoom;
     int lastHp = -1;
@@ -373,10 +375,10 @@ public class YoungbokChatter : MonoBehaviour
         sawEnemiesInRoom = false;
         HideNow();
 
+        inBossRoom = CheckBossRoom();   // [2026-12-03]
         if (room == null) return;
-        if (room.isBossRoom)
-            StartCoroutine(SayLater(1.0f, LineBossRoom, true, "bossroom"));
-        else if (room.GetComponentInChildren<MonsterSpawner>() != null && !onceRun.Contains("firstbattle"))
+        if (inBossRoom) return;   // [2026-12-03] 보스방에서는 영복 통신 없음 (보스방 입장 대사 포함)
+        if (room.GetComponentInChildren<MonsterSpawner>() != null && !onceRun.Contains("firstbattle"))
             StartCoroutine(SayLater(1.2f, LineFirstBattle, false, "firstbattle"));
     }
 
@@ -427,6 +429,8 @@ public class YoungbokChatter : MonoBehaviour
         pollTimer = PollInterval;
 
         PollMap();
+        inBossRoom = CheckBossRoom();   // [2026-12-03] 보스가 나중에 생기는 방도 잡음
+        if (inBossRoom && showing && !guideMode && !storyShowing && Time.unscaledTime > bossTipUntil) HideNow();   // 떠 있던 잡담은 내림
         if (pc == null) return;
         PollEnemies();
         PollHp(pc);
@@ -496,6 +500,7 @@ public class YoungbokChatter : MonoBehaviour
     static bool IsBlockedIgnoringPause()
     {
         if (CutsceneSequencer.IsAnyPlaying) return true;
+        if (LobbyIntroDialogue.WaitingStory) return true;   // [2026-12-02] 로비 메인 스토리 대화가 열리기 전
         if (NPC.AnyTalking) return true;
         if (ControlsGuidePopup.IsShowing) return true;
         if (GamePause.Has(GamePause.Menu) || GamePause.Has(GamePause.GameOver)) return true;   // ESC 메뉴 · 게임오버는 여전히 가림
@@ -505,6 +510,7 @@ public class YoungbokChatter : MonoBehaviour
     static bool IsBlocked(bool allowOverMap)
     {
         if (CutsceneSequencer.IsAnyPlaying) return true;
+        if (LobbyIntroDialogue.WaitingStory) return true;   // [2026-12-02] 로비 메인 스토리 대화가 열리기 전
         if (NPC.AnyTalking) return true;
         if (ControlsGuidePopup.IsShowing) return true;   // [2026-11-11] 조작법 창이 떠 있는 동안은 말하지 않음
         bool mapOpen = MapManager.Instance != null && MapManager.Instance.IsMapOpen;
@@ -513,11 +519,32 @@ public class YoungbokChatter : MonoBehaviour
         return false;
     }
 
+    // ════════════════ [2026-12-03 추가] 보스전 기믹 안내 ════════════════
+    // 보스방에서는 잡담 · 스토리 통신이 꺼져 있으므로, 기믹 안내만 이 통로로 띄운다 (떠 있던 줄은 덮어씀)
+    float bossTipUntil = -1f;
+
+    /// <summary>보스전 기믹 안내 한 줄. 실제로 띄웠으면 true (대화 · 컷신 · 메뉴 중이면 false)</summary>
+    public static bool BossTip(string line)
+    {
+        var c = Ensure();
+        if (c == null || string.IsNullOrEmpty(line) || c.root == null || c.guideMode) return false;
+        if (IsBlocked(false)) return false;
+        if (c.header != null) c.header.text = DefaultHeader;
+        if (c.portraitImg != null) c.portraitImg.color = FaceColor;
+        c.SetText(line);
+        c.showingAllowedOverMap = false;
+        if (c.playing != null) c.StopCoroutine(c.playing);
+        c.playing = c.StartCoroutine(c.Run(line.Length));
+        c.bossTipUntil = Time.unscaledTime + 7f;
+        return true;
+    }
+
     /// <summary>대사를 띄운다. 실제로 띄웠으면 true.</summary>
     bool Say(string line, bool priority, bool allowOverMap = false)
     {
         if (string.IsNullOrEmpty(line) || root == null) return false;
         if (guideMode) return false;
+        if (inBossRoom) return false;   // [2026-12-03] 보스방에서는 잡담 통신 없음
         if (storyShowing) return false;   // [2026-11-20] 스토리 통신이 떠 있는 동안은 잡담이 덮어쓰지 않음   // [2026-11-18] 튜토리얼 안내가 떠 있는 동안은 잡담 안 함
         if (IsBlocked(allowOverMap)) return false;
         if (!priority && (showing || Time.unscaledTime - lastEndTime < MinGap)) return false;

@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_FBRope_Band
+  m_Shader: {fileID: 4800000, guid: 752971d36a7e45c48450ad2c40748962, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _DecoPeriod: 1.4
+    - _DiamondSize: 1
+    - _DotSize: 0.13
+    - _EdgeSoft: 0.04
+    - _Grain: 0.08
+    - _HalfWidth: 0.21
+    - _InnerY: 0.34
+    - _LineWidth: 0.036
+    - _MidY: 0.72
+    - _Opacity: 0.7
+    - _OuterY: 0.9
+    m_Colors:
+    - _BaseCenter: {r: 0.21, g: 0.155, b: 0.11, a: 1}
+    - _BaseColor: {r: 0.14, g: 0.1, b: 0.075, a: 1}
+    - _DecoColor: {r: 1.15, g: 0.84, b: 0.4, a: 1}
+  m_BuildTextureStacks: []

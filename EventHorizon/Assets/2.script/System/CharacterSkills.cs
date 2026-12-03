@@ -7,6 +7,9 @@ using UnityEngine;
 ///
 /// 슬롯 배정 규칙 (AcquireSkill 사용 시 자동 적용):
 ///  - 0번 슬롯: 무기 스킬(Skill.SkillType.Weapon) 전용. 새로 획득하면 이전 것을 덮어쓴다.
+///    [2026-12-03] 무기 스킬은 무기마다 하나씩 정해져 있고(WeaponData.weaponSkill — 검 · 망치 · 건틀릿),
+///    무기를 바꿀 때마다 PlayerController.SwitchWeapon 이 SetWeaponSkill 로 0번 칸을 그 무기의 스킬로 바꾼다.
+///    재사용 대기는 스킬마다 따로 기억한다 (무기를 바꿨다 돌아와도 남은 대기 시간이 이어짐).
 ///  - 1번 슬롯: 일반 스킬(Skill.SkillType.Normal) 하나. 차 있으면 상점에서 팔고 새로 사야 한다.
 /// 특정 슬롯에 직접 지정하고 싶다면 SetSkill(slot, prefab)을 그대로 사용하면 된다.
 ///
@@ -27,6 +30,8 @@ public class CharacterSkills : MonoBehaviour
 
     // 슬롯별 쿨타임 종료 시각
     float[] cooldownEndTime = new float[SlotCount];
+    // [2026-12-03] 무기 스킬별 쿨타임 종료 시각 (무기를 바꿔 0번 칸에서 빠져 있는 동안에도 기억)
+    readonly System.Collections.Generic.Dictionary<Skill, float> weaponCooldownEnd = new System.Collections.Generic.Dictionary<Skill, float>();
 
     void Awake()
     {
@@ -124,6 +129,22 @@ public class CharacterSkills : MonoBehaviour
         if (slot < 0 || slot >= skillSlots.Length) return;
         skillSlots[slot] = prefab;
         cooldownEndTime[slot] = 0f;
+    }
+
+    /// <summary>
+    /// [2026-12-03] 무기를 바꿨을 때: 0번 칸(A키)을 그 무기의 고유 스킬로 바꾼다 (null 이면 빈 칸).
+    /// 빠지는 스킬의 남은 재사용 대기는 기억해 두었다가, 그 무기로 돌아오면 이어서 적용한다
+    /// (무기를 바꿨다 돌아오는 것으로 재사용 대기를 없앨 수 없게).
+    /// </summary>
+    public void SetWeaponSkill(Skill prefab)
+    {
+        if (skillSlots == null || skillSlots.Length == 0) return;
+        Skill old = skillSlots[0];
+        if (old == prefab) return;
+        if (old != null) weaponCooldownEnd[old] = cooldownEndTime[0];
+        skillSlots[0] = prefab;
+        float end;
+        cooldownEndTime[0] = prefab != null && weaponCooldownEnd.TryGetValue(prefab, out end) ? end : 0f;
     }
 
     /// <summary>

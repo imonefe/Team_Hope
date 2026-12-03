@@ -48,7 +48,7 @@ public partial class AugmentRuntime
         if (pc == null) return;
 
         // 잔상 5: 점프 · 대시 연속 사용 +1
-        int extra = Kw(AugmentKeyword.Afterimage) >= AugmentRules.Stage3 ? 1 : 0;
+        int extra = 0;   // [2026-12-03] 서브 잔상: 예전 5개 '점프 · 대시 1번 더' 없앰
         pc.bonusJumps = extra;
         pc.bonusDashes = extra;
 
@@ -65,7 +65,7 @@ public partial class AugmentRuntime
     {
         if (HpRatioP() > 0.5f) return 1f;
         float add = 0f;
-        if (Kw(AugmentKeyword.Overload) >= AugmentRules.Stage3) add += 0.30f;
+        // [2026-12-03] 서브 과부하: 예전 5개 '몸 · 범위 1.3배' 없앰
         int lv = L("과부하 퓨즈");
         if (lv > 0) add += ByLevel(lv, 0.15f, 0.20f, 0.25f);
         return Mathf.Min(1.4f, 1f + add);
@@ -80,7 +80,7 @@ public partial class AugmentRuntime
         pc.visualScale = bodyCur;
         // [2026-11-26] 과부하 퓨즈만으로 커졌고 그 퓨즈가 일반 등급이면 조용하게 (커질 때 흔들림 · 번쩍임 없음, 맥동 없음 — 몸 크기 변화만)
         if (target > 1.01f && before <= 1.01f) Proc("과부하 퓨즈");   // [2026-11-28] 커지는 순간 = 발동
-        bool quiet = IsCommon("과부하 퓨즈") && Kw(AugmentKeyword.Overload) < AugmentRules.Stage3;
+        bool quiet = IsCommon("과부하 퓨즈");
         if (target > 1.01f && before <= 1.01f && !quiet) { AugmentFx.BodyFlash(pc, COverload, 0.8f, 0.35f); CameraFollow.Shake(0.12f, 0.15f); }
         // 커져 있는 동안 몸이 분홍으로 맥동 (따로 이펙트를 띄우지 않음)
         if (bodyCur > 1.02f && !paused)
@@ -605,7 +605,8 @@ public partial class AugmentRuntime
         bool stopped = false;
         if (Mathf.Approximately(Time.timeScale, 1f) && !Paused) { Time.timeScale = stopScale; stopped = true; }
         yield return new WaitForSecondsRealtime(0.08f);
-        if (stopped && Mathf.Approximately(Time.timeScale, stopScale)) Time.timeScale = 1f;
+        // [2026-12-03] 그 사이 다른 연출(참격 잠깐 멈춤 등)이 속도를 바꿨어도, 창 · 컷신 · 보스 슬로모션이 아니면 정상 속도로 되돌림 (느린 채로 굳던 것)
+        if (stopped && !GamePause.IsPaused && !BossSlowMotion.IsPlaying && !CutsceneSequencer.IsAnyPlaying && Time.timeScale < 1f) Time.timeScale = 1f;
         if (h != null && !h.IsDead) AbilityHit(h, 99f, PPos, 4f, 2f);
         executing.Remove(h);
     }

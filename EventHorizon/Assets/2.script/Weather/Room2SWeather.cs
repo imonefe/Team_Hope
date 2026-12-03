@@ -318,7 +318,7 @@ public class Room2SWeather : MonoBehaviour
     void Update()
     {
         if (!Application.isPlaying || inputBroken) return;
-        try { if (Input.GetKeyDown(panelToggleKey)) panelOpen = !panelOpen; }   // [2026-11-29] panelKey → panelToggleKey
+        try { if (false /* [2026-12-03] 조절 창 단축키 제거 */) panelOpen = !panelOpen; }   // [2026-11-29] panelKey → panelToggleKey
         catch { inputBroken = true; }   // 새 Input System 만 쓰는 프로젝트면 패널 키만 포기
     }
 
@@ -2047,6 +2047,11 @@ public class Room2SWeather : MonoBehaviour
                 "nearFrontHeightMul: " + atmo.nearFrontHeightMul.ToString("0.###");
             Debug.Log("[Room2SWeather] 전광판 · 근경 안개 값을 클립보드에 복사했습니다 (Room2SAtmosphere 컴포넌트에 같은 값을 넣으면 됩니다).");
         }
+        if (GUILayout.Button("전광판 · 근경 안개 값 붙여넣기 (텍스트)"))   // [2026-12-03] 복사한 글을 그대로 다시 넣기 (플레이 중 바로 적용)
+        {
+            string sk; int n = TextValuePaste.Apply(atmo, GUIUtility.systemCopyBuffer, out sk);
+            Debug.Log("[Room2SWeather] 전광판 · 근경 안개 값 " + n + "개를 붙여넣었습니다." + (sk.Length > 0 ? " (건너뜀: " + sk + ")" : "") + " 플레이를 끄면 사라지니, 끈 뒤 컴포넌트 우클릭 → '클립보드의 … 붙여넣기 (텍스트)' 로 저장하세요.");
+        }
         GUILayout.Label("전광판 · 근경 안개 값은 날씨와 무관한 공통 값이고, 플레이를 끄면 사라집니다. 마음에 드는 값은 위 버튼으로 복사해 두세요.");
         showDepthDebug = GUILayout.Toggle(showDepthDebug, "안개 거리 진단 보기 (모델 · 안개 겹이 카메라에서 얼마나 떨어졌는지)");   // [2026-11-29] 안개 문제 찾을 때 쓰는 확인용
         if (showDepthDebug) GUILayout.Label(atmo.DebugDepthInfo);
@@ -2102,6 +2107,11 @@ public class Room2SWeather : MonoBehaviour
                 "\nfarVeilBright: " + Fv(bright.farVeilBright) + "\nglowBright: " + Fv(bright.glowBright);
             Debug.Log("[Room2SWeather] 밝기 값을 클립보드에 복사했습니다 (Room2S Brightness 컴포넌트에 같은 값을 넣으면 됩니다).");
         }
+        if (GUILayout.Button("밝기 값 붙여넣기"))   // [2026-12-03] 복사한 글을 그대로 다시 넣기 (플레이 중 바로 적용)
+        {
+            string sk; int n = TextValuePaste.Apply(bright, GUIUtility.systemCopyBuffer, out sk);
+            Debug.Log("[Room2SWeather] 밝기 값 " + n + "개를 붙여넣었습니다." + (sk.Length > 0 ? " (건너뜀: " + sk + ")" : "") + " 플레이를 끄면 사라지니, 끈 뒤 컴포넌트 우클릭 → '클립보드의 … 붙여넣기 (텍스트)' 로 저장하세요.");
+        }
         GUILayout.EndHorizontal();
         GUILayout.Label(addedBright
             ? "이 방 프리팹에는 Room2S Brightness 컴포넌트가 없어 임시 값으로 조절 중입니다 (플레이를 끄면 사라짐)."
@@ -2151,6 +2161,8 @@ public class Room2SWeather : MonoBehaviour
         atmo.veilBottomBias = Sl("아래쪽 더 진하게", atmo.veilBottomBias, 0f, 1f);
         atmo.farVeilEnabled = GUILayout.Toggle(atmo.farVeilEnabled, "원경 안개막 켜기");
         atmo.farVeilAmount = Sl("원경 안개막 진하기", atmo.farVeilAmount, 0f, 1f);
+        atmo.nearVeilEnabled = GUILayout.Toggle(atmo.nearVeilEnabled, "근경 안개막 켜기 (근경 바로 앞 화면 크기 막 — 모델이 막을 지나는 곳에 경계선이 생길 수 있음)");   // [2026-12-03]
+        atmo.nearVeilMax = Sl("근경 안개막 최대 진하기", atmo.nearVeilMax, 0f, 0.6f);   // [2026-12-03]
 
         if (GUILayout.Button("안개 값 복사 (텍스트)"))
         {
@@ -2185,8 +2197,15 @@ public class Room2SWeather : MonoBehaviour
                 "veilAmount: " + Fv(atmo.veilAmount) + "\n" +
                 "veilBottomBias: " + Fv(atmo.veilBottomBias) + "\n" +
                 "farVeilEnabled: " + (atmo.farVeilEnabled ? 1 : 0) + "\n" +
-                "farVeilAmount: " + Fv(atmo.farVeilAmount);
+                "farVeilAmount: " + Fv(atmo.farVeilAmount) + "\n" +
+                "nearVeilEnabled: " + (atmo.nearVeilEnabled ? 1 : 0) + "\n" +   // [2026-12-03]
+                "nearVeilMax: " + Fv(atmo.nearVeilMax);
             Debug.Log("[Room2SWeather] 안개 값을 클립보드에 복사했습니다 (Room2SAtmosphere 컴포넌트에 같은 값을 넣으면 됩니다).");
+        }
+        if (GUILayout.Button("안개 값 붙여넣기 (텍스트)"))   // [2026-12-03] 복사한 글을 그대로 다시 넣기 (플레이 중 바로 적용)
+        {
+            string sk; int n = TextValuePaste.Apply(atmo, GUIUtility.systemCopyBuffer, out sk);
+            Debug.Log("[Room2SWeather] 안개 값 " + n + "개를 붙여넣었습니다." + (sk.Length > 0 ? " (건너뜀: " + sk + ")" : "") + " 플레이를 끄면 사라지니, 끈 뒤 컴포넌트 우클릭 → '클립보드의 … 붙여넣기 (텍스트)' 로 저장하세요.");
         }
         GUILayout.Label("안개 값은 이 방의 기본 안개이고 모든 날씨에 공통입니다. 날씨별 배율은 '빛·공기' 탭의 '바닥 안개 진하기' 등에서 따로 조절하고, 플레이를 끄면 값이 사라지니 마음에 드는 값은 위 버튼으로 복사해 두세요.");
     }
@@ -2318,7 +2337,7 @@ public class Room2SWeather : MonoBehaviour
     readonly List<int> visTabIds = new List<int>();
     readonly List<string> visTabNames = new List<string>();
 
-    void OnGUI()
+    void OnGUI_Removed()   // [2026-12-03] 조절 창 제거 — 이름을 바꿔 유니티가 더는 부르지 않음
     {
         if (!Application.isPlaying || root == null) return;
         if (!Application.isEditor && !Debug.isDebugBuild) return;

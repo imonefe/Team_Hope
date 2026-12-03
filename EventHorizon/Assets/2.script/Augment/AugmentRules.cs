@@ -8,12 +8,12 @@ public enum AugmentKeyword
 {
     [InspectorName("과열")] Overheat,
     [InspectorName("균열")] Fracture,
-    [InspectorName("잔상")] Afterimage,
-    [InspectorName("연격")] Combo,
+    [InspectorName("잔상 (서브)")] Afterimage,
+    [InspectorName("연격 (서브)")] Combo,
     [InspectorName("처형")] Execute,
     [InspectorName("강탈")] Plunder,
     [InspectorName("정지")] Stasis,
-    [InspectorName("과부하")] Overload,
+    [InspectorName("과부하 (서브)")] Overload,
 }
 
 /// <summary>
@@ -81,7 +81,7 @@ public static class AugmentRules
             case AugmentKeyword.Fracture: return "균열";
             case AugmentKeyword.Afterimage: return "잔상";
             case AugmentKeyword.Combo: return "연격";
-            case AugmentKeyword.Execute: return "처형";
+            case AugmentKeyword.Execute: return "처형";   // [2026-12-03] 처형 → 사냥 → 다시 처형
             case AugmentKeyword.Plunder: return "강탈";
             case AugmentKeyword.Stasis: return "정지";
             default: return "과부하";
@@ -95,14 +95,26 @@ public static class AugmentRules
         {
             case AugmentKeyword.Overheat: return "E8542A";
             case AugmentKeyword.Fracture: return "9B7BFF";
-            case AugmentKeyword.Afterimage: return "D4D7DC";   // [2026-11-23] 푸른빛 → 무채색 흰·회색
-            case AugmentKeyword.Combo: return "F2C230";
+            case AugmentKeyword.Afterimage: return "B9BCC2";   // [2026-12-03] 서브: 채도 낮춤   // [2026-11-23] 푸른빛 → 무채색 흰·회색
+            case AugmentKeyword.Combo: return "C8B36A";   // [2026-12-03] 서브: 채도 낮춤
             case AugmentKeyword.Execute: return "D23A4A";
             case AugmentKeyword.Plunder: return "3FBF8A";
             case AugmentKeyword.Stasis: return "6E8BFF";
-            default: return "FF7AB8";
+            default: return "C98AA6";   // [2026-12-03] 서브(과부하): 채도 낮춤
         }
     }
+
+    // [2026-12-03] 키워드 개편: 잔상 · 연격 · 과부하 은퇴 (enum 값은 저장된 데이터 번호 때문에 남겨 둠 — 어떤 모듈에도 붙어 있지 않음)
+    //  잔상 → 정지의 [잔향], 연격 → 키워드 없는 '연타 수', 과부하 → '체력 50% 이하라면' 문장
+    public static bool IsRetired(AugmentKeyword k) => false;   // [2026-12-03 01:10] 은퇴 → 서브 키워드로 되살림 (IsSub)
+    /// <summary>[2026-12-03] 서브 키워드 (잔상 · 연격 · 과부하): 메인 키워드와 함께만 붙음 · 2 · 4개 단계 · 연출 최소 · 보상 가중치 제외</summary>
+    public static bool IsSub(AugmentKeyword k) => k == AugmentKeyword.Afterimage || k == AugmentKeyword.Combo || k == AugmentKeyword.Overload;
+    public static readonly AugmentKeyword[] Subs = { AugmentKeyword.Afterimage, AugmentKeyword.Combo, AugmentKeyword.Overload };
+    /// <summary>[2026-12-03] 서브 키워드 단계 문턱 (메인 3 · 4 · 5 와 따로)</summary>
+    public const int SubStage1 = 2, SubStage2 = 4;
+    public static int SubTier(int count) => count >= SubStage2 ? 2 : count >= SubStage1 ? 1 : 0;
+    /// <summary>[2026-12-03] 지금 쓰는 키워드 5개 (화면 순서)</summary>
+    public static readonly AugmentKeyword[] Active = { AugmentKeyword.Overheat, AugmentKeyword.Fracture, AugmentKeyword.Execute, AugmentKeyword.Plunder, AugmentKeyword.Stasis };
 
     public const string AbilityHex = "F0A040";   // 고유능력 이름 색 (시안)
     public const string MutedHex = "9A9288";
@@ -168,7 +180,8 @@ public static class AugmentRules
     {
         if (string.IsNullOrEmpty(w)) return -1;
         if (w.Contains("탈취 데이터")) return (int)AugmentKeyword.Plunder;
-        if (w.StartsWith("처형")) return (int)AugmentKeyword.Execute;
+        if (w.StartsWith("처형") || w.StartsWith("사냥")) return (int)AugmentKeyword.Execute;   // [2026-12-03] [사냥감]
+        if (w.StartsWith("잔향")) return (int)AugmentKeyword.Afterimage;   // [2026-12-03] 옛 표기 [잔향] = 잔상(서브)
         for (int i = 0; i < 8; i++) if (w.StartsWith(KeywordName((AugmentKeyword)i))) return i;
         return -1;
     }
@@ -247,6 +260,13 @@ public static class AugmentRules
         {
             int n = counts[(int)k];
             if (sb.Length > 0) sb.Append('\n');
+            if (IsSub(k))   // [2026-12-03] 서브: 2 · 4개, 작게
+            {
+                int ns = n < SubStage1 ? SubStage1 : n < SubStage2 ? SubStage2 : 0;
+                sb.Append($"<size=85%><color=#{MutedHex}>서브</color> <color=#{KeywordHex(k)}>{KeywordName(k)} {n}</color>  ");
+                sb.Append(ns > 0 ? $"<color=#{MutedHex}>{n}/{ns} · 다음</color> {KeywordTierText[(int)k, ns == SubStage1 ? 0 : 1]}</size>" : $"<color=#{MutedHex}>최고 단계 ·</color> {KeywordTierText[(int)k, 1]}</size>");
+                continue;
+            }
             sb.Append($"<color=#{KeywordHex(k)}><b>{KeywordName(k)} {n}</b></color>  ");
             int next = n < Stage1 ? Stage1 : n < Stage2 ? Stage2 : n < Stage3 ? Stage3 : 0;
             if (next > 0) sb.Append($"<color=#{MutedHex}>{n}/{next} · 다음</color> {KeywordTierText[(int)k, next == Stage1 ? 0 : next == Stage2 ? 1 : 2]}");
@@ -258,8 +278,8 @@ public static class AugmentRules
     /// <summary>키워드가 무엇인지 한 줄 (키워드 설명 팝업 위)</summary>
     public static readonly string[] KeywordWhat =
     {
-        "적에게 쌓는 불씨 스택", "적에게 새기는 금", "대시가 남기는 분신", "헤네시의 타격 리듬",
-        "마무리 대상 표시", "탈취 데이터 (헤네시 머리 위 결정)", "제로포인트 (시간 정지)", "헤네시의 남은 체력",
+        "적에게 쌓는 불씨 스택", "적에게 새기는 금", "서브 · 대시가 남기는 것", "서브 · 연속 타격",
+        "처형 대상 표시", "빼앗은 능력치 · 강탈 스택", "시간 (제로포인트)", "서브 · 체력 위기",
     };
 
     /// <summary>키워드 기본 기능 (코드 값 그대로)</summary>
@@ -268,12 +288,13 @@ public static class AugmentRules
         // [2026-11-23] 덕팔 정리본 그대로 (과열 피해 n% = 코드 값 2%)
         "부여된 적에게 0.5초마다 공격력의 2% 피해를 입힌다.\n4초 동안 부여되지 않으면 절반씩 사라진다.",
         "균열 1개당 받는 피해 + 5% 증가.\n6초 동안 유지된다.",
-        "대시 사용 시 분신이 생기며 적에게 직접 영향을 준다.",
-        "적을 공격했을 경우 1개 획득.\n2초 동안 공격하지 않으면 연격 값은 사라진다.",
+        "서브 키워드 · 메인 키워드와 함께 붙는다.\n대시가 남기는 것(분신 · 가스 · 파편 · 구체)을 다루는 모듈에 붙는다.",
+        "서브 키워드 · 메인 키워드와 함께 붙는다.\n적을 공격했을 경우 [연격] 1개. 2초 동안 공격하지 않으면 사라진다 (최대 10).",
         "일정 체력 이하인 적을 처형 대상으로 지정한다.",
-        "적 처치 시 탈취 데이터 + 1. 탈취 데이터가 가득 차면 '방출' 상태로 전환된다.\n방출 상태에서 탈취 데이터를 소모하는 모듈이 발동한다.",   // [2026-11-29] 실제 조건대로
-        "제로포인트 게이지를 채우거나, 사용됐을 경우에 발동한다.",
-        "체력이 낮을 경우에 발동한다.",
+        // [2026-12-03] 강탈 새 방식: 능력치를 빼앗아 쌓고, 스킬에 쏟아붓는다
+        "적을 처치했을 경우, 그 적의 공격력 · 방어력 · 이동속도 중 하나를 4% 빼앗아 이번 판 동안 갖는다. [강탈]을 1개 얻는다(최대 20개).\n스킬을 사용했을 경우, [강탈] 1개당 스킬 피해 + 8%. 쓴 만큼 [강탈]을 소모한다.",
+        "제로포인트(시간 정지)를 채우거나 사용했을 경우, 발동한다.",
+        "서브 키워드 · 메인 키워드와 함께 붙는다.\n체력이 낮거나 체력을 쓰는 모듈에 붙는다.",
     };
 
     /// <summary>키워드 설명 팝업의 본문: 무엇인지 + 기본 기능</summary>
@@ -283,8 +304,10 @@ public static class AugmentRules
     public static string KeywordPopupSteps(AugmentKeyword k, int count, IEnumerable<ItemData> owned)
     {
         var sb = new System.Text.StringBuilder();
-        int[] steps = { Stage1, Stage2, Stage3 };
-        for (int i = 0; i < 3; i++)
+        bool sub = IsSub(k);   // [2026-12-03] 서브 키워드는 2 · 4개 두 단계
+        int[] steps = sub ? new[] { SubStage1, SubStage2 } : new[] { Stage1, Stage2, Stage3 };
+        if (sub) sb.Append($"<size=85%><color=#{MutedHex}>서브 키워드 · 메인 키워드와 함께 붙음</color></size>\n");
+        for (int i = 0; i < steps.Length; i++)
         {
             bool on = count >= steps[i];
             if (i > 0) sb.Append('\n');
@@ -309,15 +332,37 @@ public static class AugmentRules
     /// <summary>키워드 단계 (Stage1 · Stage2 · Stage3 개). 0이면 아직 없음</summary>
     public static int KeywordTier(int count) => count >= Stage3 ? 3 : count >= Stage2 ? 2 : count >= Stage1 ? 1 : 0;
 
-    /// <summary>보유 증강들의 키워드 개수 (키워드 순서대로 8칸)</summary>
+    /// <summary>보유 증강들의 키워드 개수 (키워드 순서대로 8칸). [2026-12-03] 가진 키워드 스킬도 1개씩 더함</summary>
     public static int[] CountKeywords(IEnumerable<ItemData> items)
     {
         var n = new int[8];
-        if (items == null) return n;
-        foreach (var d in items)
-            if (d != null && d.keywords != null)
-                foreach (var k in d.keywords) n[(int)k]++;
+        if (items != null)
+            foreach (var d in items)
+                if (d != null && d.keywords != null)
+                    foreach (var k in d.keywords) n[(int)k]++;
+        AddSkillKeywords(n);   // [2026-12-03]
         return n;
+    }
+
+    /// <summary>[2026-12-03] 플레이어가 스킬 칸에 가진 키워드 스킬(Skill.hasKeyword)을 키워드 개수에 1개씩 더함 — 키워드 시너지에 포함</summary>
+    public static void AddSkillKeywords(int[] n)
+    {
+        var p = PlayerController.Instance;
+        var cs = p != null ? p.GetComponent<CharacterSkills>() : null;
+        if (n == null || cs == null || cs.skillSlots == null) return;
+        foreach (var s in cs.skillSlots)
+            if (s != null && s.hasKeyword && (int)s.keyword >= 0 && (int)s.keyword < n.Length) n[(int)s.keyword]++;
+    }
+
+    /// <summary>[2026-12-03] 지금 스킬 칸의 키워드 구성이 바뀌었는지 알아보는 값 (AugmentRuntime 이 매 프레임 비교)</summary>
+    public static int SkillKeywordSignature()
+    {
+        var p = PlayerController.Instance;
+        var cs = p != null ? p.GetComponent<CharacterSkills>() : null;
+        if (cs == null || cs.skillSlots == null) return 0;
+        int sig = 17;
+        foreach (var s in cs.skillSlots) sig = sig * 31 + (s != null && s.hasKeyword ? (int)s.keyword + 1 : 0);
+        return sig;
     }
 
     /// <summary>[키워드, 단계(0=1개,1=3개,2=5개)] 짧은 설명 (증강 기획서 '키워드 8개와 단계 능력')</summary>
@@ -326,12 +371,12 @@ public static class AugmentRules
         // [2026-11-23] 증강 설명 규칙 표에 맞춰 다시 씀 (~했을 경우 · ~라면 · 부여 · 얻는다 · + n% · ~다.)
         { "적을 공격했을 경우, 10% 확률로 과열이 적에게 1개 부여된다.", "과열이 절반으로 줄기까지 + 2초.", "과열이 5개 이상인 적을 처치했을 경우, 폭발한다. 과열이 5개 이상인 적을 공격했을 경우, 주변 3m 안의 적에게 과열이 2개 옮겨붙는다." },
         { "적을 치명타로 공격했을 경우, 균열이 적에게 1개 부여된다.", "균열 최대치가 4가 된다.", "균열이 최대인 적이 받는 피해 + 20%. 치명타로 공격했을 경우, 바닥을 타고 금이 앞으로 뻗어 공격력의 50% 피해를 주고 균열이 1개 부여된다." },
-        { "대시했을 경우, 출발 자리에 잔상이 1초 동안 남아 공격력의 40% 피해를 준다.", "잔상 유지 시간 + 1초.", "잔상이 적을 공격했을 경우, 잔상을 1개 더 얻는다. 점프와 대시를 연속으로 1번씩 더 쓸 수 있다." },
-        { "연격 유지 시간 + 0.5초.", "연격이 끊겼을 경우, 절반만 잃는다.", "공격 속도 + 25%. 연격이 10이라면, 공격 속도 상한 + 30%." },
-        { "처형 대상에게 주는 피해 + 5%.", "처형 기준 + 5%.", "처형 대상을 처치했을 경우, 제로포인트 게이지 + 10. 체력이 10% 이하인 일반 적을 약점 속성으로 공격했을 경우, 즉시 처형한다." },
-        { "적을 처치했을 경우, 탈취 데이터를 1개 더 얻는다.", "탈취 데이터 최대치가 5가 된다.", "탈취 데이터를 소모했을 경우, 50% 확률로 잃지 않는다. 일반 적을 처치했을 경우, 그 적의 홀로그램이 나타나 가까운 적을 쫓아가 그 적의 공격을 한 번 하고 사라진다 (공격력의 60% 피해)." },
+        { "[잔상] 유지 시간 + 0.5초.", "[잔상] 피해 + 20%.", "" },   // [2026-12-03] 서브: 2 · 4개
+        { "[연격] 유지 시간 + 0.5초.", "[연격]이 끊겼을 경우, 절반만 잃는다.", "" },
+        { "처형 대상에게 주는 피해 + 5%.", "처형 대상 기준 + 5%.", "처형 대상을 처치했을 경우, 제로포인트 게이지 + 10. 체력이 10% 이하인 일반 적을 약점 속성으로 공격했을 경우, 즉시 처형한다." },
+        { "스킬이 소모하는 [강탈] - 25%.", "스킬이 소모하는 [강탈] - 50%. 빼앗는 능력치 최대치 × 1.5.", "스킬이 소모하는 [강탈] - 75%. 일반 적을 처치했을 경우, 그 적의 홀로그램이 나타나 가까운 적을 쫓아가 그 적의 공격을 한 번 하고 사라진다 (공격력의 60% 피해)." },
         { "제로포인트 게이지 충전 + 10%.", "제로포인트가 풀렸을 경우, 화면 안의 일반 적이 0.5초 동안 경직된다.", "제로포인트 시간 + 1초. 제로포인트 중일 경우, 치명타 확률 + 20%. 제로포인트가 풀렸을 경우, 시간 충격파가 화면 안의 적에게 공격력의 80% 피해를 주고 밀어낸다." },
-        { "체력이 50% 이하라면, 받는 피해 - 5%.", "과부하로 잃은 체력의 10%를 방을 정리했을 경우 다시 얻는다.", "체력이 25% 이하라면, 공격력 + 25%. 체력이 50% 이하라면, 몸과 공격 범위가 1.3배로 커진다." },
+        { "체력이 50% 이하라면, 받는 피해 - 5%.", "방을 정리했을 경우, 이번 방에서 잃은 체력의 10%를 다시 얻는다.", "" },
     };
 
     // ───────── [2026-11-28] 고르기 카드 글 (플레이 테스트 피드백: 사이버웨어가 뭔지 모르겠다) ─────────
@@ -343,12 +388,12 @@ public static class AugmentRules
     {
         "적에게 쌓이는 불씨다. 0.5초마다 공격력의 2% 피해를 준다.",
         "적에게 새기는 금이다. 1개당 받는 피해 + 5%.",
-        "헤네시가 남기는 분신이다. 분신도 적을 공격한다.",
-        "적을 공격했을 경우, 1개 얻는다. 2초 동안 공격하지 않으면 사라진다.",
+        "서브 · 대시가 남기는 것(분신 · 가스 · 파편 · 구체)이다.",
+        "서브 · 적을 공격했을 경우 1개. 2초 동안 공격하지 않으면 사라진다.",
         "체력이 30% 이하인 적은 처형 대상이 된다.",
-        "적을 처치했을 경우, 탈취 데이터를 얻는다. 가득 차면 방출 상태가 되어 데이터를 쓴다.",
+        "적을 처치했을 경우, 그 적의 능력치를 빼앗고 [강탈]을 얻는다. 스킬을 쓰면 [강탈]만큼 스킬이 강해진다.",
         "제로포인트(시간 정지)를 채우거나 사용했을 경우, 발동한다.",
-        "체력이 낮을 경우, 발동한다.",
+        "서브 · 체력이 낮거나 체력을 쓸 때 발동한다.",
     };
 
     /// <summary>[2026-11-28] 단계 능력 짧은 이름 [키워드, 단계 0·1·2] — 카드의 '고르면 열림' 줄</summary>
@@ -356,12 +401,12 @@ public static class AugmentRules
     {
         { "공격에 과열 자동 부여", "과열 유지 + 2초", "과열 폭발 · 옮겨붙기" },
         { "치명타에 균열 부여", "균열 최대 4", "균열 최대 시 피해 + 20% · 금 뻗기" },
-        { "대시 시 잔상", "잔상 유지 + 1초", "잔상 연쇄 · 점프·대시 1번 더" },
-        { "연격 유지 + 0.5초", "연격이 끊겨도 절반 유지", "공격 속도 + 25%" },
-        { "처형 대상 피해 + 5%", "처형 기준 + 5%", "약점 속성으로 즉시 처형" },
-        { "처치 시 탈취 데이터 + 1 더", "탈취 데이터 최대 5", "데이터 아끼기 · 홀로그램" },
+        { "잔상 유지 + 0.5초", "잔상 피해 + 20%", "" },
+        { "연격 유지 + 0.5초", "연격이 끊겨도 절반 유지", "" },
+        { "처형 대상 피해 + 5%", "처형 대상 기준 + 5%", "약점 속성으로 즉시 처형" },
+        { "강탈 소모 - 25%", "강탈 소모 - 50% · 빼앗기 상한 ↑", "강탈 소모 - 75% · 홀로그램" },
         { "제로포인트 충전 + 10%", "풀릴 때 적 경직", "시간 충격파 · 치명타 + 20%" },
-        { "체력 50% 이하 받는 피해 - 5%", "잃은 체력 일부 회복", "체력 25% 이하 공격력 + 25%" },
+        { "체력 50% 이하 받는 피해 - 5%", "방 정리 시 잃은 체력 10% 회복", "" },
     };
 
     /// <summary>[2026-11-28] 고르기 카드 본문 (요약이 없는 증강은 예전 문장 그대로)</summary>
@@ -423,10 +468,14 @@ public static class AugmentRules
     public static string KeywordsRich(ItemData d)
     {
         if (d == null || d.keywords == null || d.keywords.Length == 0) return "";
-        var parts = new string[d.keywords.Length];
-        for (int i = 0; i < parts.Length; i++)
-            parts[i] = $"<color=#{KeywordHex(d.keywords[i])}>{KeywordName(d.keywords[i])}</color>";
-        return string.Join(" · ", parts);
+        // [2026-12-03] 메인은 색 글자, 서브는 뒤에 작은 회색 괄호 — 예) 정지 (잔상)
+        var main = new List<string>(); var sub = new List<string>();
+        foreach (var k in d.keywords)
+            if (IsSub(k)) sub.Add(KeywordName(k));
+            else main.Add($"<color=#{KeywordHex(k)}>{KeywordName(k)}</color>");
+        string s = string.Join(" · ", main);
+        if (sub.Count > 0) s += $" <size=85%><color=#{MutedHex}>({string.Join(" · ", sub)})</color></size>";
+        return s;
     }
 }
 

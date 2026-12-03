@@ -46,15 +46,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   skillType: 0
-  icon: {fileID: 21300000, guid: 2e92bf9c145349e09f501cf78b410a32, type: 3}
-  skillName: "\uBD88\uC528 \uD575"
-  tier: 1
-  description: "\uB4F1 \uB4A4\uB97C \uB9F4\uB3C4\uB294 \uBD88 \uAD6C\uCCB4\uB97C \uC18C\uD658\uD574 \uACC1\uC758 \uC801\uC744 \uC11C\uC11C\uD788 \uB2EC\uAD7D\uB2C8\uB2E4."
-  attackStyle: "8\uCD08 \uB3D9\uC548 \uCC9C\uCC9C\uD788 \uB530\uB77C\uB2E4\uB2C8\uB294
-    \uBD88 \uAD6C\uCCB4\uB97C \uC18C\uD658. \uC8FC\uBCC0 \uC801\uC5D0\uAC8C 1\uCD08\uB9C8\uB2E4
-    \uC57D\uD55C \uD53C\uD574\uC640 \uACFC\uC5F4 1\uC2A4\uD0DD."
+  icon: {fileID: 21300000, guid: 7c9d2e33f4a54b7cad1e2f3a4b5c6d83, type: 3}
+  skillName: "\uC18C\uD0DC\uC591"
+  tier: 0
+  description: "\uACC1\uC744 \uB530\uB77C\uB2E4\uB2C8\uB294 \uC791\uC740 \uD0DC\uC591\uC744 \uB744\uC6CC \uC8FC\uBCC0\uC758 \uC801\uC744 \uC11C\uC11C\uD788 \uB2EC\uAD7D\uB2C8\uB2E4."
+  attackStyle: "8\uCD08 \uB3D9\uC548 \uACC1\uC744 \uB530\uB77C\uB2E4\uB2C8\uB294 \uC791\uC740 \uD0DC\uC591\uC744 \uB744\uC6C1\uB2C8\uB2E4. \uD0DC\uC591 \uC8FC\uBCC0\uC758 \uC801\uC5D0\uAC8C 1\uCD08\uB9C8\uB2E4 \uC57D\uD55C \uD53C\uD574\uC640 [\uACFC\uC5F4] 1\uAC1C\uB97C \uC90D\uB2C8\uB2E4."
   powerText: '{max}'
-  cooldown: 14
+  cooldown: 7.5
   spawnOffset: {x: 0, y: 0}
   lifetime: 0
   flipByFacing: 0
@@ -107,6 +105,6 @@ MonoBehaviour:
   sparkColor: {r: 0.91, g: 0.33, b: 0.16, a: 1}
   tickSfx: {fileID: 0}
   tickSfxVolume: 0.25
-  summonSfx: {fileID: 0}
-  summonSfxVolume: 0.5
+  summonSfx: {fileID: 8300000, guid: fb5f0002a1b24c3d9e8f7a6b5c4d3e22, type: 3}
+  summonSfxVolume: 0.7
   drawDebug: 1

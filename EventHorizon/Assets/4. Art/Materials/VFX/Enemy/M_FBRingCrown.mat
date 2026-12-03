@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_FBRingCrown
+  m_Shader: {fileID: 4800000, guid: 1582945b833544e99b14c90e0b3e772f, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AstroBright: 1
+    - _Brightness: 0.5
+    - _CoronaBright: 1.4
+    - _CoronaFiber: 0.8
+    - _CoronaFreq: 9
+    - _CoronaLen: 0.32
+    - _CoronaSpeed: 0.04
+    - _CoronaSpiky: 2.6
+    - _CoronaStart: 1.0
+    - _CrescentBright: 1
+    - _CrownTime: 0
+    - _CrescentFlow: 0.12
+    - _CrescentWarp: 1.4
+    - _DiscAlpha: 0
+    - _DiscRadius: 0.94
+    - _DiscSoft: 0.04
+    - _Extent: 3.2
+    - _HaloRadius: 1.75
+    - _HaloWidth: 0.07
+    - _HudBright: 1
+    - _HudFlicker: 0
+    - _HudScan: 0.15
+    - _HudSpeed: 1
+    - _RayCount: 0
+    - _RayDrift: 0.4
+    - _RayFlicker: 0.3
+    - _RayLength: 2.4
+    - _RaySeed: 3
+    - _RayWidth: 0.035
+    - _StarSize: 1
+    - _TimeScale: 1
+    m_Colors:
+    - _AstroColor: {r: 1.3, g: 1.2, b: 1.0, a: 1}
+    - _CoronaColor: {r: 2.6, g: 1.7, b: 0.55, a: 1}
+    - _CrescentColor: {r: 2.4, g: 1.8, b: 1.0, a: 1}
+    - _HaloColor: {r: 0.32, g: 0.21, b: 0.07, a: 1}
+    - _HudAccent: {r: 3.0, g: 2.8, b: 2.0, a: 1}
+    - _HudColor: {r: 1.4, g: 3.4, b: 3.2, a: 1}
+    - _RayColor: {r: 2.4, g: 1.9, b: 1.1, a: 1}
+    - _StarColor: {r: 4, g: 3.6, b: 3, a: 1}
+  m_BuildTextureStacks: []

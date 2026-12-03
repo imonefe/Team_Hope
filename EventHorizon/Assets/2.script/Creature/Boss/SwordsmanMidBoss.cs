@@ -68,7 +68,11 @@ public class SwordsmanMidBoss : MidBossTestBase
     public float waveLife = 3f;
     public float waveDamage = 1f;
     [Tooltip("검기가 나오는 자리 = 보스 발밑에서 (앞쪽 x, 위 y) 유닛. 앞쪽은 보스가 보는 방향. 기본 = 가슴 높이 조금 앞")]
-    public Vector2 waveSpawnOffset = new Vector2(1f, 1.3f);        // [2026-11-30]
+    public Vector2 waveSpawnOffset = new Vector2(1f, 1.3f);
+    [Tooltip("[2026-12-02] 검기가 겨누는 곳 = 플레이어 가운데보다 이만큼 위 (낮게 바닥으로 꺼지지 않게)")]
+    public float waveAimRaise = 0.7f;
+    [Tooltip("[2026-12-02] 켜면 휘두르는 그림이 모두 끝난 뒤 검기 발사 (끄면 예전처럼 발사 그림에서)")]
+    public bool waveFireAfterAnim = true;        // [2026-11-30]
     [Tooltip("검기를 날릴 때 반대편(뒤)으로 퍼지는 연기 (FX_SwordsmanWaveSmoke = 대시 이펙트에서 메쉬를 뺀 것). 비우면 안 띄움")]
     public GameObject waveSmokeFx;                                  // [2026-11-30]
     [Tooltip("연기 자리 = 보스 발밑에서 (앞쪽 x, 위 y)")]
@@ -120,6 +124,10 @@ public class SwordsmanMidBoss : MidBossTestBase
 
     [Header("[ 패턴 3 — 패리 ]")]
     public float parryTime = 1.6f;
+    [Tooltip("[2026-12-02] 패리 자세 그림이 다 나온 뒤 패리 판정이 켜지기까지 텀 (초). 그림이 나오는 동안은 패리하지 않고 맞음")]
+    public float parryArmDelay = 0.15f;
+    [Tooltip("[2026-12-02] 패리 판정이 켜져 있는 시간 (초). 자세 그림 시간 + 텀 뒤부터 이만큼")]
+    public float parryWindow = 1.0f;
     [Tooltip("반격 선 경고 시간 — 이 안에 선 밖으로 피해야 함")]
     public float counterWarnTime = 0.5f;
     public float counterThickness = 1.6f;
@@ -625,6 +633,26 @@ public class SwordsmanMidBoss : MidBossTestBase
         return t;
     }
 
+    /// <summary>[2026-12-03] 공격 전 준비 시간(선딜레이)을 k 배로 줄임 — 최종 보스방 하수인용 (원본 프리팹은 그대로).
+    /// 발도: 자세 시간 + 마지막 베기 전까지의 '멈춰 있는 그림'(0.3초 이상)만 줄임. 빠른 동작 그림 · 베는 그림 · 끝 자세는 그대로.
+    /// 검기: 준비 시간. 경고선이 뜨는 시점(베기 iaiWarnLead 초 전)은 그대로라 피할 시간은 같음</summary>
+    public void ShortenWindup(float k)
+    {
+        k = Mathf.Clamp(k, 0.2f, 1f);
+        if (k >= 0.999f) return;
+        iaiStanceTime *= k;
+        waveWindup *= k;
+        if (iaiFrameTimes == null || iaiHitFrames == null || iaiHitFrames.Length == 0) return;
+        iaiFrameTimes = (float[])iaiFrameTimes.Clone();
+        int lastHit = 0;
+        foreach (int h in iaiHitFrames) lastHit = Mathf.Max(lastHit, h);
+        for (int i = 0; i < lastHit && i < iaiFrameTimes.Length; i++)
+        {
+            if (System.Array.IndexOf(iaiHitFrames, i) >= 0) continue;
+            if (iaiFrameTimes[i] >= 0.3f) iaiFrameTimes[i] *= k;
+        }
+    }
+
     // ───────────────────────── 패턴 2 — 검기 ─────────────────────────
     IEnumerator WavePattern()
     {
@@ -645,11 +673,20 @@ public class SwordsmanMidBoss : MidBossTestBase
             }
             if (release == 0) yield return PausableWait(waveWindup);
             motion.sprite = waveFrames[release];   // 이 그림이 나오는 순간 검기 발사
+            if (waveFireAfterAnim)   // [2026-12-02] 휘두르는 그림을 끝까지 보여 준 뒤 발사
+            {
+                for (int i = release + 1; i < waveFrames.Length; i++)
+                {
+                    yield return PausableWait(waveAfterFrameTime);
+                    motion.sprite = waveFrames[i];
+                }
+                yield return PausableWait(waveAfterFrameTime);
+            }
         }
         else yield return PausableWait(waveWindup);
 
         Vector3 from = transform.position + new Vector3(waveSpawnOffset.x * lockedDir, waveSpawnOffset.y, 0f);   // [2026-11-30] 가슴 높이 조금 앞에 고정 (예전: 콜라이더 가운데 + 앞 0.8)
-        Vector2 dir = (Vector2)(PlayerCenter() - from);   // 지금 플레이어 위치로 (이후 추격 없음)
+        Vector2 dir = (Vector2)(PlayerCenter() + Vector3.up * waveAimRaise - from);   // 지금 플레이어 위치로 (이후 추격 없음) · [2026-12-02] 조금 위를 겨눔
         float ang = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
         GameObject wave = waveFxPrefab != null
             ? SpawnWaveFx(from, ang, dir.x < 0f)   // [2026-11-27] 소드 아우라 등 프리팹
@@ -658,7 +695,8 @@ public class SwordsmanMidBoss : MidBossTestBase
         SetLabel("");
         StartCoroutine(MoveWavePierce(wave, dir, waveSpeed, waveLife, waveHitRadius, waveDamage, "Swordsman_Wave"));   // [2026-11-27] 플레이어를 맞혀도 계속 날아감
 
-        if (anim)   // [2026-11-26] 발사 뒤 그림들
+        if (anim && waveFireAfterAnim) { yield return PausableWait(0.25f); ShowMotion(false); }   // [2026-12-02] 그림은 이미 다 나옴
+        else if (anim)   // [2026-11-26] 발사 뒤 그림들
         {
             yield return PausableWait(waveAfterFrameTime);
             for (int i = release + 1; i < waveFrames.Length; i++)
@@ -1204,7 +1242,15 @@ public class SwordsmanMidBoss : MidBossTestBase
 
     // [2026-11-27] 프레임 시간 표에서 i 번째 (모자라면 마지막 값, 없으면 0.1초)
     // [2026-11-29] 패리 그림: 차례로 한 번 → 패리 시간이 남으면 마지막 그림 유지. 막는 순간(parried) 끝내고 마지막 그림으로 반격
-    IEnumerator ParryMotionWait(float duration)
+    // [2026-12-02] 프레임 시간 합 (자세 그림이 다 나오는 데 걸리는 시간)
+    static float TotalTime(float[] times, int frames)
+    {
+        float s = 0f;
+        for (int i = 0; i < frames; i++) s += FrameTimeOf(times, i);
+        return s;
+    }
+
+    IEnumerator ParryMotionWait(float duration, float armAt = 0f)
     {
         int n = parryFrames.Length, f = 0;
         float t = 0f, nextAt = FrameTimeOf(parryFrameTimes, 0);
@@ -1212,6 +1258,7 @@ public class SwordsmanMidBoss : MidBossTestBase
         while (t < duration && !parried)
         {
             if (!IsWorldPaused) t += Time.deltaTime;
+            if (!parrying && t >= armAt) parrying = true;   // [2026-12-02] 자세가 다 잡힌 뒤부터 패리
             while (f < n - 1 && t >= nextAt)
             {
                 f++; nextAt += FrameTimeOf(parryFrameTimes, f);
@@ -1441,7 +1488,7 @@ public class SwordsmanMidBoss : MidBossTestBase
         parryVoice = PlaySfxAt(sfxParry, FrameStartOf(parryFrameTimes, parryFlareFrame));   // [2026-12-01] 칼날이 드러나는 그림에 맞춤
         SetBodyColor(parryColor);
         System.Func<bool> prev = health.invulnerable;
-        parrying = true; parried = false;
+        parrying = false; parried = false;   // [2026-12-02] 자세 그림이 다 나오고 parryArmDelay 뒤에 켜짐 (ParryMotionWait / 아래)
         health.invulnerable = () => parrying || (prev != null && prev());
 
         bool parryAnim = motion != null && parryFrames != null && parryFrames.Length > 0 && parryFrames[0] != null;   // [2026-11-29]
@@ -1450,9 +1497,15 @@ public class SwordsmanMidBoss : MidBossTestBase
             ShowMotion(true);   // [2026-11-29] 패리 자세 그림 (mid_knight_parry)
             motion.sprite = parryFrames[0];
             motion.flipX = parryFlip ? !motionBaseFlip : motionBaseFlip;
-            yield return ParryMotionWait(parryTime);
+            float armAt = TotalTime(parryFrameTimes, parryFrames.Length) + parryArmDelay;
+            yield return ParryMotionWait(armAt + parryWindow, armAt);
         }
-        else yield return WaitOrUntil(parryTime, () => parried);
+        else
+        {
+            yield return PausableWait(parryArmDelay);
+            parrying = true;
+            yield return WaitOrUntil(parryWindow, () => parried);
+        }
 
         parrying = false;
         health.invulnerable = prev;
@@ -1655,6 +1708,33 @@ public class SwordsmanMidBoss : MidBossTestBase
         RaycastHit2D h = Physics2D.Raycast(new Vector2(x, startY), Vector2.down, 60f, wallMask);
         float gy = h.collider != null ? h.point.y : floorY;
         return new Vector3(x, gy + footOffset + 0.02f, 0f);
+    }
+
+    // [2026-12-02] 그로기 (최종 보스 성창): 패턴이 남긴 것 정리 + 난무 파훼 때와 같은 그로기 그림
+    protected override void OnGroggyStart(float seconds)
+    {
+        turnLocked = false;
+        KillBladeFlare();
+        EndChargeTint(false);
+        SetRampageHidden(false);
+        SetFloating(false);
+        CleanupLive();
+        SetLabel("그로기", Color.white);
+        if (motion != null && groggyFrames != null && groggyFrames.Length > 0 && groggyFrames[0] != null)
+        {
+            ShowMotion(true);
+            motion.sprite = groggyFrames[0];
+            motion.flipX = groggyFlip ? !motionBaseFlip : motionBaseFlip;
+            StartCoroutine(GroggyMotion(seconds));
+        }
+        else { ShowMotion(false); SetBodyColor(vulnerableColor); }
+    }
+
+    protected override void OnGroggyEnd()   // [2026-12-02]
+    {
+        ShowMotion(false);
+        ResetBody();
+        SetLabel("");
     }
 
     protected override void OnTrueDeath()

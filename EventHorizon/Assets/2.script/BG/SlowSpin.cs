@@ -29,7 +29,7 @@ public class SlowSpin : MonoBehaviour
 
     void Update()
     {
-        float angle = 360f / secondsPerTurn * Time.deltaTime;
+        float angle = 360f / secondsPerTurn * PauseClock.Dt;   // [2026-12-03] 제로포인트 동안 멈춤
         if (reverse) angle = -angle;
 
         switch (axis)

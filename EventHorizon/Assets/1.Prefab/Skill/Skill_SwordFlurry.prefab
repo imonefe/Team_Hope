@@ -47,16 +47,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   skillType: 1
   icon: {fileID: 21300000, guid: aac988f65ec34e8b90e4ba5bf198434c, type: 3}
-  skillName: "\uAC80 \uB09C\uBB34"
-  description: 
-  attackStyle: "\uc804\ubc29 \uc5f0\uc18d \ubca0\uae30 \ud6c4 \ub3cc\uc9c4 \ubca0\uae30."
-  powerText: "{max}"
+  skillName: "\uB09C\uB3C4 \uB3CC\uD30C"
+  tier: 1
+  hasKeyword: 0
+  keyword: 5
+  description: "\uB208\uC55E\uC744 \uB09C\uB3C4\uC9C8\uD55C \uB4A4 \uC801\uC9C4\uC744 \uAFF0\uB6AB\uC2B5\uB2C8\uB2E4."
+  attackStyle: "\uC804\uBC29\uC744 \uC5F0\uC18D\uC73C\uB85C \uB09C\uB3C4\uC9C8\uD55C \uB4A4 \uB3CC\uC9C4\uD574 \uD06C\uAC8C \uD55C \uBC88 \uBCB1\uB2C8\uB2E4."
+  powerText: '{max}'
   cooldown: 6
   spawnOffset: {x: 0, y: 0}
   lifetime: 0
   flipByFacing: 1
   snapToGround: 0
   groundCheckDistance: 20
+  groundClearance: {x: 0.8, y: 1.8}
+  maxSideShift: 3
+  sideShiftStep: 0.25
   spawnOnLaunch: 0
   spawnEntries: []
   isAttackBuff: 0
@@ -97,11 +103,22 @@ MonoBehaviour:
   dashKnockbackY: 3
   passThroughEnemies: 1
   stopAtWalls: 1
+  stopAtLedge: 1
+  ledgeCheckDepth: 0.6
   flurryEffectPrefabs:
+  - {fileID: 7944937220262019601, guid: 14e803ba14153b84b8cfad5a8e8cdebf, type: 3}
+  - {fileID: 7944937220262019601, guid: ccbd0a6402895e44087424790d6ff457, type: 3}
+  dashEffectPrefab: {fileID: 7189544702032346829, guid: 42e54722a27469940a9967505cd4044c, type: 3}
+  dashEndEffectPrefab: {fileID: 5901889268714835704, guid: cd87d589d2040c24580e8da8f7636bb3, type: 3}
+  flurryEffectPrefabsOverheat:
   - {fileID: 7944937220262019601, guid: ce197be13f5ef8f43a3087f1d83faae6, type: 3}
   - {fileID: 7944937220262019601, guid: 5b360e24dd3c3e34285c0f6323fed59e, type: 3}
-  dashEffectPrefab: {fileID: 7189544702032346829, guid: 33a14310a52a5d54eb8352ec4c0c480c, type: 3}
-  dashEndEffectPrefab: {fileID: 5901889268714835704, guid: cd87d589d2040c24580e8da8f7636bb3, type: 3}
+  dashEffectPrefabOverheat: {fileID: 7189544702032346829, guid: 33a14310a52a5d54eb8352ec4c0c480c, type: 3}
+  flurryEffectPrefabsFracture:
+  - {fileID: 7944937220262019601, guid: cbb446f8e74ca974ca5b0090788d07a2, type: 3}
+  - {fileID: 7944937220262019601, guid: 8dc54b2380da169468b1c3ce8e81539c, type: 3}
+  dashEffectPrefabFracture: {fileID: 7189544702032346829, guid: 1777ae0823613194b9d0c67aee02813e, type: 3}
+  spawnedFxLifetime: 3
   flurryClip: {fileID: 7400000, guid: 51746c7aaeb18c840958af594ec4e1f5, type: 2}
   loopFlurryClip: 1
   dashClip: {fileID: 7400000, guid: 85ba2782908dc0647a55dfe4d1872de3, type: 2}
@@ -129,4 +146,5 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 882ea77543432f94f96a797f62d2c751, type: 3}
   - {fileID: 8300000, guid: 9646a95e537883742af00d66bcd8e45e, type: 3}
   pitchJitter: 0.05
+  keepGravity: 1
   drawDebugBoxes: 1

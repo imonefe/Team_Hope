@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_LineSlashEmber_Core_Judge
+  m_Shader: {fileID: 4800000, guid: 5b86cc9f2d424c7288c72f3c3c28149f, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _DissolveTex:
+        m_Texture: {fileID: 2800000, guid: fb1a2669a0ec4f088a3f3b1fa1c6fbea, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DistortTex:
+        m_Texture: {fileID: 2800000, guid: fb1a2669a0ec4f088a3f3b1fa1c6fbea, type: 3}
+        m_Scale: {x: 0.5, y: 0.5}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _OverlayTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BlendMode: 0
+    - _Brightness: 1
+    - _CoreSoftness: 0.5
+    - _CoreThreshold: 0.6
+    - _Cull: 0
+    - _DissolveAmount: 0
+    - _DistortStrength: 0
+    - _DstBlend: 1
+    - _EdgeWidth: 0.03
+    - _FadeDistance: 1
+    - _FresnelAlpha: 0.1
+    - _FresnelAsMask: 0
+    - _FresnelIntensity: 0.33
+    - _FresnelInvert: 0
+    - _FresnelOn: 0
+    - _FresnelPower: 6
+    - _MainAlpha: 1
+    - _MainFresnelIntensity: 2.82
+    - _MainFresnelInvert: 0
+    - _MainFresnelMin: 0
+    - _MainFresnelOn: 0
+    - _MainFresnelPower: 2
+    - _OverlayAlpha: 1
+    - _OverlayCoreMask: 1
+    - _OverlayOn: 0
+    - _OverlayUseMainUV: 1
+    - _SoftOn: 0
+    - _SrcBlend: 1
+    - _UseAlphaDissolve: 0
+    m_Colors:
+    - _DistortFlow: {r: 0.02, g: 0.04, b: 0, a: 0}
+    - _EdgeColor: {r: 14.399998, g: 0.67853355, b: 0.67853355, a: 1}
+    - _FresnelColor: {r: 0.45342276, g: 0.058460135, b: 0.058460135, a: 0.57254905}
+    - _MainFlow: {r: 0.02, g: 0.02, b: 0, a: 0}
+    - _OverlayColor: {r: 172.57417, g: 5.969527, b: 5.969527, a: 1}
+    - _OverlayFlow: {r: 0.02, g: 0.02, b: 0, a: 0}
+    - _TintColor: {r: 9.612564, g: 4.685369, b: 4.685369, a: 1}
+  m_BuildTextureStacks: []

@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3871246841191825254}
   - component: {fileID: 1618438106547007097}
   - component: {fileID: 8143884113776234109}
+  - component: {fileID: 5300000000000000102}
   m_Layer: 0
   m_Name: sword_hit
   m_TagString: Untagged
@@ -14634,3 +14635,21 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &5300000000000000102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1211832917596343792}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d2e4b9a1c6f43e58a0b3d9c7e5f1a24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  relaySpawner: {fileID: 0}
+  neutralColor: {r: 0.82, g: 0.84, b: 0.9, a: 1}
+  intensity: 0.354
+  tintMaterials: 1
+  tintParticles: 1
+  tintSprites: 1

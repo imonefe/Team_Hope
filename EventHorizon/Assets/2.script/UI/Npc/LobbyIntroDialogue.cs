@@ -37,10 +37,15 @@ public class LobbyIntroDialogue : MonoBehaviour
 
     string OnceRecord => "Story." + onceKey;
 
+    /// <summary>[2026-12-02] 로비에 들어와 메인 스토리 대화가 열리기 전까지 true — 그동안 영복 통신(잡담)이 뜨지 않게 (YoungbokChatter 가 봄)</summary>
+    public static bool WaitingStory { get; private set; }
+    void OnDisable() { WaitingStory = false; }
+
     IEnumerator Start()
     {
         if (npc == null) yield break;
         if (!string.IsNullOrEmpty(onceKey) && RunManager.Instance != null && RunManager.Instance.GetUpgradeLevel(OnceRecord) > 0) yield break;
+        WaitingStory = true;   // [2026-12-02] 스토리 대화가 열릴 때까지 영복 통신 막음
 
         float t = 0f;
         while (PlayerController.Instance == null && t < waitPlayerTimeout)
@@ -49,7 +54,7 @@ public class LobbyIntroDialogue : MonoBehaviour
             yield return null;
         }
         PlayerController player = PlayerController.Instance;
-        if (player == null) yield break;
+        if (player == null) { WaitingStory = false; yield break; }
         while (TransitionCanvas.GlitchBusy) yield return null;   // [2026-11-21] 노이즈·블러 전환이 끝난 뒤 대화
         while (StageWakeUp.Playing) yield return null;           // [2026-11-29] 보스에게 쓰러진 뒤 깨어나는 연출이 끝난 뒤
 
@@ -61,6 +66,8 @@ public class LobbyIntroDialogue : MonoBehaviour
         bool stage2 = InStage2 && !string.IsNullOrEmpty(stage2IntroKey);
         npc.SetCondition(stage2 ? stage2IntroKey : introKey, player);
         if (!string.IsNullOrEmpty(onceKey) && RunManager.Instance != null) RunManager.Instance.SetUpgradeLevel(OnceRecord, 1);
+        for (float w = 0f; !NPC.AnyTalking && w < 1f; w += Time.unscaledDeltaTime) yield return null;   // [2026-12-02] 대화창이 실제로 열린 뒤 통신 막기를 풂
+        WaitingStory = false;
         bool guide = showControlsGuide && !stage2;
         if (!guide && !gameClearAfter) yield break;
 

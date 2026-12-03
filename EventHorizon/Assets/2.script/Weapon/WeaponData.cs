@@ -1,10 +1,31 @@
 ﻿using UnityEngine;
 
+/// <summary>
+/// [2026-12-03] 플레이어 기본 공격 이펙트 색 — 과열 · 균열 시너지에 따라 고름.
+///   Neutral = 시너지 없음(회색) / Overheat = 과열(주홍) / Fracture = 균열(보라)
+///   지금 어느 색인지는 CombatEvents.AttackFx (AugmentRuntime 이 인벤토리가 바뀔 때 정함)
+/// </summary>
+public enum AttackFxTheme { Neutral, Overheat, Fracture }
+
 [System.Serializable]
 public class EffectPiece
 {
-    [Header("이펙트 프리펩")]
+    [Header("이펙트 프리펩 (플레이어: 시너지 없을 때 = 회색)")]
     public GameObject prefab;
+
+    // [2026-12-03] 플레이어 기본 공격 전용 — 시너지 색 프리팹. 비워 두면 위 기본 프리펩이 나옴 (중간 보스 등은 비워 둠)
+    [Header("과열 시너지일 때 (주홍) — 비우면 기본")]
+    public GameObject overheatPrefab;
+    [Header("균열 시너지일 때 (보라) — 비우면 기본")]
+    public GameObject fracturePrefab;
+
+    /// <summary>[2026-12-03] 지금 색에 맞는 프리팹 (그 색 칸이 비었으면 기본 프리펩)</summary>
+    public GameObject PrefabFor(AttackFxTheme theme)
+    {
+        if (theme == AttackFxTheme.Overheat && overheatPrefab != null) return overheatPrefab;
+        if (theme == AttackFxTheme.Fracture && fracturePrefab != null) return fracturePrefab;
+        return prefab;
+    }
 
     [Header("위치 오프셋 (플레이어 기준, 좌우 자동 반전)")]
     public Vector3 posOffset = Vector3.zero;
@@ -93,6 +114,12 @@ public class WeaponData : ScriptableObject
 
     [Header("스탯 보너스 (장착 시 적용)")]
     public StatModifier statBonus;
+
+    [Header("[2026-12-03] 무기 고유 스킬 — 이 무기를 들면 스킬 0번 칸(A키)이 이 스킬로 바뀜 (비우면 A키 빈 칸)")]
+    public Skill weaponSkill;
+
+    [Header("[2026-12-03] 이 무기의 기본 공격에 맞은 적에게 나오는 피격 이펙트 (비우면 적의 기본 피격 이펙트 = 참격). 건틀릿 = 관통(FX_Hit_Pierce), 해머 = 타격(FX_Hit_Strike)")]
+    public GameObject hitFxPrefab;
 
     [Header("전투")]
     public GameObject hitboxPrefab;

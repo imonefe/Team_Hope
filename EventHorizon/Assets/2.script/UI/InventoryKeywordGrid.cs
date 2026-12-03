@@ -55,6 +55,8 @@ public class InventoryKeywordGrid : MonoBehaviour
         {
             var rt = cells[k];
             var c = new Cell();
+            // [2026-12-03] 키워드 개편: 은퇴한 키워드(잔상 · 연격 · 과부하) 칸은 숨김 (배치는 씬에서 위 3 · 아래 2 로 바꿈 — Dec02SceneFix 6번)
+            if (rt != null && AugmentRules.IsRetired((AugmentKeyword)k)) rt.gameObject.SetActive(false);
             if (rt != null)
             {
                 c.group = rt.GetComponent<CanvasGroup>() ?? rt.gameObject.AddComponent<CanvasGroup>();
@@ -83,7 +85,7 @@ public class InventoryKeywordGrid : MonoBehaviour
             if (c.group != null) c.group.alpha = n[k] > 0 ? 1f : emptyAlpha;
             if (c.label != null)
             {
-                c.label.text = AugmentRules.KeywordName((AugmentKeyword)k) + (n[k] > 0 ? " " + n[k] : "");
+                c.label.text = AugmentRules.KeywordName((AugmentKeyword)k);   // [2026-12-03] 이름 옆 개수 숫자 지움 (요청 — 개수는 아래 점 5개로 보임)
                 c.label.color = kc;
             }
             if (c.pips != null)

@@ -181,6 +181,17 @@ public class PlayerController : MonoBehaviour
 
         // [2026-10-10 추가] 진행 중이던 공격·발판 내려가기도 정리 — 안 그러면 잠겨 있는 동안
         // 공격 상태가 풀리지 않아 대화 내내 공격 모션이 반복되거나, 레이어가 dropping으로 남아 발판을 계속 통과함
+        // [2026-12-03] 망치 차지 중에 잠기면(스킬 · 대화) 차지 연출(빨려드는 점 · 선)이 그대로 남아
+        //   스킬 모션 위에 겹쳐 보였음 → 무기 교체 때와 같은 방식으로 차지를 끝냄
+        if (isCharging || chargeArmed)
+        {
+            isCharging = false;
+            chargeArmed = false;
+            chargeHeldTime = 0f;
+            RemoveChargeEffect();
+            animator.SetBool(ParamIsCharging, false);
+            pendingChargedAttack = false;
+        }
         if (isAttacking) EndAttack();
         if (isDropping) EndDrop();
         if (isPassingUp) EndPassUp();   // [2026-10-20] 아래서 발판 통과 중이었으면 충돌 복구
@@ -431,6 +442,10 @@ public class PlayerController : MonoBehaviour
         RemoveChargeEffect();
         animator.SetBool(ParamIsCharging, false);
         pendingChargedAttack = false;
+
+        // [2026-12-03] 무기 고유 스킬: A키(0번 칸)를 이 무기의 스킬로 교체
+        CharacterSkills weaponSkills = GetComponent<CharacterSkills>();
+        if (weaponSkills != null) weaponSkills.SetWeaponSkill(newWeapon.weaponSkill);
 
         OnWeaponChanged?.Invoke(weapontype);
     }
@@ -1496,7 +1511,9 @@ public class PlayerController : MonoBehaviour
 
     void SpawnEffectPiece(EffectPiece piece)
     {
-        if (piece == null || piece.prefab == null) return;
+        if (piece == null) return;
+        GameObject fxPrefab = piece.PrefabFor(CombatEvents.AttackFx);   // [2026-12-03] 과열 · 균열 시너지에 따라 색이 다른 프리팹 (없으면 기본)
+        if (fxPrefab == null) return;
 
         float dir = transform.localScale.x >= 0 ? 1f : -1f;
 
@@ -1508,7 +1525,7 @@ public class PlayerController : MonoBehaviour
         anchor.transform.position = spawnPos;
         if (!Mathf.Approximately(CombatEvents.SwingScale, 1f)) anchor.transform.localScale = Vector3.one * CombatEvents.SwingScale;   // [2026-11-21] 증강 '조준 고정': 무기 궤적도 판정과 같이 커짐
 
-        GameObject fx = Instantiate(piece.prefab, anchor.transform);
+        GameObject fx = Instantiate(fxPrefab, anchor.transform);   // [2026-12-03] piece.prefab → 색에 맞는 프리팹
         fx.transform.localPosition = Vector3.zero;
 
         // 프리펩 자체를 회전 (Z축)

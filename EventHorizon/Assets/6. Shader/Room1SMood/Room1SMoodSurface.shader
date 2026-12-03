@@ -1,13 +1,13 @@
-// [2026-11-28] Surface (quad) shader for Stage 1 mood (Room1S Mood) - fog band · water · glow · light shaft · rune circle. Unlit (does not receive light).
-// The pattern is drawn in world coordinates, so the pattern size stays constant even if the quad is moved or stretched. Materials are created by the editor tool (Room1SMoodBuilder).
-//  _Mode 0 = fog band (drifting fog that fades at top and bottom)
-//  _Mode 1 = water body (2D camera, behind tiles) - surface waves + depth color + shimmering light pattern + surface foam
-//  _Mode 2 = water front (in front of the player) - pale color for a submerged feel + surface line
-//  _Mode 3 = glow (round halo - candle · emergency light)
-//  _Mode 4 = light shaft (bright at the top, spreading out downward)
-//  _Mode 5 = rune circle (rotating ring and tick marks)
-//  _Params  x flow speed / y pattern size / z softness (power) / w intensity (light pattern · tick marks, etc.)
-//  _Params2 x water level (world y) / y wave height / z depth range (deep color at this depth) / w auxiliary value
+// [2026-11-28] 1스테이지 분위기(Room1S Mood)용 면(쿼드) 셰이더 — 안개띠 · 물 · 빛 번짐 · 빛줄기 · 룬 원. 빛을 받지 않음(Unlit).
+// 월드 좌표로 무늬를 그리므로 쿼드를 옮기거나 늘려도 무늬 크기가 일정하다. 재질은 에디터 도구(Room1SMoodBuilder)가 만든다.
+//  _Mode 0 = 안개띠 (위·아래가 흐려지는 흘러가는 안개)
+//  _Mode 1 = 물 본체 (2D 카메라, 타일 뒤) — 수면 파도 + 깊이 색 + 일렁이는 빛무늬 + 수면 거품
+//  _Mode 2 = 물 앞면 (플레이어 앞) — 물에 잠긴 느낌의 옅은 색 + 수면선
+//  _Mode 3 = 빛 번짐 (둥근 후광 — 촛불 · 비상등)
+//  _Mode 4 = 빛줄기 (위가 밝고 아래로 번지는 기둥)
+//  _Mode 5 = 룬 원 (회전하는 고리와 눈금)
+//  _Params  x 흐르는 속도 / y 무늬 크기 / z 부드러움(거듭제곱) / w 세기(빛무늬 · 눈금 등)
+//  _Params2 x 수면 높이(월드 y) / y 파도 높이 / z 깊이 범위(이 깊이에서 깊은 색) / w 보조값
 Shader "EventHorizon/Room1S/MoodSurface"
 {
     Properties
@@ -38,6 +38,7 @@ Shader "EventHorizon/Room1S/MoodSurface"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
+            float _EHPauseOffset;   // [2026-12-03] 전역 (PauseClock): 제로포인트로 멈춘 시간
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
                 half4 _Color2;
@@ -103,7 +104,7 @@ Shader "EventHorizon/Room1S/MoodSurface"
 
             half4 frag(Varyings i) : SV_Target
             {
-                float t = _Time.y;
+                float t = _Time.y - _EHPauseOffset;   // [2026-12-03] 제로포인트 동안 멈춤
                 float2 uv = i.uv;
                 float3 wp = i.positionWS;
                 int m = (int)(_Mode + 0.5);
@@ -112,7 +113,7 @@ Shader "EventHorizon/Room1S/MoodSurface"
 
                 if (m == 0)
                 {
-                    // Fog band
+                    // 안개띠
                     float2 q = wp.xy * _Params.y;
                     float n1 = fbm(q + float2(t * _Params.x, 0.0));
                     float n2 = fbm(q * 0.6 + float2(-t * _Params.x * 0.7, t * 0.01) + 5.3);
@@ -124,7 +125,7 @@ Shader "EventHorizon/Room1S/MoodSurface"
                 }
                 else if (m == 1 || m == 2)
                 {
-                    // Water
+                    // 물
                     float w = sin(wp.x * 0.9 + t * 1.3) * 0.5 + sin(wp.x * 1.7 - t * 1.9) * 0.3 + sin(wp.x * 0.35 + t * 0.6) * 0.2;
                     float surf = _Params2.x + w * _Params2.y;
                     float d = surf - wp.y;

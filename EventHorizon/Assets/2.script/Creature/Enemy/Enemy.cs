@@ -199,6 +199,14 @@ public class Enemy : MonoBehaviour
     {
         rigid = GetComponent<Rigidbody2D>();
         stats = GetComponent<Stats>();
+        // [2026-12-03] 진행할수록 강해짐: 지나온 싸움 칸마다 체력 · 공격력 +5% (StageFlow.EnemyStatMul)
+        float grow = StageFlow.EnemyStatMul;
+        if (stats != null && grow > 1.001f)
+        {
+            stats.maxHp = Mathf.Max(1, Mathf.RoundToInt(stats.maxHp * grow));
+            stats.currentHp = stats.maxHp;
+            stats.Atk *= grow;
+        }
         anim = GetComponentInChildren<Animator>();
         // 루트에 스프라이트가 비어있는 더미 SpriteRenderer가 있는 프리팹이 있어
         // Animator가 붙은 자식의 SpriteRenderer를 우선적으로 찾음
