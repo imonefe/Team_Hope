@@ -210,6 +210,20 @@ public class RunManager : PersistentSingleton<RunManager>
         return true;
     }
 
+    // [2026-12-07] 일반 적 조각: 확률(8%) 대신 처치마다 조금씩 쌓여 1이 차면 지급 — 운에 따라 한 개도 안 나오던 문제
+    float shardProgress;
+    /// <summary>처치마다 perKill 만큼 쌓고, 1이 찰 때마다 amountEach 개를 지급 (보랏빛 파편 연출). perKill 0.25 = 4마리당 1번</summary>
+    public void DropShardsSteady(Vector3 position, float perKill, int amountEach)
+    {
+        if (perKill <= 0f) return;
+        shardProgress += perKill;
+        int n = 0;
+        while (shardProgress >= 1f) { shardProgress -= 1f; n += Mathf.Max(1, amountEach); }
+        if (n <= 0) return;
+        AddShards(n);
+        CurrencyShardFX.Spawn(position, n * shardFxPerShard, shardColorA, shardColorB);
+    }
+
     /// <summary>chance(0~1) 확률로 min~max(포함)개를 지급하고 보랏빛 파편 연출 + 화면 알림</summary>
     public void DropShards(Vector3 position, float chance, int min, int max)
     {
@@ -258,6 +272,7 @@ public class RunManager : PersistentSingleton<RunManager>
         upgradeLevels.Clear();   // [2026-11-16] 능력치 강화 단계 초기화
         augmentLevels.Clear();   // [2026-11-21] 증강 단계 · 증강 파편 초기화
         Shards = 0;
+        shardProgress = 0f;   // [2026-12-07]
         OnShardsChanged?.Invoke(Shards);
 
         Amount = 0;

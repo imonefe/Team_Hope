@@ -351,12 +351,25 @@ public partial class AugmentRuntime
             float feet = pos.y - sp.footOffset;
             var hit = Physics2D.Raycast(new Vector2(pos.x, feet + 0.6f), Vector2.down, 30f, groundMask);
             if (hit.collider == null) return;
+            if (hit.distance <= 0.001f) return;   // [2026-12-07] 광선이 벽 속에서 시작됨 → 그 자리를 바닥으로 착각해 매 프레임 위로 올라가던 문제
             float gy = hit.point.y;
             if (snap || feet <= gy + 0.02f) { pos.y = gy + sp.footOffset; fallV = 0f; return; }
             fallV += 25f * Time.deltaTime;
             feet = Mathf.Max(gy, feet - fallV * Time.deltaTime);
             pos.y = feet + sp.footOffset;
             if (feet <= gy) fallV = 0f;
+        }
+        // [2026-12-07] 앞으로 가기: 앞이 벽(ground)이면 벽 앞(몸 반폭)까지만 — 돌진 · 쫓아가기가 벽 속으로 파고들던 문제. 실제로 간 거리를 돌려줌
+        int wallMask = LayerMask.GetMask("ground");
+        float Advance(float want)
+        {
+            if (want <= 0f) return 0f;
+            float half = Mathf.Max(0.2f, sp.bodySize.x * 0.5f);
+            var from = new Vector2(pos.x, pos.y - sp.footOffset + Mathf.Max(0.7f, sp.bodySize.y * 0.5f));   // 0.6 이하 턱은 넘어가게 그보다 높은 곳에서
+            var wall = Physics2D.Raycast(from, new Vector2(face, 0f), want + half, wallMask);
+            if (wall.collider != null) want = Mathf.Max(0f, wall.distance - half);
+            pos.x += face * want;
+            return want;
         }
         void Pose()
         {
@@ -404,7 +417,7 @@ public partial class AugmentRuntime
             if (!Paused)
             {
                 float step = Mathf.Min(Mathf.Abs(dx) - sp.range * 0.8f, sp.speed * Time.deltaTime);
-                pos.x += face * Mathf.Max(0f, step);
+                Advance(Mathf.Max(0f, step));
                 chase += Time.deltaTime; mt += Time.deltaTime;
             }
             if (!Paused) Ground(false);
@@ -432,8 +445,8 @@ public partial class AugmentRuntime
             if (dashing)
             {
                 float step = Mathf.Min(dashLeft, sp.dashSpeed * 1.2f * Time.deltaTime);
-                pos.x += face * step; dashLeft -= step;
-                if (dashLeft <= 0f) dashing = false;
+                float moved = Advance(step); dashLeft -= step;
+                if (dashLeft <= 0f || moved < step - 0.0001f) dashing = false;   // [2026-12-07] 벽에 막히면 돌진 끝
             }
             if (!Paused) Ground(false);
             Pose();

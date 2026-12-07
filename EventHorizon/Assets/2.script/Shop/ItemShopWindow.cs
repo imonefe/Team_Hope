@@ -27,7 +27,7 @@ public class ItemShopWindow : ShopWindow
     public List<ItemData> itemPool = new List<ItemData>();
 
     [Header("등급별 가격 (일반 / 레어 / 유니크 / 레전더리) — 임시값")]
-    public int[] tierPrices = { 100, 200, 350, 0 };
+    public int[] tierPrices = { 3, 5, 8, 0 };   // [2026-12-07] 값의 단위가 재화 → 모듈 조각 (예전 100/200/350 재화)
 
     [Header("등급별 진열 확률 % (일반 / 레어 / 유니크 / 레전더리) — 임시값")]
     public float[] tierOdds = { 55, 35, 10, 0 };
@@ -36,16 +36,18 @@ public class ItemShopWindow : ShopWindow
     [Range(0f, 1f)] public float sellRate = 0.4f;
 
     [Header("새로고침 비용 — 임시값")]
-    public int refreshCost = 50;
-    public int refreshCostStep = 25;
+    public int refreshCost = 30;   // [2026-12-07] 50 → 30 — 새로고침은 모든 상점에서 재화
+    public int refreshCostStep = 15;   // [2026-12-07] 25 → 15
 
     [Header("[2026-11-21] 가진 증강 팔기 (증강 파편을 받음)")]
     public bool allowSell = true;
+    [Tooltip("[2026-12-04] 판매 화면에서 재화 그림 자리에 보여 줄 모듈 조각 그림 (모듈 선택 창 왼쪽 아래와 같은 그림). 비우면 그림을 숨김")]
+    public Sprite shardIcon;
 
     [Header("[2026-11-21] 이 상점 전용 증강 (백자 열람 권한)")]
     public ItemData exclusiveOffer;
     [Range(0f, 1f)] public float exclusiveChance = 0.3f;
-    public int exclusivePrice = 600;
+    public int exclusivePrice = 12;   // [2026-12-07] 모듈 조각 (예전 600 재화)
 
     const int SlotCount = 4;
 
@@ -57,6 +59,7 @@ public class ItemShopWindow : ShopWindow
         public GameObject iconPlaceholder, selectFrame;
         public Transform gradeRing, badgeBorder;
         public TMP_Text badge, itemName, desc, price;
+        public GameObject coin;   // [2026-12-04] 값 옆 재화 그림 (판매 화면에서는 모듈 조각 그림으로 바뀜)
     }
 
     readonly Card[] cards = new Card[SlotCount];
@@ -103,6 +106,7 @@ public class ItemShopWindow : ShopWindow
             c.itemName = root.Find("ItemName")?.GetComponent<TMP_Text>();
             c.desc = root.Find("Description")?.GetComponent<TMP_Text>();
             c.price = root.Find("PriceRow/Price")?.GetComponent<TMP_Text>();
+            c.coin = root.Find("PriceRow/CoinIcon")?.gameObject;   // [2026-12-04]
             c.selectFrame = root.Find("SelectFrame")?.gameObject;
             int idx = i;
             if (c.select != null) c.select.onClick.AddListener(() => Select(idx));
@@ -208,6 +212,11 @@ public class ItemShopWindow : ShopWindow
     float Odd(int t) => tierOdds != null && t < tierOdds.Length ? Mathf.Max(0, tierOdds[t]) : 0;
     int PriceOf(ItemData d) => d == null ? 0 : d == exclusiveOffer ? exclusivePrice : (tierPrices != null && (int)d.tier < tierPrices.Length ? tierPrices[(int)d.tier] : 0);
     int CurrentRefreshCost => refreshCost + refreshCount * refreshCostStep;
+    // [2026-12-07] 모듈 상점: 사기 · 팔기는 모듈 조각, 새로고침만 재화 (새로고침은 모든 상점에서 재화)
+    protected override bool ShowsMoneyInHeader => false;
+    static int ShardsOwned => RunManager.Instance != null ? RunManager.Instance.Shards : 0;
+    static bool SpendShards(int price) => RunManager.Instance != null && RunManager.Instance.SpendShards(price);
+    void NotEnoughShards() { ScreenNotice.Show("모듈 조각이 부족합니다"); Talk(poorLines); }
     // [2026-11-21] 증강 판매가 = 증강 파편 (등급 기본값 + 강화에 쓴 파편의 절반)
     int SellPriceOf(ItemData d) => d == null ? 0 : AugmentRules.SellShards(d.tier, RunManager.Instance != null ? Mathf.Max(1, RunManager.Instance.GetAugmentLevel(d)) : 1);
 
@@ -262,7 +271,14 @@ public class ItemShopWindow : ShopWindow
             foreach (var e in d.effects)
                 if (e != null) e.Revert(p.stats, p.go != null ? p.go.GetComponent<MonoBehaviour>() : null, level);
         RunManager.Instance?.ForgetObtained(d);
-        RunManager.Instance?.AddShards(shards);
+        var rm = RunManager.Instance;
+        if (rm != null && shards > 0)
+        {
+            rm.AddShards(shards);
+            // [2026-12-04] 받았다는 표시: 조각이 흩날리는 연출 + 한 줄 안내 (모듈을 버릴 때와 같음)
+            if (p.go != null) CurrencyShardFX.Spawn(p.go.transform.position, shards * rm.shardFxPerShard, rm.shardColorA, rm.shardColorB);
+            ScreenNotice.Show($"{d.itemName} → 모듈 조각 +{shards}");
+        }
         AugmentRuntime.Instance?.Refresh();
         RefreshAll();
     }
@@ -309,14 +325,14 @@ public class ItemShopWindow : ShopWindow
         if (p.stats == null) return;
         if (ItemSwapWindow.BlocksInput) return;
         int price = PriceOf(d);
-        if (Money < price) { NotEnoughMoney(); return; }
+        if (ShardsOwned < price) { NotEnoughShards(); return; }
 
         // [2026-11-26] 8칸 제한 — 가득 차 있으면 교체 창. 돈은 실제로 얻을 때만 냄 (포기 = 구매 취소)
         // 바닥 아이템을 줍는 것과 같은 처리 (Item.Pickup 참고)
         ItemObtain.Request(d, p.go, r =>
         {
             if (r == ItemObtain.Result.Declined || this == null) return;
-            Spend(price);
+            SpendShards(price);
             RunManager.Instance?.ReleaseItem(d, this);
             sold[i] = true;
             RefreshAll();
@@ -326,17 +342,51 @@ public class ItemShopWindow : ShopWindow
 
     void Refresh()
     {
-        if (!Spend(CurrentRefreshCost)) { NotEnoughMoney(); return; }
+        if (!Spend(CurrentRefreshCost)) { NotEnoughMoney(); return; }   // 새로고침은 재화
         refreshCount++;
         Restock();
         RefreshAll();
     }
 
     // ── 화면 갱신 ──
+    // [2026-12-04] 위쪽 보유 칸과 카드의 재화 그림을 화면에 맞춤: 구매 = 재화, 판매 = 모듈 조각
+    //   (예전: 판매 화면에서도 '보유 재화'와 재화 그림이 그대로라, 조각을 받는데 재화처럼 보였음)
+    TMP_Text hdrLabel, hdrAmount; GameObject hdrCoin; bool hdrFound;
+    void CurrencyMode(bool shards)
+    {
+        if (!hdrFound)
+        {
+            hdrFound = true;
+            hdrLabel = transform.Find("Window/HeaderRow/CurrencyLabel")?.GetComponent<TMP_Text>();
+            hdrAmount = transform.Find("Window/HeaderRow/CurrencyAmount")?.GetComponent<TMP_Text>();
+            hdrCoin = transform.Find("Window/HeaderRow/CoinIcon")?.gameObject;
+        }
+        var rm = RunManager.Instance;
+        if (hdrLabel != null) hdrLabel.text = shards ? "모듈 조각" : "보유 재화";
+        if (hdrAmount != null && rm != null) hdrAmount.text = (shards ? rm.Shards : rm.Amount).ToString();
+        SwapCoin(hdrCoin, shards);
+        for (int i = 0; i < SlotCount; i++)
+            if (cards[i] != null) SwapCoin(cards[i].coin, shards);
+    }
+
+    // [2026-12-04] 재화 그림 ↔ 모듈 조각 그림 바꿔 끼우기 (원래 그림·색은 기억해 두었다가 구매 화면에서 되돌림)
+    readonly Dictionary<Image, (Sprite s, Color c)> coinOrig = new Dictionary<Image, (Sprite, Color)>();
+    void SwapCoin(GameObject go, bool shards)
+    {
+        if (go == null) return;
+        var img = go.GetComponent<Image>();
+        if (img == null || shardIcon == null) { if (go.activeSelf == shards) go.SetActive(!shards); return; }   // 조각 그림이 없으면 예전처럼 숨김
+        if (!coinOrig.ContainsKey(img)) coinOrig[img] = (img.sprite, img.color);
+        if (!go.activeSelf) go.SetActive(true);
+        img.sprite = shards ? shardIcon : coinOrig[img].s;
+        img.color = shards ? Color.white : coinOrig[img].c;
+    }
+
     void RefreshAll()
     {
         if (selling) { RefreshSell(); return; }
-        int money = Money;
+        CurrencyMode(true);   // [2026-12-07] 구매 화면도 모듈 조각
+        int money = ShardsOwned;
         if (sellBtn != null) SetSecondaryLabel(sellBtn, "<size=80%><color=#E3C27E>[Tab]</color></size> 가진 모듈 팔기");
         if (odds != null)
             odds.text = OddsLine();
@@ -353,6 +403,7 @@ public class ItemShopWindow : ShopWindow
                 SetText(c.itemName, "진열할 아이템 없음");
                 SetText(c.desc, "");
                 SetText(c.badge, "-");
+                PriceFont(i, c, false);
                 SetText(c.price, "-");
                 if (c.icon != null) c.icon.color = new Color(1, 1, 1, 0);
                 if (c.iconPlaceholder != null) c.iconPlaceholder.SetActive(true);
@@ -380,7 +431,7 @@ public class ItemShopWindow : ShopWindow
             PriceFont(i, c, false);   // [2026-12-03]
             SetText(c.price, sold[i] ? "-" : price.ToString("#,0"));
             if (sold[i]) SetButton(c.buy, false, "구매 완료");
-            else SetButton(c.buy, money >= price, money >= price ? "구매" : "재화 부족");
+            else SetButton(c.buy, money >= price, money >= price ? "구매" : "조각 부족");
         }
 
         // 설명 띠
@@ -401,13 +452,14 @@ public class ItemShopWindow : ShopWindow
         if (refreshBtn != null)
         {
             var t = refreshBtn.GetComponentInChildren<TMP_Text>(true);
-            if (t != null) t.text = $"<size=80%><color=#E3C27E>[R]</color></size> 새로고침 · {CurrentRefreshCost}";   // [2026-11-23] 단축키 표시
-            refreshBtn.interactable = money >= CurrentRefreshCost;
+            if (t != null) t.text = $"<size=80%><color=#E3C27E>[R]</color></size> 새로고침 · 재화 {CurrentRefreshCost} <size=75%>(보유 {Money:#,0})</size>";   // [2026-11-23] 단축키 표시
+            refreshBtn.interactable = Money >= CurrentRefreshCost;   // [2026-12-07] 새로고침은 재화
         }
     }
 
     void RefreshSell()
     {
+        CurrencyMode(true);
         FillSellPage();
         if (selected < 0 || selected >= SlotCount || sellItems[selected] == null) selected = 0;
         for (int i = 0; i < SlotCount; i++)
@@ -422,6 +474,7 @@ public class ItemShopWindow : ShopWindow
                 SetText(c.itemName, "팔 모듈 없음");
                 SetText(c.desc, "");
                 SetText(c.badge, "-");
+                PriceFont(i, c, false);
                 SetText(c.price, "-");
                 if (c.icon != null) c.icon.color = new Color(1, 1, 1, 0);
                 if (c.iconPlaceholder != null) c.iconPlaceholder.SetActive(true);
@@ -442,7 +495,7 @@ public class ItemShopWindow : ShopWindow
             if (c.icon != null) { c.icon.sprite = d.icon; c.icon.color = d.icon != null ? Color.white : new Color(1, 1, 1, 0); }
             if (c.iconPlaceholder != null) c.iconPlaceholder.SetActive(d.icon == null);
             PriceFont(i, c, true);   // [2026-12-03] 한글이 깨지지 않는 글꼴로
-            SetText(c.price, $"조각 +{SellPriceOf(d)}");
+            SetText(c.price, shardIcon != null ? $"+{SellPriceOf(d)}" : $"조각 +{SellPriceOf(d)}");   // [2026-12-04] 조각 그림이 옆에 있으면 숫자만
             SetButton(c.buy, true, "판매");
         }
 

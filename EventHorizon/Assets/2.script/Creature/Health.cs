@@ -35,11 +35,12 @@ public class Health : MonoBehaviour
     [Header("재화 드랍 (적 전용 — 보스는 BossController에서 별도 관리)")]
     public int minCurrencyDrop = 8;
     public int maxCurrencyDrop = 16;
-    // [2026-11-21 추가] 증강 파편 드롭 (일반 적: 증강 기획서 8% 확률로 1개)
-    [Range(0f, 1f)] public float shardDropChance = 0.08f;
+    // [2026-11-21 추가] 증강 파편 드롭 · [2026-12-07] 확률 → 처치마다 쌓이는 양 (0.25 = 일반 적 4마리당 1개, RunManager.DropShardsSteady)
+    [Tooltip("[2026-12-07] 처치할 때마다 쌓이는 양. 1이 차면 모듈 조각 지급 (0.25 = 4마리당 1개)")]
+    [Range(0f, 1f)] public float shardDropChance = 0.25f;
     [Tooltip("[2026-11-21] 엘리트 적: 증강 파편 드롭 확률이 eliteShardDropChance 로 바뀜")]
     public bool elite = false;
-    [Range(0f, 1f)] public float eliteShardDropChance = 0.3f;
+    [Range(0f, 1f)] public float eliteShardDropChance = 0.5f;   // [2026-12-07] 0.3 → 0.5 (2마리당 1개)
     public int minShardDrop = 1;
     public int maxShardDrop = 1;
 
@@ -211,7 +212,7 @@ public class Health : MonoBehaviour
             {
                 RunManager.Instance?.RegisterEnemyKilled();
                 RunManager.Instance?.DropRandomCurrency(transform.position, minCurrencyDrop, maxCurrencyDrop);
-                RunManager.Instance?.DropShards(transform.position, Mathf.Clamp01((elite ? eliteShardDropChance : shardDropChance) * CombatEvents.ShardDropMultiplier), minShardDrop, maxShardDrop);   // [2026-11-21] 보급 우선권
+                RunManager.Instance?.DropShardsSteady(transform.position, (elite ? eliteShardDropChance : shardDropChance) * CombatEvents.ShardDropMultiplier, Random.Range(minShardDrop, Mathf.Max(minShardDrop, maxShardDrop) + 1));   // [2026-12-07] 확률 → 쌓기   // [2026-11-21] 보급 우선권
                 HealOrb.TryDrop(transform.position, transform.root != transform ? transform.root : null);   // [2026-11-25] 회복 구 (확률 · 회복량은 Etc/Resources/HealOrb 프리팹)
             }
         }

@@ -7958,9 +7958,9 @@ MonoBehaviour:
   enemyDeathEffectPrefab: {fileID: 0}
   minCurrencyDrop: 8
   maxCurrencyDrop: 16
-  shardDropChance: 0.08
+  shardDropChance: 0.25
   elite: 0
-  eliteShardDropChance: 0.3
+  eliteShardDropChance: 0.5
   minShardDrop: 1
   maxShardDrop: 1
   invincibleTime: 0
@@ -39180,9 +39180,9 @@ MonoBehaviour:
   enemyDeathEffectPrefab: {fileID: 0}
   minCurrencyDrop: 8
   maxCurrencyDrop: 16
-  shardDropChance: 0.08
+  shardDropChance: 0.25
   elite: 0
-  eliteShardDropChance: 0.3
+  eliteShardDropChance: 0.5
   minShardDrop: 1
   maxShardDrop: 1
   invincibleTime: 0

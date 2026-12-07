@@ -107,8 +107,15 @@ public class MapManager : PersistentSingleton<MapManager>
     }
 
     // ── 마인드맵 열기 ─────────────────────────────────────
+    // [2026-12-04] 방으로 들어가는 중(문 카드를 고른 뒤 암전 · 방 불러오기 · 밝아짐)에는 문 · 지도를 다시 열지 못하게 함.
+    //   예전: 암전되는 동안 F 를 연타하면 아직 남아 있는 이전 방의 문이 한 번 더 눌려 다음 칸까지 넘어갔음
+    //   → 순서표는 두 칸 앞서 있는데 화면은 앞 칸 방이라, 대사가 있는 칸(로비 등)을 건너뛰면 진행이 막혔음
+    float enterBlockUntil = -1f;
+    public bool IsEntering => selecting || Time.unscaledTime < enterBlockUntil;
+
     public void OpenMap()
     {
+        if (IsEntering) return;   // [2026-12-04]
         // [2026-11-21] 스테이지 구성(StagePlan)으로 진행 중이면 그 순서대로
         if (StageFlow.Active) { OpenMapPlanned(); return; }
 
@@ -365,6 +372,7 @@ public class MapManager : PersistentSingleton<MapManager>
         }
 
         RefreshAllButtons();
+        enterBlockUntil = Time.unscaledTime + 0.5f;   // [2026-12-04]
         selecting = false;
     }
 
@@ -796,6 +804,7 @@ public class MapManager : PersistentSingleton<MapManager>
             yield return TransitionCanvas.Instance.Transition(() => RoomManager.Instance.LoadRoom(prefab));
         else
             RoomManager.Instance.LoadRoom(prefab);
+        enterBlockUntil = Time.unscaledTime + 0.5f;   // [2026-12-04] 방에 들어온 직후 0.5초도 막음 (연타 여운)
         selecting = false;
     }
 
@@ -812,11 +821,23 @@ public class MapManager : PersistentSingleton<MapManager>
         return true;
     }
 
+    bool doorRetrying, doorGiveUp;
+    IEnumerator RetryDoorChoice(AugmentOfferWindow w)
+    {
+        doorRetrying = true;
+        float waited = 0f;
+        while (w != null && (w.IsOpen || AugmentOfferDirector.IsBusy) && waited < 8f) { waited += Time.unscaledDeltaTime; yield return null; }
+        doorRetrying = false;
+        if (w != null && (w.IsOpen || AugmentOfferDirector.IsBusy)) doorGiveUp = true;   // 끝내 안 닫히면 예전 지도로 (진행이 막히지 않게)
+        OpenMapPlanned();
+    }
+
     /// <summary>다음 칸으로 (튜토리얼이 끝났을 때 등)</summary>
     public void GoNext() => OpenMapPlanned();
 
     void OpenMapPlanned()
     {
+        if (selecting) return;   // [2026-12-04] 들어가는 중에는 다음 칸으로 넘기지 않음
         if (StageFlow.Cleared) return;
         StagePlan.Entry next = StageFlow.PeekNext();
         if (next == null) { GameClear(); return; }
@@ -835,13 +856,25 @@ public class MapManager : PersistentSingleton<MapManager>
             StageFlow.SetCurrent(StageFlow.Current + 1);
             DestroyPlanCanvas();
             EndMapPause();
+            enterBlockUntil = Time.unscaledTime + 1f;   // [2026-12-04] 로비 등으로 바로 들어간 직후 연타 막음
             if (next.room != null) RoomManager.Instance.LoadRoom(next.room);
             else OpenMapPlanned();   // 방이 비어 있는 칸은 건너뜀
             return;
         }
 
         // [2026-11-26] 문 선택 (노드 지도 대신): 전투 칸 = 사이버웨어 방 / 스탯 방, 중간보스 · 상점 · 보스 = 카드 1장
-        if (useDoorChoice && OpenDoorChoice(next)) return;
+        if (useDoorChoice && OpenDoorChoice(next)) { doorGiveUp = false; return; }
+        // [2026-12-04] 카드 창이 아직 닫히는 중(모듈 고르기 직후 등)이면 예전 노드 지도로 넘어가지 않고 닫힐 때까지 기다렸다가 다시 엶
+        //   (느린 환경 — 웹 빌드 — 에서 창이 늦게 닫혀 문 카드 대신 노드 지도가 뜨던 문제)
+        if (useDoorChoice && !doorGiveUp)
+        {
+            var dw = AugmentOfferDirector.Instance != null ? AugmentOfferDirector.Instance.window : null;
+            if (dw != null && (dw.IsOpen || AugmentOfferDirector.IsBusy))
+            {
+                if (!doorRetrying) StartCoroutine(RetryDoorChoice(dw));
+                return;
+            }
+        }
 
         if (currentCanvasInstance == null || planGroup != next.group) BuildPlanCanvas(next.group);
         if (currentCanvasInstance == null) return;

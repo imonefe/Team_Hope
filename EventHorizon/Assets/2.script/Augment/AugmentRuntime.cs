@@ -1213,7 +1213,7 @@ public partial class AugmentRuntime : MonoBehaviour
     //  그림 = 바닥 불길(AugmentFx.FloorGlow, 번제 불길과 같은 것) · 과열 색. 예전 가스 구름(KW2_Gas_Cloud · FxSmokePulse)은 안 씀 (파일은 그대로 둠)
     IEnumerator GasCloud(Vector3 pos, float seconds)
     {
-        Vector3 at = pos + (PFeet - PPos);
+        Vector3 at = GroundBelow(pos + (PFeet - PPos));   // [2026-12-07] 공중에서 대시가 끝나면 불장판이 떠 있던 것 → 아래 바닥 면에 붙임 (그림 · 판정 둘 다)
         AugmentFx.FloorGlow(at, GasWidth, OverheatColor, seconds);
         float end = Time.time + seconds;
         while (Time.time < end)

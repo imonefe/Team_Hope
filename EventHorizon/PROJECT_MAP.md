@@ -543,3 +543,4 @@ BossController.OnTrueDeath               보스 처치 → BossSlowMotion(15% + 
 - [2026-12-03] 피격 이펙트 색 규칙: `2.script/Effect/HitFxTint.cs` (Hit · sword_hit · sword_hit_Spawner 프리팹 뿌리). 색은 CombatEvents.HitFxTheme
 - [2026-12-03] 진행할수록 적 강화: `StageFlow.EnemyStatMul` (StagePlan.cs) → Enemy.Awake
 - [2026-12-03] `Editor/Dec03SwapHintFix.cs` — 교체 창 버튼 안내 위치 (씬 1회 수정)
+- [2026-12-04] `2.script/System/PerfTuning.cs` — 빌드 성능 조절(웹: 화면 배율 0.8 · 그림자 거리 30 / PC: 프레임 상한). 방 이동 중 재입력 차단은 `MapManager.IsEntering`

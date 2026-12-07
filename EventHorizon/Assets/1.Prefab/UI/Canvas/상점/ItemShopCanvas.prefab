@@ -2499,19 +2499,20 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7d2feb1389904d87a9000b2b4aa61a7d, type: 2}
   - {fileID: 11400000, guid: f04cea09823d4ba0af0baeaeecea0ccd, type: 2}
   - {fileID: 11400000, guid: 511eccb0688849d58ceb33f9465d934c, type: 2}
-  tierPrices: 64000000c80000005e01000000000000
+  tierPrices: 03000000050000000800000000000000
   tierOdds:
   - 55
   - 35
   - 10
   - 0
   sellRate: 0.4
-  refreshCost: 50
-  refreshCostStep: 25
+  refreshCost: 30
+  refreshCostStep: 15
   allowSell: 1
+  shardIcon: {fileID: 21300000, guid: ce644c496dfec874082d0bbb32b39310, type: 3}
   exclusiveOffer: {fileID: 11400000, guid: 7d2457aa7a4b4a5995b53b6bbdf9a1ff, type: 2}
   exclusiveChance: 0.3
-  exclusivePrice: 600
+  exclusivePrice: 12
 --- !u!224 &7246378592552635340 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3889726144362252248, guid: 7386305ff9623574a86ee0a3a92bb909, type: 3}

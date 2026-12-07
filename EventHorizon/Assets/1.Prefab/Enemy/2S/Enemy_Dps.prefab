@@ -193,9 +193,9 @@ MonoBehaviour:
   enemyDeathEffectPrefab: {fileID: 3904326371425299336, guid: 33c6ca78d2a0379439dbb91839997618, type: 3}
   minCurrencyDrop: 8
   maxCurrencyDrop: 16
-  shardDropChance: 0.08
+  shardDropChance: 0.25
   elite: 0
-  eliteShardDropChance: 0.3
+  eliteShardDropChance: 0.5
   minShardDrop: 1
   maxShardDrop: 1
   invincibleTime: 0
