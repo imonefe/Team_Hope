@@ -1,3 +1,4 @@
+using System.Collections.Generic;   // [2026-12-09]
 using UnityEngine;
 
 /// <summary>
@@ -46,6 +47,15 @@ public class SpotLightDust : MonoBehaviour
     [Tooltip("Brightness of dust in the middle of the beam when auto brightness is on (0~1, larger = brighter)")]
     [Range(0.1f, 0.98f)] public float targetBrightness = 0.75f;
 
+    // [2026-12-09] 광원에서 멀어질수록 먼지를 작고 투명하게
+    [Header("거리 흐림 (광원에서 멀어질수록)")]
+    [Tooltip("켜면 광원에서 멀리 있는 먼지일수록 작아지고 투명해진다")]
+    public bool distanceFade = true;
+    [Tooltip("먼지가 차는 길이의 끝에서 크기가 몇 배인지 (1 = 그대로)")]
+    [Range(0f, 1f)] public float farSize = 0.3f;
+    [Tooltip("먼지가 차는 길이의 끝에서 밝기가 몇 배인지 (1 = 그대로, 0 = 안 보임)")]
+    [Range(0f, 1f)] public float farAlpha = 0.1f;
+
     [Header("Drawing")]
     [Tooltip("Name of the layer to draw the dust on (must be a layer the 3D camera renders)")]
     public string layerName = "Room3D";
@@ -59,6 +69,8 @@ public class SpotLightDust : MonoBehaviour
     float lastAngle = -1f, lastRange = -1f, lastIntensity = -1f;
     LightType lastType;
     bool lastOn;
+    Vector3 lastFadePos = new Vector3(float.NaN, 0f, 0f);   // [2026-12-09]
+    MaterialPropertyBlock fadeBlock;                         // [2026-12-09]
 
     void OnEnable()
     {
@@ -110,6 +122,7 @@ public class SpotLightDust : MonoBehaviour
             if (dustPS != null) Configure(dustPS, dustCount, dustSize, driftStrength, new Color(0.4f, 0.37f, 0.33f, 1f), false);
             if (bokehPS != null) Configure(bokehPS, bokehCount, bokehSize, driftStrength * 0.4f, new Color(0.5f, 0.5f, 0.5f, 1f), true);
             lastIntensity = -1f;
+            lastFadePos = new Vector3(float.NaN, 0f, 0f);   // [2026-12-09] 거리 흐림 값도 다시 넣기
         }
         if (!Mathf.Approximately(lastIntensity, lightComp.intensity))
         {
@@ -117,7 +130,30 @@ public class SpotLightDust : MonoBehaviour
             lastIntensity = lightComp.intensity;
             ApplyBrightness(dustPS);
             ApplyBrightness(bokehPS);
+            lastFadePos = new Vector3(float.NaN, 0f, 0f);   // [2026-12-09] 밝기 값을 다시 넣으면 거리 흐림 값도 다시
         }
+        // [2026-12-09] 광원이 움직였거나 값이 다시 필요할 때만 거리 흐림 값을 넣음
+        if (transform.position != lastFadePos)
+        {
+            lastFadePos = transform.position;
+            ApplyDistanceFade(dustPS);
+            ApplyDistanceFade(bokehPS);
+        }
+    }
+
+    // [2026-12-09] 광원 위치 · 먼지가 차는 길이 · 끝에서의 크기/투명도를 셰이더(LitDust3D)에 넘김
+    void ApplyDistanceFade(ParticleSystem ps)
+    {
+        if (ps == null) return;
+        var r = ps.GetComponent<ParticleSystemRenderer>();
+        if (fadeBlock == null) fadeBlock = new MaterialPropertyBlock();
+        r.GetPropertyBlock(fadeBlock);
+        float length = lightComp.type == LightType.Spot ? Mathf.Min(lightComp.range * lengthRatio, maxLength) : lightComp.range * lengthRatio;
+        fadeBlock.SetFloat("_DistFade", distanceFade ? 1f : 0f);
+        fadeBlock.SetVector("_DustOrigin", transform.position);
+        fadeBlock.SetFloat("_DustLength", Mathf.Max(0.1f, length));
+        fadeBlock.SetVector("_DustFar", new Vector4(farSize, farAlpha, 0f, 0f));
+        r.SetPropertyBlock(fadeBlock);
     }
 
     ParticleSystem CreateSystem(string name, Material mat)
@@ -169,6 +205,14 @@ public class SpotLightDust : MonoBehaviour
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         r.receiveShadows = false;
         r.maxParticleSize = 0.5f;
+        // [2026-12-09] 셰이더가 먼지 한 알의 중심을 알 수 있게 Center 정보를 같이 넘김 (거리 흐림용)
+        r.SetActiveVertexStreams(new List<ParticleSystemVertexStream>
+        {
+            ParticleSystemVertexStream.Position,
+            ParticleSystemVertexStream.Color,
+            ParticleSystemVertexStream.UV,
+            ParticleSystemVertexStream.Center,
+        });
         return ps;
     }
 

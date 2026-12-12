@@ -1178,7 +1178,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2577605231907379884}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
   m_Name: 
@@ -24235,6 +24235,7 @@ GameObject:
   - component: {fileID: 5509718938398029832}
   - component: {fileID: 277215548475524253}
   - component: {fileID: 7652043563007837410}
+  - component: {fileID: 3331008639077372733}
   m_Layer: 0
   m_Name: VolSpot_A
   m_TagString: Untagged
@@ -24384,9 +24385,30 @@ MonoBehaviour:
   driftFrequency: 0.15
   autoBrightness: 1
   targetBrightness: 0.7
+  distanceFade: 1
+  farSize: 0.3
+  farAlpha: 0.1
   layerName: Room3D
   dustMaterial: {fileID: 0}
   bokehMaterial: {fileID: 0}
+--- !u!114 &3331008639077372733
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8802226481632691581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e4b2c7d1a6f4380b5c3d8e2f7a19b64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  material: {fileID: 2100000, guid: 5d9f3a7b2c8e4f16ab5d7e9f1a2b3c42, type: 2}
+  strength: 0.099
+  referenceIntensity: 652.5
+  maxLength: 80
+  widthScale: 1
+  layerName: Room3D
 --- !u!1001 &205221726895079585
 PrefabInstance:
   m_ObjectHideFlags: 0

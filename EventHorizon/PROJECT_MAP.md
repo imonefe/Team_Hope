@@ -240,11 +240,13 @@ BossController.OnTrueDeath               보스 처치 → BossSlowMotion(15% + 
 **2.script/Lighting/**
 - `DarknessScreenFeature` — 화면을 어둡게 하고, 빛줄기(LightBeam)가 닿는 곳만 원래 색으로 되살리는 렌더러 기능 (URP Renderer Feature).
 - `DarknessSystem` — 화면 어둠(어둠 + 빛줄기) 상태를 한곳에서 관리하는 정적 클래스.
+- `FakeLightBeam` — [2026-12-09] 가짜 빛줄기 (볼류메트릭 포그 대신 쓰는 가벼운 것). 스포트라이트에 붙이면 실행 중에 빛을 따라가는 납작한 판을 만든다. 셰이더 `6. Shader/LightBeamFlat`, 재질 `4. Art/Materials/VFX/Fog/M_LightBeamFlat_Strong` · `_Weak`. 2스테이지 방 · 로비 · 2스테이지 상점의 조명에 붙어 있음. 1스테이지 방(GradRoom · 1S_new_1 · 보스 · 중간 보스 방)은 같은 재질의 판(FakeBeam)이 프리팹에 직접 들어 있음
 - `LightBeam3D` — 입체 원뿔 빛줄기. 3D 배경용. (2D 화면용 납작한 빛줄기는 LightBeam) **[2026-11-25 안 쓰여서 `Assets/unused/` 로 이동]**
 - `RoomDarkness` — 이 컴포넌트가 붙은 방에 들어가면 화면이 어두워지고, LightBeam(빛줄기)이 닿는 곳만 밝게 보인다.
 - `RoomLighting` — 이 컴포넌트가 붙은 방에 들어가면 씬의 "환경광·하늘·안개"만 어둡게 만든다. 빛 연출은 방 안에 둔 빛으로 따로 한다.
 - `SpotLightDust` — 스포트라이트(또는 점광원)에 붙이면, 실행할 때 그 빛 안에 "빛받는 먼지" 파티클을 자동으로 만든다.
 - `StageSkyboxColor` — 2스테이지(폐철장)에서만 하늘(스카이박스) 색을 바꾼다.
+- `VolumetricFogSwitch` — [2026-12-09] 진짜 공기 안개(볼류메트릭 포그) 전체 스위치. 씬에 놓지 않아도 게임이 켜지면 스스로 생김. 꺼짐(기본) = 방마다 정한 대로(지금은 모든 방 가짜 빛줄기, 2스테이지 방은 `Room2SAtmosphere.volumetricFog` 로 방마다 켤 수 있음), 켜짐 = 모든 방 진짜 안개(무거움). 제작자 키 + F11, 또는 메뉴 "EventHorizon/볼류메트릭 포그 켜기 · 끄기"(`Editor/VolumetricFogSwitchMenu`). 값은 PlayerPrefs `EH_RealVolumetricFog`
 
 **2.script/Map/**
 - `TilemapOutlineMask` — 타일 테두리 회로 빛용 "칸 지도"
@@ -397,6 +399,7 @@ BossController.OnTrueDeath               보스 처치 → BossSlowMotion(15% + 
 - `SwordFlurrySkill` — (설명 없음)
 
 **Editor/**
+- `VolumetricFogSwitchMenu` — [2026-12-09] 메뉴 "EventHorizon/볼류메트릭 포그 켜기 · 끄기" (VolumetricFogSwitch 전환)
 - `BossCoreSetup` — 보스방 프리팹에 코어 3개(발판 위 2 · 바닥 1)와 BossCoreShield를 배치한다.
 - `BossRoomExitSetup` — 보스방에 나가는 문(포탈)을 붙인다. 유니티가 켜질 때 문이 없으면 자동으로 한 번 실행.
 - `DialogueBeatTestSceneBuilder` — DialogueBeat(대화 연동 연출) 테스트 씬을 자동으로 만들어 주는 에디터 도구.

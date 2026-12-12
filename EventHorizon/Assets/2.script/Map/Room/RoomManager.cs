@@ -14,6 +14,7 @@ public class RoomManager : MonoBehaviour
 
     private GameObject currentRoomObj;
     private bool currentIsLobby;   // [2026-11-07] 지금 방이 로비인지 (로비 → 전투로 넘어갈 때 퍼즈 게이지 초기화용)
+    private float gaugeBeforeLobby;   // [2026-12-09] 허수아비 방(로비 · 상점 등)에 들어오기 직전의 제로포인트 게이지
 
     // 게임 시작 시점에 이미 씬에 존재하던 최상위(루트) 오브젝트들.
     // 맵 전환 시 이 목록에 없는 루트 오브젝트(스킬/히트박스/이펙트/스폰된 몹/드랍 오브젝트 등
@@ -76,8 +77,13 @@ public class RoomManager : MonoBehaviour
         if (InSubRoom) AbandonSubRoom();
 
         // [2026-11-07] 로비에서 전투 방으로 넘어가면 퍼즈 게이지 초기화 (로비 허수아비로 채운 게이지를 들고 가지 않게)
+        // [2026-12-09] 0 으로 지우지 않고 '허수아비 방에 들어오기 직전 값'으로 되돌림.
+        //  1스테이지 상점에도 허수아비가 있어 상점 → 최종 보스 방으로 갈 때 들고 온 게이지까지 0 이 되던 문제.
+        //  허수아비로 채운 몫만 버리고, 들고 온 게이지는 지킨다 (판 시작 로비는 들어올 때 0 이라 그대로 0).
         bool nextIsLobby = IsLobbyRoom(roomPrefab);
-        if (currentIsLobby && !nextIsLobby) PauseManager.Instance?.ResetForNewRun();
+        PauseManager pause = PauseManager.Instance;
+        if (!currentIsLobby && nextIsLobby) gaugeBeforeLobby = pause != null ? pause.GaugeValue : 0f;
+        if (currentIsLobby && !nextIsLobby && pause != null) pause.RestoreGaugeAfterLobby(gaugeBeforeLobby);
         currentIsLobby = nextIsLobby;
 
         // 이전 맵에서 스폰된 잔여물(스킬/히트박스/이펙트/적/드랍 오브젝트 등) 정리

@@ -1844,3 +1844,25 @@
 - 글자: SampleScene 의 재화 · 모듈 조각 설명(CurrencyUI) 새 규칙에 맞춤, AugmentOfferCanvas 포기 확인 문구 "재화(+N)" → "모듈 조각(+N)" (실제로 주는 것은 조각이었음)
 - 스킬 상점(SkillShopWindow)은 손대지 않음 — 이미 사기 · 팔기 · 새로고침 모두 재화
 - 오프라인 컴파일 확인만 함. 유니티 화면 확인은 못 함.
+
+
+[2026-12-09] 배경(안개 · 빛줄기)을 포그 수정본과 같게 + 2스테이지 회색 판 + 최종 보스 방 제로포인트 게이지 + 최종 보스 이름 (백업: 바탕화면\백업\1209_배경동기화_버그수정)
+■ 배경 설정 — 다운로드\Team_Hope-main_포그수정본-001 에서 가져옴 (파일 36개)
+- 진짜 공기 안개(볼류메트릭 포그)를 기본으로 끄고, 가벼운 가짜 빛줄기로 대신 그림
+- 새 파일: 2.script/Lighting/FakeLightBeam.cs · VolumetricFogSwitch.cs, Editor/VolumetricFogSwitchMenu.cs, 6. Shader/LightBeamFlat.shader, 4. Art/Materials/VFX/Fog/M_LightBeamFlat_Strong · _Weak.mat (+ .meta)
+- 바뀐 파일: Room2SAtmosphere.cs (방마다 '진짜 안개 쓰기' 칸, 기본 꺼짐) · SpotLightDust.cs + LitDust3D.shader (먼지 거리 흐림 · 계산을 먼지 한 알마다로 줄임) · BossFog.shader (잡음 계산 20 → 8번)
+- 1스테이지 분위기 설정 Room1S_06_Mood · _Boss · _FinalBoss : Volumetric Fog Enabled 켜짐 → 꺼짐
+- 방 프리팹 16개: 1S GradRoom_01 · 02 · 06 · 1S_new_1 · Room_BossTest · Room_FinalBoss · 중간 보스 mid_boss_s01 · s02 (진짜 안개 볼륨 끄고 가짜 빛줄기 판), 2S Room2S_01 · 02 · 03 · 04 · 06 · LobbyRoom · LobbyRoom_2S · ShopRoom_2S (조명에 FakeLightBeam)
+- 0.Scenes/intro.unity : 첫 화면 배경 연출 8개 (Crown Rays · GoldRing · GoldRing Crown · RingLight_Left/Right · RingMoodVolume · TitleBlackHole · TitleBossRing), MenuShade 진하기 0.67 → 0.88
+- 가져오지 않은 것: SampleScene (3D 배경 카메라 화면 영역이 위아래 18% 띠로 줄어 있어 실수로 판단, 나머지는 재화 설명 줄바꿈뿐), GameOverCanvas 제목 글꼴, 글꼴 SDF 6개 · 재질 소수점 차이 · 폴더 .meta guid (유니티가 다시 저장하며 생긴 차이)
+- 고친 것: VolumetricFogSwitch 전환 키 F10 → F11 (1스테이지 전광판 BillboardGlitch 패널 키 F10 과 겹침), 설명 주석을 실제 값에 맞춤 (2스테이지 방도 진짜 안개가 전부 꺼져 있음)
+■ 2스테이지 허공의 회색 판
+- 원인: Room2S_01 · 03 · 06 맨 위의 'Plane' (12-02 '2s 배경 설치' 때 들어감) — 10x10 기본 판, 회색 기본 재질(URP Lit), Default 층 → 2D 카메라가 그림
+- 고침: 세 방의 Plane 오브젝트를 꺼 둠 (m_IsActive 0). 지우지 않음. 층을 Room3D 로 바꾸면 3D 배경에 회색 벽이 생기므로 바꾸지 않음
+■ 최종 보스 방에 들어가면 제로포인트 게이지가 0 이 되던 문제
+- 원인: 1스테이지 상점(ShopRoom_1S)에 허수아비가 있어 로비로 판정 → "로비에서 전투 방으로 가면 게이지 초기화"(RoomManager.LoadRoom) 에 걸림
+- 고침: 2.script/Map/Room/RoomManager.cs — 허수아비 방에 들어올 때 게이지를 기억, 나갈 때 0 대신 그 값으로 되돌림 (허수아비로 채운 몫만 버림)
+  2.script/System/PauseManager.cs — RestoreGaugeAfterLobby(값) 추가 (퍼즈 상태는 ResetForNewRun 처럼 풀고 게이지만 되돌림)
+- 판 시작 로비 · 튜토리얼은 들어올 때 게이지가 0 이라 지금처럼 0 으로 시작
+■ 최종 보스 이름: 1.Prefab/Enemy/FinalBoss/FinalBoss.prefab displayName "최종 보스" → "서고의 주인"
+- 오프라인 컴파일 확인만 함 (에디터 · 웹 빌드 · 에디터 스크립트). 유니티 화면 확인은 못 함.

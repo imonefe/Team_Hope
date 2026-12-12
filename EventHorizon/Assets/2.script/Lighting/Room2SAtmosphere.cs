@@ -169,6 +169,9 @@ public class Room2SAtmosphere : MonoBehaviour
     [Header("   공기 안개 (Volumetric Fog) — 빛줄기가 보이는 바탕")]
     [Tooltip("공기 안개 밀도. 클수록 빛줄기가 진하지만 화면이 뿌옇고 어두워짐")]
     [Range(0f, 1f)] public float hazeDensity = 0.25f;
+    // [2026-12-09] 진짜 공기 안개(볼류메트릭 포그)는 무거워서 기본으로 끔. 빛줄기는 조명에 붙은 FakeLightBeam(납작한 가짜 빛줄기)이 대신 그린다
+    [Tooltip("켜면 이 방은 진짜 공기 안개(볼류메트릭 포그)를 쓴다 — 무거움. 꺼 두면 조명의 FakeLightBeam 이 빛줄기를 대신 그림 (전체 스위치 VolumetricFogSwitch 가 켜져 있으면 이 값과 상관없이 진짜 안개)")]
+    public bool volumetricFog = false;
     const bool controlVolume = true, hazeMainLight = false;
     const float hazeDistance = 260f, hazeAttenuation = 400f, hazeBaseHeight = 0f, hazeMaxHeight = 200f;
     const int hazeSteps = 96, hazeBlur = 2;
@@ -1362,6 +1365,8 @@ public class Room2SAtmosphere : MonoBehaviour
 
     void ApplyVolume()
     {
+        // [2026-12-09] 진짜 안개는 이 방의 volumetricFog 가 켜져 있거나 전체 스위치(VolumetricFogSwitch)가 켜져 있을 때만. 아니면 볼륨을 만들지 않음
+        if (!volumetricFog && !VolumetricFogSwitch.RealFog) { if (fogOwn != null) DestroyFogVolume(); return; }
         if (volume == null)
         {
             if (Time.unscaledTime < nextVolumeFind) return;

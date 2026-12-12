@@ -1,5 +1,6 @@
 // EventHorizon - Boss Fog
 // 라이트 영향을 받지 않는 Unlit 투명 안개. 기존 라이팅/포스트 효과를 건드리지 않습니다.
+// [2026-12-09] 가볍게: 잡음 단수 5 → 3, 일렁임(워프)은 5단 잡음 2번 대신 잡음 1단 2번. 픽셀당 잡음 계산 20번 → 8번.
 Shader "EventHorizon/BossFog"
 {
     Properties
@@ -81,13 +82,13 @@ Shader "EventHorizon/BossFog"
             {
                 float v = 0.0;
                 float a = 0.5;
-                for (int k = 0; k < 5; k++)
+                for (int k = 0; k < 3; k++)   // [2026-12-09] 5 → 3
                 {
                     v += a * vnoise(p);
                     p = p * 2.03 + float2(17.1, 9.2);
                     a *= 0.5;
                 }
-                return v;
+                return v * 1.107;             // [2026-12-09] 단수를 줄여도 전체 밝기는 같게 (0.96875 / 0.875)
             }
 
             fixed4 frag (v2f i) : SV_Target
@@ -97,7 +98,8 @@ Shader "EventHorizon/BossFog"
 
                 float2 p = float2(uv.x * _Aspect, uv.y) * _NoiseScale + _Seed;
                 // 살짝 일렁이는 도메인 워프
-                float2 warp = float2(fbm(p * 0.5 + t * 0.03), fbm(p * 0.5 + 3.7 - t * 0.02)) - 0.5;
+                // [2026-12-09] 5단 잡음 2번 → 잡음 1단 2번 (흔들리는 폭은 비슷하게 0.6배)
+                float2 warp = (float2(vnoise(p * 0.5 + t * 0.03), vnoise(p * 0.5 + 3.7 - t * 0.02)) - 0.5) * 0.6;
 
                 float n1 = fbm(p + warp * 0.8 + _Flow.xy * t * _NoiseScale);
                 float n2 = fbm(p * 1.7 + float2(5.2, 1.3) + _Flow.zw * t * _NoiseScale);

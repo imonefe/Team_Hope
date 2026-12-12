@@ -245,6 +245,18 @@ public class PauseManager : PersistentSingleton<PauseManager>
         RemainingTime = 0f;
     }
 
+    /// <summary>
+    /// [2026-12-09] 허수아비 방(로비 · 상점)에서 나갈 때 RoomManager 가 부른다.
+    /// 퍼즈 상태는 새 판처럼 풀고, 게이지만 들어오기 직전 값으로 되돌린다 (허수아비로 채운 몫은 버림).
+    /// </summary>
+    public void RestoreGaugeAfterLobby(float gaugeBefore)
+    {
+        IsPaused = false;
+        elapsedRealTime = 0f;
+        RemainingTime = 0f;
+        GaugeValue = Mathf.Clamp(gaugeBefore, 0f, 100f);
+    }
+
     // ── 적·투사체는 각자 PauseManager.IsPaused 체크로 처리 ───
 
     /// <summary>[2026-11-21] 증강 '느린 정리': 퍼즈 중 남은 시간을 늘림</summary>

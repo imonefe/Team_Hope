@@ -46259,6 +46259,7 @@ GameObject:
   - component: {fileID: 2651634337976960873}
   - component: {fileID: 212282465560833917}
   - component: {fileID: 8182686145344435942}
+  - component: {fileID: 2360918337424222932}
   m_Layer: 0
   m_Name: Shaft_03
   m_TagString: Untagged
@@ -46424,6 +46425,7 @@ GameObject:
   - component: {fileID: 4386779727731371851}
   - component: {fileID: 1924891885174350683}
   - component: {fileID: 6249237406357858852}
+  - component: {fileID: 2262022304395812936}
   m_Layer: 0
   m_Name: Shaft_04
   m_TagString: Untagged
@@ -51454,6 +51456,7 @@ GameObject:
   - component: {fileID: 2088561015290166619}
   - component: {fileID: 5205481771488344204}
   - component: {fileID: 8572263901758286560}
+  - component: {fileID: 8900598770923884964}
   m_Layer: 0
   m_Name: Shaft_05
   m_TagString: Untagged
@@ -61532,6 +61535,7 @@ GameObject:
   - component: {fileID: 8438739478353407556}
   - component: {fileID: 3347030241872070964}
   - component: {fileID: 5880402651717009167}
+  - component: {fileID: 5266605130806035681}
   m_Layer: 0
   m_Name: Lamp_she3
   m_TagString: Untagged
@@ -61813,7 +61817,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &8321628586530563969
 Transform:
   m_ObjectHideFlags: 0
@@ -62454,6 +62458,7 @@ MonoBehaviour:
   shaftShiftX: -14
   shaftTint: {r: 1, g: 0.97, b: 0.89, a: 1}
   hazeDensity: 0.25
+  volumetricFog: 0
   silhouetteEnabled: 1
   silhouetteColor: {r: 0.012, g: 0.016, b: 0.016, a: 1}
   farGroupName: Background
@@ -63436,3 +63441,75 @@ MeshRenderer:
   m_CorrespondingSourceObject: {fileID: -6660743244031713874, guid: 3fee8042174c9784fb756a939ae3763f, type: 3}
   m_PrefabInstance: {fileID: 5777911525125380534}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2360918337424222932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3744971299390416373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e4b2c7d1a6f4380b5c3d8e2f7a19b64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  material: {fileID: 2100000, guid: 5d9f3a7b2c8e4f16ab5d7e9f1a2b3c42, type: 2}
+  strength: 0.17
+  referenceIntensity: 5000
+  maxLength: 160
+  widthScale: 1
+  layerName: Room3D
+--- !u!114 &2262022304395812936
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4641416549496361046}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e4b2c7d1a6f4380b5c3d8e2f7a19b64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  material: {fileID: 2100000, guid: 5d9f3a7b2c8e4f16ab5d7e9f1a2b3c42, type: 2}
+  strength: 0.17
+  referenceIntensity: 5000
+  maxLength: 160
+  widthScale: 1
+  layerName: Room3D
+--- !u!114 &8900598770923884964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6774240000738607661}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e4b2c7d1a6f4380b5c3d8e2f7a19b64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  material: {fileID: 2100000, guid: 5d9f3a7b2c8e4f16ab5d7e9f1a2b3c42, type: 2}
+  strength: 0.172
+  referenceIntensity: 5200
+  maxLength: 160
+  widthScale: 1
+  layerName: Room3D
+--- !u!114 &5266605130806035681
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8188225489946557101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e4b2c7d1a6f4380b5c3d8e2f7a19b64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  material: {fileID: 2100000, guid: 5d9f3a7b2c8e4f16ab5d7e9f1a2b3c42, type: 2}
+  strength: 0.104
+  referenceIntensity: 260
+  maxLength: 160
+  widthScale: 1
+  layerName: Room3D
